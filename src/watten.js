@@ -13,6 +13,8 @@ const WAT = (() => {
   const cardName = c => SUIT_NAME[suit(c)] + ' ' + RANK_NAME[rank(c)];
   const team = seat => seat % 2;
   const isKrit = c => KRITS.includes(c);
+  const isBot = id => typeof id === 'string' && id.startsWith('bot:');
+  const botName = id => isBot(id) ? 'Bot ' + id.slice(4) : null;
 
   function shuffle(a, rnd = Math.random) {
     a = [...a];
@@ -79,7 +81,7 @@ const WAT = (() => {
   // Aktion ausführen. Gibt Fehlertext zurück oder null. Ändert g.
   function act(g, a, pid, players, rnd = Math.random) {
     const seat = g.seats.indexOf(pid);
-    const nm = s => (players && players[g.seats[s]] && players[g.seats[s]].name) || 'Platz ' + (s + 1);
+    const nm = s => botName(g.seats[s]) || (players && players[g.seats[s]] && players[g.seats[s]].name) || 'Platz ' + (s + 1);
     const h = g.hand;
     switch (a.type) {
       case 'sit': {
@@ -88,6 +90,14 @@ const WAT = (() => {
         if (!(s >= 0 && s < 4) || g.seats[s]) return 'Platz ist besetzt.';
         if (seat >= 0) g.seats[seat] = null;
         g.seats[s] = pid; return null;
+      }
+      case 'bot': case 'unbot': {
+        if (g.status !== 'wait') return 'Das Spiel läuft schon.';
+        const s = +a.seat;
+        if (!(s >= 0 && s < 4)) return 'Ungültig.';
+        if (a.type === 'unbot') { if (isBot(g.seats[s])) g.seats[s] = null; return null }
+        if (g.seats[s]) return 'Platz ist besetzt.';
+        g.seats[s] = 'bot:' + (s + 1); return null;
       }
       case 'leave':
         if (seat < 0) return null;
@@ -100,7 +110,8 @@ const WAT = (() => {
       case 'start':
         if (g.status === 'play') return 'Läuft schon.';
         if (g.seats.some(x => !x)) return 'Es braucht 4 Spieler.';
-        if (seat < 0) return 'Du sitzt nicht am Tisch.';
+        if (seat < 0 || isBot(pid)) return 'Du sitzt nicht am Tisch.';
+        if (g.seats.every(isBot)) return 'Es braucht mindestens einen Menschen.';
         g.status = 'play'; g.score = [0, 0]; g.games = 0; g.log = [];
         g.dealer = Math.floor(rnd() * 4);
         newHand(g, rnd); logIt(g, `${nm(g.dealer)} gibt.`);
@@ -163,6 +174,20 @@ const WAT = (() => {
     }
     return 'Unbekannte Aktion.';
   }
+  // Bots spielen blind wie alle anderen: einfach zufällig. Danach ist ein Mensch dran.
+  function runBots(g, players, rnd = Math.random) {
+    for (let i = 0; i < 60 && g.status === 'play' && g.hand; i++) {
+      const h = g.hand, who = { cut: cutter(g), keep: cutter(g), schlag: vorhand(g), trumpf: g.dealer, play: h.turn }[h.phase];
+      if (who === undefined || !isBot(g.seats[who])) return;
+      const id = g.seats[who];
+      const a = h.phase === 'cut' ? { type: 'cut' } : h.phase === 'keep' ? { type: 'keep', keep: true }
+        : h.phase === 'schlag' ? { type: 'schlag', rank: RANKS[Math.floor(rnd() * 8)] }
+        : h.phase === 'trumpf' ? { type: 'trumpf', suit: SUITS[Math.floor(rnd() * 4)] }
+        : { type: 'play', slot: h.hands[who].findIndex(Boolean) };
+      if (act(g, a, id, players, rnd)) return;
+    }
+  }
+
   // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte und der abgehobenen Karte des Abhebers.
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
@@ -179,6 +204,6 @@ const WAT = (() => {
     return v;
   }
 
-  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, view, cutter, vorhand };
+  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, isBot, botName, view, cutter, vorhand };
 })();
 if (typeof module !== 'undefined') module.exports = WAT;

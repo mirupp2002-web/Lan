@@ -728,7 +728,7 @@ async function wAct(a, id = WT.id) {
     return j;
   } catch { toast('Keine Verbindung'); return {} }
 }
-const WN = (g, s) => g.seats[s] ? pname(g.seats[s]) : 'frei';
+const WN = (g, s) => g.seats[s] ? (WAT.botName(g.seats[s]) || pname(g.seats[s])) : 'frei';
 const teamNames = (g, t) => WN(g, t) + ' & ' + WN(g, t + 2);
 function kcard(c, cls = '') {
   const W = WAT, su = W.suit(c), sym = { E: '🌰', G: '🍀', H: '❤️', S: '🔔' }[su];
@@ -763,7 +763,7 @@ function vTable() {
   o += `<div class="hint">Team A: ${esc(teamNames(g, 0))} · Team B: ${esc(teamNames(g, 1))}</div>`;
   if (g.status === 'wait') {
     o += '<div class="card wpanel"><h3>Platz nehmen</h3><p class="hint">Gegenüber sitzt dein Partner. Plätze 1+3 sind Team A, 2+4 Team B.</p><div class="picks" style="grid-template-columns:repeat(2,1fr)">' +
-      g.seats.map((p, i) => `<button type="button" class="${p === m ? 'pri' : 'ghost'}" data-wsit="${i}" ${p && p !== m ? 'disabled' : ''}>Platz ${i + 1} · Team ${'AB'[i % 2]}<br><small>${p ? esc(pname(p)) : 'frei'}</small></button>`).join('') + '</div>';
+      g.seats.map((p, i) => `<div style="display:grid;gap:4px"><button type="button" class="${p === m ? 'pri' : 'ghost'}" data-wsit="${i}" ${p && p !== m ? 'disabled' : ''}>Platz ${i + 1} · Team ${'AB'[i % 2]}<br><small>${p ? esc(WN(g, i)) : 'frei'}</small></button>${!p ? `<button type="button" class="ghost" data-wbot="${i}" style="min-height:36px;font-size:14px">+ Bot</button>` : WAT.isBot(p) ? `<button type="button" class="ghost" data-wunbot="${i}" style="min-height:36px;font-size:14px">Bot entfernen</button>` : ''}</div>`).join('') + '</div>';
     o += `<div class="row" style="margin-top:12px"><button type="button" class="acc" data-wa="start" ${g.seats.every(Boolean) && mySeat >= 0 ? '' : 'disabled'}>Spiel starten</button>${mySeat >= 0 ? '<button type="button" class="ghost" data-wa="leave">Aufstehen</button>' : ''}<span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>`;
     return o;
   }
@@ -808,6 +808,8 @@ document.addEventListener('click', async e => {
   const d = el.dataset;
   if (d.wsit !== undefined) return wAct({ type: 'sit', seat: +d.wsit });
   if (d.wa) return wAct({ type: d.wa });
+  if (d.wbot) return wAct({ type: 'bot', seat: +d.wbot });
+  if (d.wunbot) return wAct({ type: 'unbot', seat: +d.wunbot });
   if (d.wkeep) return wAct({ type: 'keep', keep: d.wkeep === '1' });
   if (d.wschlag) return wAct({ type: 'schlag', rank: d.wschlag });
   if (d.wtrumpf) return wAct({ type: 'trumpf', suit: d.wtrumpf });

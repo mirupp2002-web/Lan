@@ -81,6 +81,7 @@ async function watten(u, req, db) {
       if (!r) return json({ error: 'Tisch gibt es nicht mehr.' });
       const g = JSON.parse(r.data);
       const err = WAT.act(g, a, me, players);
+      if (!err) WAT.runBots(g, players);
       if (err) return json({ error: err, ver: r.ver, g: WAT.view(g, me) });
       g.updated = Date.now();
       const w = await db.prepare('UPDATE games SET ver = ver + 1, data = ?, updated = ? WHERE id = ? AND ver = ?').bind(JSON.stringify(g), g.updated, id, r.ver).run();

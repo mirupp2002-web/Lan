@@ -36,3 +36,14 @@ const g=W.newTable('x','T',15,0);['a','b','c','d'].forEach((p,i)=>W.act(g,{type:
 W.act(g,{type:'cut'},g.seats[W.cutter(g)],ps);if(g.hand.phase==='keep')W.act(g,{type:'keep',keep:true},g.seats[W.cutter(g)],ps);
 const all=g.hand.hands.flat();assert.equal(new Set(all).size,20);
 console.log('watten ok');
+// Ein Mensch gegen drei Bots
+for(let k=0;k<50;k++){
+ const g=W.newTable('b','B',11,0);W.act(g,{type:'sit',seat:2},'a',ps);[0,1,3].forEach(s=>assert.equal(W.act(g,{type:'bot',seat:s},'a',ps),null));
+ assert.equal(W.act(g,{type:'start'},'a',ps),null);W.runBots(g,ps);
+ let n=0;while(g.status==='play'&&n++<3000){const h=g.hand;let a;
+  if(h.phase==='end')a={type:'next'};else if(h.phase==='play'){assert.equal(h.turn,2);a={type:'play',slot:h.hands[2].findIndex(Boolean)}}
+  else if(h.phase==='cut')a={type:'cut'};else if(h.phase==='keep')a={type:'keep',keep:false};else if(h.phase==='schlag')a={type:'schlag',rank:'U'};else a={type:'trumpf',suit:'G'};
+  assert.equal(W.act(g,a,'a',ps),null);W.runBots(g,ps)}
+ assert.equal(g.status,'over');assert(g.log.some(l=>l.includes('Bot ')));
+}
+console.log('bots ok');

@@ -38,6 +38,7 @@ function watten(u, req, res) {
         const x = G[id]; if (!x) return send(res, 200, { error: 'Tisch gibt es nicht mehr.' });
         const g = JSON.parse(JSON.stringify(x.g));
         const err = WAT.act(g, a, me, db.docs.players);
+        if (!err) WAT.runBots(g, db.docs.players);
         if (err) return send(res, 200, { error: err, ver: x.ver, g: WAT.view(x.g, me) });
         g.updated = Date.now(); x.g = g; x.ver++;
       }
