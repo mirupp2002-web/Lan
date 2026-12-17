@@ -239,13 +239,37 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .wpanel{margin-top:14px}
 .wlog{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+/* Glücksrad & Abstimmung */
+.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr}}
+.wbox{display:grid;gap:14px}
+.wwrap{position:relative;width:min(100%,420px);margin:auto;padding-top:10px}
+#wheel{will-change:transform}#wheel svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 18px rgba(17,19,42,.25))}
+.wptr{position:absolute;left:50%;top:0;transform:translateX(-50%);width:0;height:0;border:16px solid transparent;border-top:30px solid var(--ink);border-bottom:0;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+button.big{min-height:56px;font-size:20px;font-family:"Chakra Petch";width:min(100%,420px);margin:auto}
+.wres{font-family:"Chakra Petch";font-size:clamp(30px,8vw,46px);font-weight:700;color:var(--acc);padding:8px 0;line-height:1.1;overflow-wrap:anywhere}
+.glist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gchip{display:flex;align-items:center;gap:8px;margin:0;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card2);font-weight:500;font-size:15px;min-height:40px}
+.gchip input{width:18px;min-height:18px}.gchip .x{min-height:30px;width:30px;padding:0;border-radius:50%;background:transparent;color:var(--mut);font-size:20px;line-height:1}
+.gchip .x:hover{color:#e03131;background:var(--soft)}
+.poll{display:grid;gap:10px;align-content:start}
+.vopts{display:grid;gap:6px}
+.vopt{position:relative;overflow:hidden;width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);color:var(--ink);font-weight:500;padding:0}
+.vopt:disabled{opacity:1}.vopt.on{border:2px solid var(--blue2)}.vopt.win{border:2px solid var(--gold)}
+.vbar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--blue2) 16%,transparent);transition:width .4s}
+.vopt.win .vbar{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+.vrow{position:relative;display:flex;align-items:center;gap:8px;padding:8px 10px;min-height:44px}
+.vrow b{display:flex;align-items:center;gap:6px}.vrow b svg{width:18px;height:18px;color:var(--gold);flex:none}
+.vchk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}
+.vopt.on .vchk{background:var(--blue2);border-color:var(--blue2)}
+.vn{font-family:"Chakra Petch";font-weight:700;font-size:18px;min-width:1.4em;text-align:right}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
   <div class="bar"><a class="logo" href="#start"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" fill="#2b3cff"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
-  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg>Turniere</a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Admin</a></nav>
+  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg>Turniere</a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Admin</a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
@@ -903,8 +927,8 @@ const E = ENG;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} }, del(k) { try { localStorage.removeItem(k) } catch {} } };
-const COLS = ['players', 'tournaments', 'results', 'config', 'sips'];
-const S = { players: {}, tournaments: {}, results: {}, config: {}, sips: {} };
+const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes'];
+const S = { players: {}, tournaments: {}, results: {}, config: {}, sips: {}, spiele: {}, polls: {}, votes: {} };
 let loaded = false;
 
 // ---------- Speicher: Server (/api) oder Vorschau (nur dieses Gerät) ----------
@@ -994,7 +1018,7 @@ function fmtLabel(t) {
 let view = 'start', param = null, formOpen = false;
 function route() {
   const h = location.hash.slice(1) || 'start';
-  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten'].includes(h) ? h : 'start'; param = null }
+  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten', 'spiele'].includes(h) ? h : 'start'; param = null }
   wEnter();
   formOpen = false; render(true);
 }
@@ -1004,10 +1028,11 @@ function render(force) {
   const m = me();
   $('#meBtn').innerHTML = m ? av(m) + '<span>' + esc(pname(m)) + '</span>' : 'Anmelden';
   $('#evName').textContent = ev().name; $('#evDate').textContent = evDates();
-  if (formOpen && !force) return;
-  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable }[view];
-  const y = scrollY;
+  if ((formOpen || W.spinning) && !force) return;
+  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele }[view];
+  const y = scrollY, ae = document.activeElement, keep = ae && ae.id && ae.tagName === 'INPUT' && $('#main').contains(ae) ? [ae.id, ae.value] : null;
   $('#main').innerHTML = fn();
+  if (keep) { const i = document.getElementById(keep[0]); if (i) { i.value = keep[1]; i.focus() } }
   if (!force) scrollTo(0, y);
   if (!m && !$('#dlg').open) loginDlg();
   else if (m && !formOpen && view !== 'w') sipPopup();
@@ -1745,6 +1770,145 @@ document.addEventListener('submit', async e => {
   const id = 'w' + E.rid();
   const j = await wAct({ type: 'create', name: $('#wName').value.trim() || 'Tisch', target: +$('#wTarget').value || 11 }, id);
   if (j.ok) location.hash = 'w-' + id;
+});
+
+// ---------- Glücksrad & Abstimmung ----------
+const W = { rot: 0, spinning: false, only: null, poll: null, off: new Set(JSON.parse(ls.get('lan-wheel-off') || '[]')) };
+const glist = () => Object.entries(S.spiele).map(([id, g]) => ({ id, ...g })).sort((a, b) => a.name.localeCompare(b.name, 'de'));
+const wheelNames = () => W.only || glist().filter(g => !W.off.has(g.id)).map(g => g.name);
+const rnd = n => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n };
+const ftime = t => new Date(t).toLocaleString('de-DE', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+const cut = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function wheelSvg(names) {
+  const n = names.length;
+  if (!n) return '<svg viewBox="-110 -110 220 220"><circle r="100" fill="var(--soft)"/><text text-anchor="middle" dominant-baseline="middle" fill="var(--mut)" font-size="12">Keine Spiele gewählt</text></svg>';
+  const seg = 360 / n, P = a => { const r = a * Math.PI / 180; return `${(100 * Math.sin(r)).toFixed(2)} ${(-100 * Math.cos(r)).toFixed(2)}` };
+  const fs = n > 16 ? 7 : n > 10 ? 9 : 10, len = n > 16 ? 13 : 15;
+  return `<svg viewBox="-110 -110 220 220" aria-hidden="true">${names.map((nm, i) => {
+    const a0 = i * seg, mid = a0 + seg / 2, col = PAL[i % PAL.length];
+    const shape = n === 1 ? `<circle r="100" fill="${col}"/>` : `<path d="M0 0L${P(a0)}A100 100 0 ${seg > 180 ? 1 : 0} 1 ${P(a0 + seg)}Z" fill="${col}" stroke="#fff" stroke-width="1.5"/>`;
+    return shape + `<text transform="${mid > 180 ? `rotate(${(mid + 90).toFixed(2)}) translate(-60 0)` : `rotate(${(mid - 90).toFixed(2)}) translate(60 0)`}" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="${fs}" font-weight="700">${esc(cut(nm, len))}</text>`;
+  }).join('')}<circle r="100" fill="none" stroke="#fff" stroke-width="4"/><circle r="14" fill="#fff"/><circle r="7" fill="var(--acc)"/></svg>`;
+}
+function pollRes(p) {
+  const vs = Object.values(S.votes).filter(v => v.poll === p.id && S.players[v.p]);
+  const cnt = p.opts.map((o, i) => ({ i, name: o, who: vs.filter(v => (v.ch || []).includes(i)).map(v => v.p) }));
+  const max = Math.max(0, ...cnt.map(c => c.who.length));
+  return { cnt, voters: vs.length, max, top: max ? cnt.filter(c => c.who.length === max) : [] };
+}
+function pollCard(p) {
+  const r = pollRes(p), m = me(), mine = m && S.votes[p.id + '_' + m], ch = mine ? mine.ch || [] : [];
+  const canEnd = m === p.by || isAdmin();
+  const win = p.closed && (p.winner ? [p.winner] : r.top.map(c => c.name));
+  const opts = r.cnt.map(c => {
+    const pct = r.max ? Math.round(c.who.length / Math.max(1, r.voters) * 100) : 0, isW = p.closed && win.includes(c.name), on = ch.includes(c.i);
+    return `<button type="button" class="vopt${on ? ' on' : ''}${isW ? ' win' : ''}" ${p.closed ? 'disabled' : `data-vote="${esc(p.id)}|${c.i}"`}><span class="vbar" style="width:${pct}%"></span>
+      <span class="vrow"><span class="vchk">${on ? '✓' : ''}</span><b class="sp">${isW ? TROPHY : ''}${esc(c.name)}</b><span class="avs">${c.who.slice(0, 6).map(x => av(x)).join('')}</span><span class="vn">${c.who.length}</span></span></button>`;
+  }).join('');
+  let foot = '';
+  if (p.closed) {
+    if (p.winner) foot = `<div class="winner">${TROPHY}<span>Gewonnen: ${esc(p.winner)}${r.top.length > 1 ? ' (Glücksrad hat entschieden)' : ''}</span></div>`;
+    else if (r.top.length > 1) foot = `<div class="row"><span class="hint sp">Gleichstand zwischen ${r.top.map(c => esc(c.name)).join(', ')}</span><button type="button" class="acc" data-ptie="${esc(p.id)}">Glücksrad entscheidet</button></div>`;
+    else if (r.top.length) foot = `<div class="winner">${TROPHY}<span>Gewonnen: ${esc(r.top[0].name)}</span></div>`;
+    else foot = '<div class="hint">Niemand hat abgestimmt.</div>';
+  }
+  const btns = canEnd ? (p.closed ? '' : `<button type="button" class="pri" data-pend="${esc(p.id)}">Beenden</button>`) + `<button type="button" class="del" data-pdel="${esc(p.id)}">Löschen</button>` : '';
+  return `<div class="card poll"><div class="row"><h3 class="sp" style="margin:0">${esc(p.q)}</h3>${p.closed ? '<span class="pill done">beendet</span>' : '<span class="pill live">läuft</span>'}</div>
+    <div class="hint">von ${esc(pname(p.by))} · ${r.voters} ${r.voters === 1 ? 'Stimme' : 'Stimmen'}${p.multi ? ' · mehrere Kreuze erlaubt' : ''}${!p.closed ? ' · tippen zum Abstimmen' : ''}</div>
+    <div class="vopts">${opts}</div>${foot}${btns ? `<div class="row">${btns}</div>` : ''}</div>`;
+}
+function vSpiele() {
+  const gs = glist(), names = wheelNames(), last = S.config.spin;
+  let h = `<div class="sec" style="margin-top:6px"><h2>Glücksrad</h2></div>
+  <div class="wgrid"><div class="card wbox">
+    <div class="wwrap"><div class="wptr"></div><div id="wheel" style="transform:rotate(${W.rot}deg)">${wheelSvg(names)}</div></div>
+    ${W.only ? `<div class="hint" style="text-align:center">Stichwahl: nur ${W.only.map(esc).join(', ')} · <a href="#" id="wAll">alle Spiele zeigen</a></div>` : ''}
+    <button type="button" class="acc big" id="wSpin" ${names.length < 2 || W.spinning ? 'disabled' : ''}>${W.spinning ? 'Dreht …' : 'Drehen!'}</button>
+    ${last ? `<div class="hint" style="text-align:center">Zuletzt: <b style="color:var(--ink)">${esc(last.name)}</b> · ${esc(pname(last.by))}, ${esc(ftime(last.at))}</div>` : ''}
+  </div><div class="card"><h3>Spiele im Rad</h3><div class="hint">Haken weg = dieses Spiel kommt diesmal nicht ins Rad (nur bei dir).</div>
+    <div class="glist">${gs.map(g => `<label class="gchip"><input type="checkbox" data-gon="${esc(g.id)}" ${W.off.has(g.id) ? '' : 'checked'}><span class="sp">${esc(g.name)}</span><button type="button" class="x" data-gdel="${esc(g.id)}" aria-label="${esc(g.name)} entfernen">×</button></label>`).join('') || '<div class="empty">Noch keine Spiele. Trag unten welche ein.</div>'}</div>
+    <form id="fGame" class="row" style="margin-top:12px"><input id="gName" placeholder="Spiel hinzufügen, z. B. Rocket League" maxlength="40" style="flex:1"><button class="pri" type="submit">Dazu</button></form>
+    ${tlist().some(t => t.game && !gs.some(g => g.name.toLowerCase() === t.game.trim().toLowerCase())) ? '<button type="button" class="ghost" id="gFromT" style="margin-top:8px;width:100%">Spiele aus den Turnieren übernehmen</button>' : ''}
+  </div></div>`;
+  const ps = Object.values(S.polls).sort((a, b) => (!!a.closed - !!b.closed) || b.created - a.created);
+  h += `<div class="sec"><h2>Abstimmung</h2><span class="sp"></span><button type="button" class="pri" id="pNew">Neue Abstimmung</button></div>`;
+  h += ps.length ? '<div class="grid">' + ps.map(pollCard).join('') + '</div>' : '<div class="card hint">Noch keine Abstimmung. Starte eine, dann kann jeder am Handy mitmachen.</div>';
+  return h;
+}
+function spin() {
+  const names = wheelNames(); if (names.length < 2 || W.spinning) return;
+  const n = names.length, i = rnd(n), seg = 360 / n;
+  const target = (360 - (i * seg + seg / 2 + (rnd(1000) / 1000 - .5) * seg * .7)) % 360;
+  W.rot += 360 * 6 + ((target - W.rot % 360) % 360 + 360) % 360;
+  W.spinning = true;
+  const b = $('#wSpin'); if (b) { b.disabled = true; b.textContent = 'Dreht …' }
+  const el = $('#wheel'), slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (el) { el.style.transition = 'transform 5.5s cubic-bezier(.1,.75,.1,1)'; el.offsetWidth; el.style.transform = `rotate(${W.rot}deg)` }
+  setTimeout(() => spinDone(names[i]), slow || !el ? 300 : 5700);
+}
+async function spinDone(name) {
+  W.spinning = false;
+  const el = $('#wheel'); if (el) el.style.transition = '';
+  try { navigator.vibrate && navigator.vibrate(150) } catch {}
+  const poll = W.poll && S.polls[W.poll]; W.poll = null;
+  openDlg(`<div class="dlg" style="text-align:center"><div class="dhead acc"><h2>Das Rad hat entschieden</h2></div><div class="wres">${esc(name)}</div><div class="row" style="justify-content:center"><button type="button" class="ghost" id="wAgain">Nochmal drehen</button><button type="button" class="pri" id="dClose">Passt!</button></div></div>`);
+  const ops = [{ op: 'put', col: 'config', id: 'spin', data: { name, by: me(), at: Date.now() } }];
+  if (poll) ops.push({ op: 'put', col: 'polls', id: poll.id, data: { ...poll, winner: name } });
+  await store.write(ops);
+}
+function pollDlg() {
+  const gs = glist();
+  openDlg(`<form class="dlg" id="fPoll"><div class="dhead"><h2>Neue Abstimmung</h2><div class="hint">Alle sehen sie sofort und können am Handy abstimmen.</div></div>
+    <label for="pQ">Frage</label><input id="pQ" value="Was spielen wir als Nächstes?" maxlength="80">
+    <label>Zur Auswahl</label>${gs.length ? `<div class="glist">${gs.map(g => `<label class="gchip"><input type="checkbox" name="po" value="${esc(g.name)}" ${W.off.has(g.id) ? '' : 'checked'}><span>${esc(g.name)}</span></label>`).join('')}</div>` : ''}
+    <input id="pMore" placeholder="${gs.length ? 'Weitere Optionen' : 'Optionen'}, mit Komma getrennt" maxlength="300">
+    <label class="tick"><input type="checkbox" id="pMulti">Jeder darf mehrere Kreuze machen</label>
+    <div class="err" id="pErr"></div>
+    <div class="row"><button class="pri" type="submit">Starten</button><button type="button" class="ghost" id="dClose">Abbrechen</button></div></form>`);
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('button,a'); if (!el) return;
+  const d = el.dataset;
+  if (el.id === 'wSpin') return spin();
+  if (el.id === 'wAgain') { closeDlg(); return spin() }
+  if (el.id === 'wAll') { e.preventDefault(); W.only = null; return render() }
+  if (d.gdel) { e.preventDefault(); const g = S.spiele[d.gdel]; if (g && await ask(`„${g.name}“ aus der Liste löschen? Das gilt für alle.`)) await store.write([{ op: 'del', col: 'spiele', id: d.gdel }]); return }
+  if (el.id === 'gFromT') {
+    const have = new Set(glist().map(g => g.name.toLowerCase())), ops = [];
+    for (const t of tlist()) { const n = (t.game || '').trim(); if (n && !have.has(n.toLowerCase())) { have.add(n.toLowerCase()); ops.push({ op: 'put', col: 'spiele', id: 'g' + E.rid(), data: { name: n, by: me(), at: Date.now() } }) } }
+    if (ops.length) { await store.write(ops); toast(ops.length + ' Spiele übernommen') } return;
+  }
+  if (el.id === 'pNew') { if (!me()) return loginDlg(); return pollDlg() }
+  if (d.vote) {
+    if (!me()) return loginDlg();
+    const [pid, i] = d.vote.split('|'), p = S.polls[pid], k = pid + '_' + me(); if (!p || p.closed) return;
+    const old = (S.votes[k] && S.votes[k].ch) || [], n = +i;
+    const ch = p.multi ? (old.includes(n) ? old.filter(x => x !== n) : [...old, n]) : (old.includes(n) ? [] : [n]);
+    return store.write([ch.length ? { op: 'put', col: 'votes', id: k, data: { poll: pid, p: me(), ch } } : { op: 'del', col: 'votes', id: k }]);
+  }
+  if (d.pend) { const p = S.polls[d.pend]; if (p && await ask('Abstimmung beenden? Danach kann niemand mehr abstimmen.')) await put('polls', p.id, { ...p, closed: Date.now() }); return }
+  if (d.pdel) { if (!(await ask('Abstimmung wirklich löschen?'))) return; return store.write([{ op: 'del', col: 'polls', id: d.pdel }, ...Object.keys(S.votes).filter(k => S.votes[k].poll === d.pdel).map(id => ({ op: 'del', col: 'votes', id }))]) }
+  if (d.ptie) { const p = S.polls[d.ptie]; if (!p) return; W.only = pollRes(p).top.map(c => c.name); W.poll = p.id; render(true); scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(spin, 500) }
+});
+document.addEventListener('change', e => {
+  const id = e.target.dataset && e.target.dataset.gon; if (id === undefined) return;
+  if (e.target.checked) W.off.delete(id); else W.off.add(id);
+  ls.set('lan-wheel-off', JSON.stringify([...W.off])); W.only = null; render();
+});
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (f.id === 'fGame') {
+    e.preventDefault(); const n = $('#gName').value.trim(); if (!n) return;
+    if (glist().some(g => g.name.toLowerCase() === n.toLowerCase())) return toast('Das Spiel ist schon drin');
+    $('#gName').value = ''; await put('spiele', 'g' + E.rid(), { name: n, by: me(), at: Date.now() }); $('#gName') && $('#gName').focus(); return;
+  }
+  if (f.id === 'fPoll') {
+    e.preventDefault();
+    const opts = [...new Set([...f.querySelectorAll('input[name=po]:checked')].map(x => x.value).concat($('#pMore').value.split(',').map(s => s.trim()).filter(Boolean)))].slice(0, 30);
+    if (opts.length < 2) { $('#pErr').textContent = 'Mindestens zwei Optionen auswählen.'; return }
+    const id = 'p' + E.rid(); closeDlg();
+    await put('polls', id, { id, q: $('#pQ').value.trim() || 'Was spielen wir als Nächstes?', opts, multi: $('#pMulti').checked, by: me(), created: Date.now() });
+  }
 });
 
 if (DEMO) $('#demo').hidden = false;
