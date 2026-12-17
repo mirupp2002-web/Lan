@@ -189,6 +189,7 @@ function render(force) {
   $('#main').innerHTML = fn();
   if (!force) scrollTo(0, y);
   if (!m && !$('#dlg').open) loginDlg();
+  else if (m && !formOpen) sipPopup();
 }
 
 function matchBtn(t, m) {
@@ -313,6 +314,23 @@ function sipsHtml() {
   return h + '</div>';
 }
 let sipCur = null;
+const snoozed = new Set();
+function sipPopup() {
+  if (dlg.open) return;
+  const m = me();
+  const drink = Object.entries(S.sips).filter(([k, d]) => d.to && d.to[m] > 0 && !(d.done && d.done[m]) && !snoozed.has(k)).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
+  if (drink.length) {
+    const [k, d] = drink[0];
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]) } catch {}
+    openDlg(`<div class="dlg" style="text-align:center"><div style="font-size:15px;color:var(--mut)">${esc(d.what || '')}</div><h2 style="margin:4px 0;font-size:30px">Trinken!</h2>
+      <p style="font-size:20px;margin:0"><b>${esc(d.by)}</b> gibt dir <b style="color:var(--acc);font-size:28px">${d.to[m]}</b> ${d.to[m] === 1 ? 'Schluck' : 'Schlücke'}</p>
+      ${drink.length > 1 ? `<p class="hint" style="margin:0">Danach warten noch ${drink.length - 1} weitere.</p>` : ''}
+      <button type="button" class="acc" data-drunk="${esc(k)}" style="min-height:56px;font-size:18px">Prost, erledigt</button><button type="button" class="ghost" data-later="${esc(k)}">Später</button></div>`);
+    return;
+  }
+  const give = allAllots().filter(a => !S.sips[a.key] && isMine(a.t, a.eid) && !snoozed.has(a.key));
+  if (give.length) { try { navigator.vibrate && navigator.vibrate(200) } catch {} sipCur = null; giveDlg(give[0].key) }
+}
 function giveDlg(key) {
   const a = allAllots().find(x => x.key === key); if (!a) return;
   if (!sipCur || sipCur.key !== key) sipCur = { key, a, to: {} };
@@ -321,7 +339,7 @@ function giveDlg(key) {
   const ps = Object.entries(S.players).filter(([id]) => !mine.has(id)).sort((x, y) => x[1].name.localeCompare(y[1].name));
   openDlg(`<div class="dlg"><h2 style="margin:0">${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen</h2><p class="hint" style="margin:0">${esc(a.t.name)} · ${esc(a.m.label)} · Platz ${a.place}. Noch übrig: <b>${left}</b></p>
    <div class="list">${ps.map(([id, p]) => `<div class="sipc"><span>${esc(p.name)}</span><button type="button" class="ghost" data-sipm="${esc(id)}" ${sipCur.to[id] ? '' : 'disabled'}>−</button><b>${sipCur.to[id] || 0}</b><button type="button" class="ghost" data-sipp="${esc(id)}" ${left ? '' : 'disabled'}>+</button></div>`).join('')}</div>
-   <div class="row"><button type="button" class="acc" id="sipSave" ${used ? '' : 'disabled'}>Verteilen</button><button type="button" class="ghost" id="dClose">Später</button></div></div>`);
+   <div class="row"><button type="button" class="acc" id="sipSave" ${used ? '' : 'disabled'}>Verteilen</button><button type="button" class="ghost" data-later="${esc(key)}">Später</button></div></div>`);
 }
 async function saveSips() {
   const { key, a, to } = sipCur;
@@ -565,7 +583,8 @@ document.addEventListener('click', async e => {
   if (d.sipp) { sipCur.to[d.sipp] = (sipCur.to[d.sipp] || 0) + 1; return giveDlg(sipCur.key) }
   if (d.sipm) { sipCur.to[d.sipm] = Math.max(0, (sipCur.to[d.sipm] || 0) - 1); return giveDlg(sipCur.key) }
   if (el.id === 'sipSave') return saveSips();
-  if (d.drunk) { const doc = S.sips[d.drunk]; if (!doc) return; await put('sips', d.drunk, { ...doc, done: { ...(doc.done || {}), [me()]: true } }); toast('Prost!'); return }
+  if (d.later) { snoozed.add(d.later); closeDlg(); return }
+  if (d.drunk) { const doc = S.sips[d.drunk]; if (!doc) return; closeDlg(); await put('sips', d.drunk, { ...doc, done: { ...(doc.done || {}), [me()]: true } }); toast('Prost!'); return }
   if (el.id === 'lock') { ls.del('lan-admin'); render(true); return }
   if (el.id === 'newT') return openForm(null);
   if (d.edit) { if (view !== 'admin') location.hash = 'admin'; setTimeout(() => openForm(S.tournaments[d.edit]), 0); return }
@@ -617,6 +636,7 @@ document.addEventListener('submit', async e => {
   if (f.id === 'fRen') { const n = $('#renIn').value.trim(); if (!n) return; closeDlg(); await put('players', f.dataset.id, { name: n }); return }
 });
 dlg.addEventListener('cancel', e => { if (!me()) e.preventDefault(); if (askRes) askRes(false) });
+dlg.addEventListener('close', () => { if (me() && !formOpen) setTimeout(sipPopup, 300) });
 
 async function loadSample() {
   const names = ['Alex', 'Ben', 'Chris', 'Dani', 'Emil', 'Finn', 'Gina', 'Hannes', 'Ida', 'Jonas', 'Kim', 'Lena', 'Max', 'Nico', 'Olli', 'Pia'];
