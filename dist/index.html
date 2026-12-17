@@ -8,87 +8,197 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f3f4fb,#0f1117);--card:light-dark(#fff,#191c26);--ink:light-dark(#12142b,#eef0fb);--mut:light-dark(#5b5f7a,#9aa0bd);--line:light-dark(#dfe2f0,#2a2e3d);--blue:#2b3cff;--blue2:light-dark(#2b3cff,#7d88ff);--acc:#ff5a1f;--ok:#1f9d55;--soft:light-dark(#e8eaff,#22274a)}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f8,#0c0e1a);--card:light-dark(#fff,#161a2c);--card2:light-dark(#f6f7fc,#1d2238);--ink:light-dark(#11132a,#eef0fb);--mut:light-dark(#5a5f7d,#9ca2c4);--line:light-dark(#dde0ee,#2a3050);--blue:#2b3cff;--blue2:light-dark(#2b3cff,#8b95ff);--deep:#1a22b8;--acc:#ff5a1f;--gold:#ffb703;--ok:#11a36a;--soft:light-dark(#e6e9ff,#232a52);--sh:0 1px 2px rgba(17,19,42,.06),0 4px 14px rgba(17,19,42,.06)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(30px,6vw,46px)}h2{font-size:24px;margin:28px 0 12px}h3{font-size:18px;margin:0 0 8px}
+h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:24px;margin:34px 0 14px}h3{font-size:18px;margin:0 0 8px}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;font-weight:600;background:var(--soft);color:var(--blue2)}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;background:var(--soft);color:var(--blue2);transition:transform .12s,filter .12s}
+button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.4;cursor:default}
-button.pri{background:var(--blue);color:#fff}button.acc{background:var(--acc);color:#fff}button.del{background:transparent;color:#d33;border:1px solid currentColor}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+button.pri{background:var(--blue);color:#fff;box-shadow:0 2px 0 var(--deep)}button.acc{background:var(--acc);color:#fff;box-shadow:0 2px 0 #c73e0c}button.del{background:transparent;color:#e03131;border:1px solid currentColor}
+button.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
+button.pri:hover,button.acc:hover{filter:brightness(1.08)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card);width:100%}
-input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--blue)}
+input,select{font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card2);width:100%}
+input:focus,select:focus{border-color:var(--blue2);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue2) 25%,transparent)}
+input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--blue);box-shadow:none}
 label.tick{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:500;font-size:15px}
-.sipc{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.5em 44px;gap:6px;align-items:center}.sipc b{text-align:center;font-family:'Chakra Petch';font-size:20px}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.sipc{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.5em 44px;gap:6px;align-items:center}.sipc b{text-align:center;font-family:'Chakra Petch';font-size:22px}
+.sipc>span{display:flex;align-items:center;gap:10px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .hint{color:var(--mut);font-size:14px;font-weight:400}
 a{color:var(--blue2)}
-.top{background:var(--blue);color:#fff}
-.top .in{max-width:1100px;margin:auto;padding:14px 16px 0}
-.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.bar h1{font-size:26px;flex:1}
-.mebtn{background:rgba(255,255,255,.16);color:#fff;font-size:15px}
-nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto}
-nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap}
-nav a.on{background:var(--bg);color:var(--ink)}
-main{max-width:1100px;margin:auto;padding:20px 16px 80px}
+/* Kopf */
+.top{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/18px 18px;pointer-events:none}
+.top .in{position:relative;max-width:1100px;margin:auto;padding:12px 16px 0}
+.bar{display:flex;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;flex:1;color:#fff;text-decoration:none}
+.logo svg{width:40px;height:40px;flex:none}
+.logo b{font-family:"Chakra Petch";font-size:22px;line-height:1}.logo small{display:block;font-size:12px;opacity:.8;font-weight:500}
+.mebtn{background:rgba(255,255,255,.16);color:#fff;font-size:15px;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;border-radius:99px}
+.mebtn .av{width:32px;height:32px;font-size:13px;box-shadow:0 0 0 2px #fff}
+nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+nav a{color:#fff;text-decoration:none;padding:11px 14px;border-radius:14px 14px 0 0;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:7px;opacity:.85}
+nav a svg{width:18px;height:18px;flex:none}
+nav a .sm{display:none}
+@media(max-width:480px){nav a .lg{display:none}nav a .sm{display:inline}nav a{padding:11px 10px;gap:5px}}
+@media(max-width:420px){nav a svg{display:none}}
+.err:empty{display:none}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1100px;margin:auto;padding:22px 16px 90px}
 .demo{background:var(--acc);color:#fff;text-align:center;font-size:14px;padding:6px 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.tc{display:block;text-decoration:none;color:inherit}
-.tc:hover{border-color:var(--blue2)}
+/* Bausteine */
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--sh)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));gap:16px}
+.tc{display:block;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.tc:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(17,19,42,.12)}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
-.pill{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--blue2)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--blue2);white-space:nowrap}
 .pill.done{background:var(--ok);color:#fff}.pill.live{background:var(--acc);color:#fff}
-.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:12px}.prog i{display:block;height:100%;background:var(--blue2)}
-.hero{display:grid;gap:12px}
-.match{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:10px 12px;min-height:56px;font-weight:500}
-.match .b{text-align:right}
-.match .sc{font-family:"Chakra Petch";font-size:18px;font-weight:700;padding:2px 10px;border-radius:8px;background:var(--soft);color:var(--blue2);white-space:nowrap}
-.match.mine{border-color:var(--acc);border-width:2px}
-.match .w{font-weight:700}.match .l{color:var(--mut)}
-.match.tbd{opacity:.6}
-.race{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:12px;font-weight:500}
+.pill.live::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.prog{height:8px;background:var(--soft);border-radius:9px;overflow:hidden;margin-top:14px}.prog i{display:block;height:100%;background:var(--blue2);border-radius:9px}
+.list{display:grid;gap:10px}
+.empty{color:var(--mut);padding:18px 0}
+.err{color:#e03131;font-weight:600;font-size:14px}
+details summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--blue2)}
+.teams{display:flex;flex-wrap:wrap;gap:8px}
+.teams .pill{padding:4px 12px 4px 4px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.toast{position:fixed;white-space:nowrap;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.sec{display:flex;align-items:center;gap:10px;margin:34px 0 14px}.sec h2{margin:0}.sec .n{font-family:"Chakra Petch";font-weight:700;font-size:15px;color:var(--mut)}
+/* Avatare */
+.av{--c:#2b3cff;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:12px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
+.av.l{width:44px;height:44px;font-size:17px}.av.xl{width:64px;height:64px;font-size:24px}
+.avs{display:inline-flex;flex:none}.avs .av{box-shadow:0 0 0 2px var(--card)}.avs .av+.av{margin-left:-8px}
+.who{display:flex;align-items:center;gap:8px;min-width:0}.who>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Startseite */
+.hero{background:var(--blue);color:#fff;margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - 50% + 16px) 28px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/18px 18px}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.hero h1{font-size:clamp(38px,7vw,64px);line-height:.95}
+.hero .date{font-size:18px;font-weight:600;opacity:.9;margin-top:8px}
+.cd{display:inline-flex;align-items:baseline;gap:8px;margin-top:16px;background:#fff;color:#11132a;border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--deep)}
+.cd b{font-family:"Chakra Petch";font-size:36px;line-height:1;color:var(--acc)}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.stats span{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-size:14px}.stats b{font-family:"Chakra Petch";font-size:20px;margin-right:4px}
+.hero svg.art{width:100%;height:auto;max-height:280px;filter:drop-shadow(0 10px 20px rgba(0,0,40,.35))}
+.lead{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.lead .av{box-shadow:0 0 0 3px var(--gold)}
+@media(max-width:640px){.hero .in{grid-template-columns:1fr}.hero svg.art{max-height:200px;order:-1;margin-top:8px}}
+.tcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.tcard .band{--g:#2b3cff;background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
+.tcard .band::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
+.tcard .band .gl{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:"Chakra Petch";font-size:24px;font-weight:700;flex:none}
+.tcard .band h3{margin:0;font-size:20px}.tcard .band small{opacity:.85;font-size:13px}
+.tcard .body{padding:14px 16px 16px;display:grid;gap:10px;flex:1}
+.winner{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:12px;padding:8px 10px;font-weight:600}
+.winner svg{width:22px;height:22px;flex:none;color:var(--gold)}
+/* Spiele */
+.match{display:grid;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:0;font-weight:500;border-radius:14px;overflow:hidden;box-shadow:var(--sh)}
+.match .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-left:4px solid transparent}
+.match .mr+.mr{border-top:1px solid var(--line)}
+.match .mr.w{font-weight:700;border-left-color:var(--gold)}.match .mr.l{color:var(--mut)}.match .mr.l .av{opacity:.55}
+.match .s{font-family:"Chakra Petch";font-size:20px;font-weight:700;min-width:1.6em;text-align:center}
+.match .mr.w .s{color:var(--acc)}
+.match .tag{font-size:12px;color:var(--mut);padding:6px 12px 0;font-weight:600;display:flex;gap:6px}
+.match .go{font-size:13px;color:var(--blue2);font-weight:600}
+.match.mine{border:2px solid var(--acc)}
+.match.tbd{opacity:.55}
+.match.third{border-style:dashed}
+.race{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--ink);padding:14px;font-weight:500;border-radius:14px;box-shadow:var(--sh)}
 .race.mine{border:2px solid var(--acc)}
-.race ol{margin:6px 0 0;padding-left:24px}
-.rlab{font-size:13px;color:var(--mut);font-weight:600;margin:14px 0 6px}
-.list{display:grid;gap:8px}
+.race ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.race li{display:flex;align-items:center;gap:8px}
+.pl{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--blue2);font-family:"Chakra Petch";font-weight:700;font-size:14px;flex:none}
+.pl.p1{background:var(--gold);color:#3b2a00}.pl.p2{background:#c9ced8;color:#2a2f3a}.pl.p3{background:#e0a072;color:#3a1f08}
+.rlab{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px;text-transform:none}
+/* Tabellen */
 table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
-th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{text-align:left;width:2.5em}
-th{font-size:13px;color:var(--mut);font-weight:600}
-tr.me td{background:var(--soft)}tr.adv td:first-child{color:var(--acc);font-weight:700}
-.bracket{display:flex;gap:16px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
-.bracket .col{flex:0 0 min(80vw,260px);display:flex;flex-direction:column;justify-content:space-around;gap:10px;scroll-snap-align:start}
-.bracket h3{font-size:15px;color:var(--mut)}
+th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{text-align:left;width:2.6em}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td:first-child{font-family:"Chakra Petch";font-weight:700;color:var(--mut)}
+tr.me td{background:var(--soft)}tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radius:0 10px 10px 0}
+tr.adv td:first-child{color:var(--acc)}
+tr.cut td{border-bottom:2px dashed var(--acc)}
+.tbl{padding:6px 12px}
 .scroll{overflow-x:auto}
-.bars .r{display:grid;grid-template-columns:2.2em minmax(0,9em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.bars .r b{font-family:"Chakra Petch";font-size:18px}
-.bars .bw{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}.bars .bw i{display:block;height:100%;background:var(--blue2)}
+.ghead{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.ghead h3{margin:0}.ghead .gl{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:"Chakra Petch";font-weight:700}
+/* K.o.-Baum */
+.bracket{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.bracket .col{flex:0 0 min(78vw,250px);display:flex;flex-direction:column;justify-content:space-around;gap:14px;scroll-snap-align:start}
+.bracket .col>h3{font-size:13px;color:var(--mut);text-align:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px;margin:0 0 4px}
+.bracket .col.fin>h3{background:var(--gold);color:#3b2a00;border-color:var(--gold)}
+.bracket .slot{position:relative}
+.bracket .col:not(:last-child) .slot::after{content:"";position:absolute;right:-28px;top:50%;width:28px;border-top:2px solid var(--line)}
+.bracket .col:not(:first-child) .slot::before{content:"";position:absolute;left:-14px;top:50%;width:14px;border-top:2px solid var(--line)}
+.bracket .slot.third::before{display:none}
+.bracket .lbl{font-size:12px;font-weight:700;color:var(--mut);margin:6px 0 4px}
+/* Siegertreppchen */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;max-width:520px;margin:10px auto 0}
+.podium .pp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.podium .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .blk{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:start center;padding-top:10px;font-family:"Chakra Petch";font-weight:700;font-size:30px;color:#fff}
+.podium .p1 .blk{height:140px;background:var(--gold);color:#3b2a00}.podium .p2 .blk{height:108px;background:#aeb5c4;color:#262b36}.podium .p3 .blk{height:84px;background:#d98b55;color:#3a1f08}
+.podium .blk small{display:block;font-family:Inter;font-size:13px;font-weight:600}
+.podium .crown{width:30px;height:30px;color:var(--gold)}
+.rest{margin-top:16px}
+/* Rangliste */
+.bars .r{display:grid;grid-template-columns:2.2em minmax(0,10em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
+.bars .r:last-child{border-bottom:0}
+.bars .r>b{font-family:"Chakra Petch";font-size:18px;color:var(--mut)}
+.bars .bw{height:24px;background:var(--soft);border-radius:8px;overflow:hidden}.bars .bw i{display:block;height:100%;background:var(--blue2);border-radius:8px}
 .bars .r.top1 .bw i{background:var(--acc)}
-.bars .r.me{background:var(--soft);border-radius:8px}
-.pts{text-align:right;font-weight:700}
-dialog{border:0;border-radius:18px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh}
-dialog::backdrop{background:rgba(10,12,30,.6)}
-.dlg{padding:20px;display:grid;gap:12px}
-.scorebox{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:8px;align-items:center}
-.scorebox input{text-align:center;font-size:22px;font-weight:700}
-.placebtn{display:flex;align-items:center;justify-content:space-between;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
-.placebtn .n{font-family:"Chakra Petch";font-weight:700;color:var(--acc);min-width:2em;text-align:right}
-.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{min-height:40px;font-size:14px}.chips button.on{background:var(--blue);color:#fff}
-.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px}
-.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:6px 8px;border-radius:8px;background:var(--bg);font-size:15px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
-.toast{position:fixed;white-space:nowrap;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:600;z-index:9;display:none}
-.empty{color:var(--mut);padding:20px 0}
-.teams{display:flex;flex-wrap:wrap;gap:6px}
-.err{color:#d33;font-weight:600;font-size:14px}
-details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.bars .r.me{background:var(--soft);border-radius:12px}
+.pts{text-align:right;font-weight:700;font-family:"Chakra Petch";font-size:18px}
+@media(max-width:520px){.bars .r{grid-template-columns:2em minmax(0,1fr) 3em}.bars .bw{grid-column:2/4;grid-row:2;height:10px}}
+/* Dialoge */
+dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog[open]{animation:dlgin .22s ease-out}
+@keyframes dlgin{from{transform:translateY(16px) scale(.97);opacity:0}}
+dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
+.dlg{padding:22px;display:grid;gap:12px}
+.dhead{margin:-22px -22px 4px;padding:18px 22px;background:var(--blue);color:#fff}.dhead h2{margin:0}.dhead .hint{color:#dfe3ff}
+.dhead.acc{background:var(--acc)}.dhead.acc .hint{color:#ffe6dc}
+.scorebox{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center}
+.scorebox label{margin:0;display:flex;align-items:center;gap:8px}
+.scorebox input{text-align:center;font-size:24px;font-weight:700;font-family:"Chakra Petch"}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs button{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
+.placebtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:600;text-align:left}
+.placebtn .who{flex:1}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.picker button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:0 10px;font-weight:600}
+.drink{display:grid;justify-items:center;gap:10px;text-align:center;padding-top:6px}
+.drink svg{width:110px;height:110px}
+.drink .big{font-family:"Chakra Petch";font-size:64px;line-height:1;color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{min-height:40px;font-size:14px;border-radius:99px}.chips button.on{background:var(--blue);color:#fff}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:6px 8px;border-radius:10px;background:var(--card2);font-size:15px;border:1px solid transparent}
+.checks label:has(input:checked){border-color:var(--blue2)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 16px}
+.fsec{border-top:1px solid var(--line);margin-top:20px;padding-top:6px}
+.fsec>h3{margin:12px 0 0;display:flex;align-items:center;gap:8px}
+.ico{width:20px;height:20px;flex:none}
+/* Schlücke */
+.sipbox{background:var(--acc);color:#fff;border-radius:18px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 4px 0 #c73e0c}
+.sipbox button{background:#fff;color:var(--acc)}
+.feed{display:grid;gap:4px;margin-top:6px}
+.feed div{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+/* Admin */
+.adm{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.adm .card>h3{display:flex;align-items:center;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.prow:last-child{border-bottom:0}
+.prow button{min-height:38px;padding:0 12px;font-size:14px}
+.trow{display:flex;align-items:center;gap:12px}.trow .dot{width:12px;height:36px;border-radius:6px;flex:none}
+@media(max-width:600px){table{font-size:14px}.hide-s{display:none}h2{font-size:22px}}
+@media(prefers-reduced-motion:no-preference){.prog i{transition:width .4s}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .wt{display:grid;grid-template-columns:minmax(62px,1fr) minmax(200px,4fr) minmax(62px,1fr);grid-template-areas:". top ." "left mid right" ". bot .";gap:4px;align-items:center;justify-items:center;margin:12px auto 0;max-width:680px;padding:10px 6px;border-radius:28px;background:radial-gradient(ellipse at 50% 40%,#2f9a5c 0%,#1d7041 60%,#14522f 100%);border:9px solid #6b3f1f;box-shadow:inset 0 0 30px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.3);color:#fff}
 .wt .seat{text-align:center;font-size:14px;padding:6px 6px;border-radius:14px;border:2px solid transparent;max-width:100%;background:rgba(0,0,0,.22)}.wt .seat .hint{color:#d6f0de;font-size:12px}
 .wt .seat.turn{border-color:#ffb020;background:rgba(0,0,0,.4)}
@@ -129,15 +239,13 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 .wpanel{margin-top:14px}
 .wlog{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-@media(max-width:600px){table{font-size:14px}.hide-s{display:none}}
-@media(prefers-reduced-motion:no-preference){.prog i{transition:width .4s}}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
-  <div class="bar"><h1>LAN-Turniere</h1><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
-  <nav id="nav"><a href="#start" data-v="start">Turniere</a><a href="#gesamt" data-v="gesamt">Gesamtwertung</a><a href="#watten" data-v="watten">Blindwatten</a><a href="#admin" data-v="admin">Admin</a></nav>
+  <div class="bar"><a class="logo" href="#start"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" fill="#2b3cff"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
+  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg>Turniere</a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Admin</a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
@@ -757,6 +865,31 @@ const ename = (t, id) => E.entryName(t, S.players, id);
 const isMine = (t, eid) => { const m = me(); const e = (t.entries || []).find(x => x.id === eid); return !!(m && e && e.members.includes(m)) };
 const hash = s => { let h = 5381; for (const c of String(s)) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return 'h' + h.toString(36) };
 const isAdmin = () => !!S.config.admin && ls.get('lan-admin') === S.config.admin.hash;
+const PAL = ['#2b3cff', '#ff5a1f', '#0ca678', '#d6336c', '#7048e8', '#e67700', '#1098ad', '#5c940d', '#c2255c', '#3b5bdb'];
+const hcode = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h };
+const pcol = id => PAL[hcode(id) % PAL.length];
+const initials = n => { const p = String(n || '?').trim().split(/\s+/); return (p.length > 1 ? p[0][0] + p[1][0] : p[0].slice(0, 2)) || '?' };
+const av = (id, cls = '') => `<span class="av ${cls}" style="--c:${pcol(id)}">${esc(initials(pname(id)))}</span>`;
+const entryOf = (t, eid) => (t.entries || []).find(x => x.id === eid);
+const eav = (t, eid, cls = '') => { const e = entryOf(t, eid); if (!e) return `<span class="av ${cls}" style="--c:#9aa0b8">?</span>`; return e.members.length > 1 ? `<span class="avs">${e.members.map(m => av(m, cls)).join('')}</span>` : av(e.members[0], cls) };
+const ewho = (t, eid, cls = '') => `<span class="who">${eav(t, eid, cls)}<span>${esc(ename(t, eid))}</span></span>`;
+const pwho = (id, cls = '') => `<span class="who">${av(id, cls)}<span>${esc(pname(id))}</span></span>`;
+const gcol = t => PAL[hcode((t.game || t.name || '').toLowerCase()) % PAL.length];
+const glyph = t => esc((t.game || t.name || '?').trim().charAt(0).toUpperCase());
+const TROPHY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm0 4H6v1a2 2 0 0 0 1 1.7V7zm10 0v2.7A2 2 0 0 0 18 8V7h-1z"/></svg>';
+const EVDEF = { name: 'LAN-Party 2027', start: '2027-01-02', end: '2027-01-06' };
+const ev = () => ({ ...EVDEF, ...(S.config.event || {}) });
+const pday = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1) };
+const fday = d => d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' });
+function evDates() { const e = ev(); const a = pday(e.start), b = pday(e.end); return a.getMonth() === b.getMonth() ? `${a.getDate()}.–${fday(b)} ${b.getFullYear()}` : `${fday(a)} – ${fday(b)} ${b.getFullYear()}` }
+function countdown() {
+  const e = ev(), a = pday(e.start), b = pday(e.end), n = new Date(), t = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const day = 864e5, d = Math.round((a - t) / day);
+  if (d > 1) return `<b>${d}</b> Tage bis zur LAN`;
+  if (d === 1) return '<b>Morgen</b> geht’s los';
+  if (t <= b) return `<b>Tag ${Math.round((t - a) / day) + 1}</b> von ${Math.round((b - a) / day) + 1}`;
+  return '<b>GG!</b> Die LAN ist vorbei';
+}
 function fmtLabel(t) {
   const p = E.PRESETS.find(p => p.key === t.preset);
   let s = p && p.key !== 'custom' ? p.label : E.FORMATS[t.s1.type] + (t.fin ? ' + Finale' : '');
@@ -776,7 +909,8 @@ function render(force) {
   if (!loaded) return;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 't' && a.dataset.v === 'start') || (view === 'w' && a.dataset.v === 'watten')));
   const m = me();
-  $('#meBtn').textContent = m ? 'Ich: ' + pname(m) : 'Anmelden';
+  $('#meBtn').innerHTML = m ? av(m) + '<span>' + esc(pname(m)) + '</span>' : 'Anmelden';
+  $('#evName').textContent = ev().name; $('#evDate').textContent = evDates();
   if (formOpen && !force) return;
   const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable }[view];
   const y = scrollY;
@@ -789,75 +923,119 @@ function render(force) {
 function matchBtn(t, m) {
   if (m.type === 'race') {
     const mine = m.parts.some(p => isMine(t, p));
-    const body = m.res ? '<ol>' + m.res.order.map(id => `<li>${esc(ename(t, id))}</li>`).join('') + '</ol>' : `<div class="hint">${m.parts.length} Teilnehmer · noch kein Ergebnis</div>`;
-    return `<button type="button" class="race${mine ? ' mine' : ''}" data-m="${esc(t.id)}|${esc(m.id)}"><div class="row"><b>${esc(m.label)}</b><span class="sp"></span>${m.res ? '<span class="pill done">fertig</span>' : '<span class="pill">offen</span>'}</div>${body}</button>`;
+    const body = m.res ? '<ol>' + m.res.order.map((id, i) => `<li><span class="pl p${i + 1}">${i + 1}</span>${ewho(t, id)}</li>`).join('') + '</ol>'
+      : `<div class="row" style="margin-top:10px"><span class="avs">${m.parts.slice(0, 8).map(p => eav(t, p)).join('')}</span><span class="hint">${m.parts.length} am Start${mine ? ' · du bist dabei' : ''}</span></div>`;
+    return `<button type="button" class="race${mine ? ' mine' : ''}" data-m="${esc(t.id)}|${esc(m.id)}"><div class="row"><b style="font-family:'Chakra Petch';font-size:18px">${esc(m.label)}</b><span class="sp"></span>${m.res ? '<span class="pill done">fertig</span>' : '<span class="pill">Ergebnis eintragen</span>'}</div>${body}</button>`;
   }
   const tbd = m.a === undefined || m.b === undefined;
-  const n = id => id === undefined ? 'offen' : ename(t, id);
   const mine = !tbd && (isMine(t, m.a) || isMine(t, m.b));
   const cls = id => m.winner === undefined ? '' : m.winner === id ? 'w' : 'l';
-  const sc = m.res ? `${esc(m.res.s[m.a])} : ${esc(m.res.s[m.b])}` : 'vs';
-  return `<button type="button" class="match${mine ? ' mine' : ''}${tbd ? ' tbd' : ''}" ${tbd ? 'disabled' : `data-m="${esc(t.id)}|${esc(m.id)}"`}><span class="${cls(m.a)}">${esc(n(m.a))}</span><span class="sc">${sc}</span><span class="b ${cls(m.b)}">${esc(n(m.b))}</span></button>`;
+  const who = id => id === undefined ? '<span class="who"><span class="av" style="--c:#9aa0b8">?</span><span class="hint">offen</span></span>' : ewho(t, id);
+  const sc = id => m.res ? esc(m.res.s[id]) : '–';
+  const tag = !tbd && !m.res && mine ? '<div class="tag" style="color:var(--acc)">Dein Spiel · tippen zum Eintragen</div>' : '';
+  return `<button type="button" class="match${mine ? ' mine' : ''}${tbd ? ' tbd' : ''}${m.third ? ' third' : ''}" ${tbd ? 'disabled' : `data-m="${esc(t.id)}|${esc(m.id)}"`}>${tag}<div class="mr ${cls(m.a)}">${who(m.a)}<span class="s">${sc(m.a)}</span></div><div class="mr ${cls(m.b)}">${who(m.b)}<span class="s">${sc(m.b)}</span></div></button>`;
 }
 
 function vStart() {
   const ts = tlist();
   const m = me();
+  const builds = ts.map(t => [t, E.build(t, S.results)]);
   let open = [];
-  if (m) for (const t of ts) { const b = E.build(t, S.results); for (const x of b.matches) { if (x.res) continue; if (x.type === 'race' ? x.parts.some(p => isMine(t, p)) : (x.a && x.b && (isMine(t, x.a) || isMine(t, x.b)))) open.push([t, x]) } }
-  let h = sipsHtml();
+  if (m) for (const [t, b] of builds) for (const x of b.matches) { if (x.res) continue; if (x.type === 'race' ? x.parts.some(p => isMine(t, p)) : (x.a && x.b && (isMine(t, x.a) || isMine(t, x.b)))) open.push([t, x]) }
+  const played = builds.reduce((n, [, b]) => n + b.done, 0);
+  const sipsN = Object.values(S.sips).reduce((n, d) => n + Object.values(d.to || {}).reduce((x, y) => x + y, 0), 0);
+  const o = E.overall(ts, S.results, S.players);
+  const lead = o.list[0] && o.list[0].pts > 0 ? o.list[0] : null;
+  let h = `<section class="hero"><div class="in"><div>
+    <h1>${esc(ev().name)}</h1><div class="date">${esc(evDates())}</div>
+    <div class="cd">${countdown()}</div>
+    <div class="stats"><span><b>${Object.keys(S.players).length}</b>Spieler</span><span><b>${ts.length}</b>Turniere</span><span><b>${played}</b>Spiele gespielt</span>${sipsN ? `<span><b>${sipsN}</b>Schlücke verteilt</span>` : ''}</div>
+    ${lead ? `<div class="lead">${av(lead.id, 'l')}<span>Führt die Gesamtwertung an:<br><b>${esc(pname(lead.id))}</b> mit ${lead.pts} Punkten</span></div>` : ''}
+   </div><svg class="art" viewBox="0 0 420 280" aria-hidden="true">
+ <g stroke="#fff" stroke-width="2" fill="none" opacity=".55"><path d="M10 20 Q110 60 210 22 T410 26"/></g>
+ <g>${['#ffb703','#ff5a1f','#fff','#7dd3fc','#ffb703','#ff5a1f','#fff','#a3e635','#ffb703','#ff5a1f'].map((c,i)=>`<circle cx="${22+i*42}" cy="${33+Math.round(10*Math.sin(i*1.3))}" r="6" fill="${c}"/>`).join('')}</g>
+ <rect x="18" y="214" width="384" height="16" rx="6" fill="#121866"/><rect x="40" y="230" width="14" height="44" fill="#121866"/><rect x="366" y="230" width="14" height="44" fill="#121866"/>
+ <g transform="translate(40 78)"><rect width="168" height="112" rx="10" fill="#0d1240"/><rect x="8" y="8" width="152" height="90" rx="4" fill="#1e2cd6"/>
+  <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M22 26h30v18h18M22 62h30V44M70 44h22v18h22M114 62v18H92M70 80h22"/></g>
+  <rect x="112" y="20" width="36" height="16" rx="4" fill="#ffb703"/><circle cx="130" cy="72" r="10" fill="#ff5a1f"/><rect x="74" y="112" width="20" height="22" fill="#0d1240"/><rect x="52" y="132" width="64" height="8" rx="4" fill="#0d1240"/></g>
+ <g transform="translate(222 92)"><rect width="150" height="100" rx="10" fill="#0d1240"/><rect x="8" y="8" width="134" height="78" rx="4" fill="#ff5a1f"/>
+  <path d="M30 70l25-30 20 18 22-32 23 44z" fill="#ffb703"/><circle cx="112" cy="26" r="9" fill="#fff"/><rect x="65" y="100" width="20" height="20" fill="#0d1240"/><rect x="45" y="118" width="60" height="8" rx="4" fill="#0d1240"/></g>
+ <rect x="70" y="196" width="120" height="14" rx="4" fill="#fff"/><g fill="#2b3cff">${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="199" width="9" height="3" rx="1"/>`).join('')}${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="204" width="9" height="3" rx="1"/>`).join('')}</g>
+ <rect x="200" y="198" width="14" height="12" rx="6" fill="#fff"/>
+ <g transform="translate(262 182)"><path d="M10 6h44a12 12 0 0 1 11 15l-3 9a6 6 0 0 1-10 2l-5-6H17l-5 6a6 6 0 0 1-10-2l-3-9A12 12 0 0 1 10 6z" fill="#fff"/><path d="M14 14v9M9.5 18.5h9" stroke="#2b3cff" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="15" r="3" fill="#ff5a1f"/><circle cx="53" cy="21" r="3" fill="#ffb703"/></g>
+ <g transform="translate(346 168)"><rect width="22" height="46" rx="5" fill="#ffb703"/><rect y="12" width="22" height="14" fill="#ff5a1f"/><rect x="5" y="-5" width="12" height="6" rx="2" fill="#c7cdd9"/></g>
+ <g transform="translate(14 176) rotate(-8)"><path d="M0 40L32 0l32 40z" fill="#ffcf5a"/><path d="M0 40L32 0l32 40z" fill="none" stroke="#e67700" stroke-width="3"/><circle cx="26" cy="24" r="5" fill="#e03131"/><circle cx="38" cy="32" r="4" fill="#e03131"/><circle cx="30" cy="34" r="3" fill="#e03131"/></g>
+ <path d="M120 230c-10 20 20 30 0 48M300 230c14 16-14 26 6 46" stroke="#0d1240" stroke-width="4" fill="none" stroke-linecap="round"/>
+</svg></div></section>`;
+  h += sipsHtml();
   if (m) {
-    h += `<section class="hero"><h2 style="margin-top:${h ? 28 : 4}px">Deine offenen Spiele</h2>`;
-    h += open.length ? '<div class="list">' + open.slice(0, 6).map(([t, x]) => `<div><div class="rlab">${esc(t.name)} · ${esc(x.label)}</div>${matchBtn(t, x)}</div>`).join('') + '</div>' : '<p class="empty">Gerade nichts offen. Zeit für Pizza.</p>';
-    h += '</section>';
+    h += `<div class="sec"><h2>Deine offenen Spiele</h2>${open.length ? `<span class="pill live">${open.length}</span>` : ''}</div>`;
+    h += open.length ? '<div class="grid">' + open.slice(0, 6).map(([t, x]) => `<div><div class="rlab" style="margin-top:0">${esc(t.name)} · ${esc(x.label)}</div>${matchBtn(t, x)}</div>`).join('') + '</div>' : '<div class="card hint">Gerade nichts offen. Zeit für Pizza.</div>';
   }
-  h += '<h2>Turniere</h2>';
-  if (!ts.length) return h + `<p class="empty">Noch keine Turniere. Wer das Admin-Passwort hat, legt unter <a href="#admin">Admin</a> eins an.</p>`;
-  h += '<div class="grid">' + ts.map(t => {
-    const b = E.build(t, S.results);
+  h += `<div class="sec"><h2>Turniere</h2><span class="n">${ts.length}</span></div>`;
+  if (!ts.length) return h + `<div class="card hint">Noch keine Turniere. Wer das Admin-Passwort hat, legt unter <a href="#admin">Admin</a> eins an.</div>`;
+  h += '<div class="grid">' + builds.map(([t, b]) => {
     const pct = b.total ? Math.round(b.done / b.total * 100) : 0;
     const st = b.complete ? '<span class="pill done">fertig</span>' : b.done ? '<span class="pill live">läuft</span>' : '<span class="pill">neu</span>';
-    const win = b.complete && b.ranking && b.ranking[0] ? `<div style="margin-top:8px">Sieg: <b>${esc(ename(t, b.ranking[0].id))}</b></div>` : '';
-    return `<a class="card tc" href="#t-${esc(t.id)}"><div class="row"><h3 style="margin:0">${esc(t.name)}</h3><span class="sp"></span>${st}</div>
-      <div class="hint">${esc(t.game || '')}${t.game ? ' · ' : ''}${esc(fmtLabel(t))}${t.overall === false ? ' · zählt nicht zur Gesamtwertung' : ''}</div>${win}
-      <div class="prog"><i style="width:${pct}%"></i></div><div class="hint" style="margin-top:4px">${b.done} von ${b.total} Spielen</div></a>`;
+    const win = b.complete && b.ranking && b.ranking[0] ? `<div class="winner">${TROPHY}${ewho(t, b.ranking[0].id)}</div>` : '';
+    const ppl = [...new Set(t.entries.flatMap(e => e.members))];
+    return `<a class="card tc tcard" href="#t-${esc(t.id)}"><div class="band" style="--g:${gcol(t)}"><span class="gl">${glyph(t)}</span><span class="sp"><h3>${esc(t.name)}</h3><small>${esc(t.game || fmtLabel(t))}</small></span></div>
+      <div class="body"><div class="row"><span class="hint sp">${esc(fmtLabel(t))}</span>${st}</div>
+      ${win || `<div class="row"><span class="avs">${ppl.slice(0, 7).map(p => av(p)).join('')}</span><span class="hint">${ppl.length} dabei${t.sips ? ' · mit Trinkspiel' : ''}</span></div>`}
+      <div><div class="prog" style="margin-top:0"><i style="width:${pct}%"></i></div><div class="hint" style="margin-top:6px">${b.done} von ${b.total} Spielen${t.overall === false ? ' · zählt nicht zur Gesamtwertung' : ''}</div></div></div></a>`;
   }).join('') + '</div>';
   return h;
 }
 
 function tableHtml(t, g, adv) {
-  const m = me();
+  const rc = (r, i) => `${isMine(t, r.id) ? 'me' : ''} ${i < adv ? 'adv' : ''} ${adv && i === adv - 1 ? 'cut' : ''}`;
   if (g.kind === 'ffa') {
-    return `<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Punkte</th><th>Siege</th><th class="hide-s">Plätze</th></tr></thead><tbody>${g.table.map((r, i) => `<tr class="${isMine(t, r.id) ? 'me' : ''} ${i < adv ? 'adv' : ''}"><td>${i + 1}</td><td>${esc(ename(t, r.id))}</td><td><b>${r.pts}</b></td><td>${r.wins}</td><td class="hide-s">${esc(r.places.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Punkte</th><th>Siege</th><th class="hide-s">Plätze</th></tr></thead><tbody>${g.table.map((r, i) => `<tr class="${rc(r, i)}"><td>${i + 1}</td><td>${ewho(t, r.id)}</td><td><b>${r.pts}</b></td><td>${r.wins}</td><td class="hide-s">${esc(r.places.join(', '))}</td></tr>`).join('')}</tbody></table></div>`;
   }
-  return `<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Sp</th><th>S</th><th class="hide-s">U</th><th>N</th><th class="hide-s">Tore</th><th>Pkt</th></tr></thead><tbody>${g.table.map((r, i) => `<tr class="${isMine(t, r.id) ? 'me' : ''} ${i < adv ? 'adv' : ''}"><td>${i + 1}</td><td>${esc(ename(t, r.id))}</td><td>${r.sp}</td><td>${r.w}</td><td class="hide-s">${r.d}</td><td>${r.l}</td><td class="hide-s">${r.f}:${r.a}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Sp</th><th>S</th><th class="hide-s">U</th><th>N</th><th class="hide-s">Tore</th><th>Pkt</th></tr></thead><tbody>${g.table.map((r, i) => `<tr class="${rc(r, i)}"><td>${i + 1}</td><td>${ewho(t, r.id)}</td><td>${r.sp}</td><td>${r.w}</td><td class="hide-s">${r.d}</td><td>${r.l}</td><td class="hide-s">${r.f}:${r.a}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function groupHtml(t, g, adv) {
-  let h = g.name ? `<h3 style="margin-top:18px">${esc(g.name)}</h3>` : '';
+  let h = g.name ? `<div class="ghead"><span class="gl">${esc(g.name.slice(-1))}</span><h3>${esc(g.name)}</h3><span class="sp"></span>${g.complete ? '<span class="pill done">fertig</span>' : ''}</div>` : '';
   if (g.kind === 'ko') {
-    h += '<div class="bracket">' + g.rounds.map(r => `<div class="col"><h3>${esc(r.name)}</h3>${r.matches.map(m => matchBtn(t, m)).join('')}</div>`).join('') + '</div>';
+    h += '<div class="bracket">' + g.rounds.map((r, ri) => `<div class="col${ri === g.rounds.length - 1 ? ' fin' : ''}"><h3>${esc(r.name)}</h3>${r.matches.map(m => `<div class="slot${m.third ? ' third' : ''}">${m.third ? '<div class="lbl">Spiel um Platz 3</div>' : ''}${matchBtn(t, m)}</div>`).join('')}</div>`).join('') + '</div>';
     return h;
   }
-  h += `<div class="card" style="padding:8px 12px">${tableHtml(t, g, adv)}</div>`;
+  h += `<div class="card tbl">${tableHtml(t, g, adv)}</div>`;
+  if (adv) h += `<p class="hint" style="margin:6px 2px 0">Die ersten ${adv} (orange) kommen ins Finale.</p>`;
   h += `<details ${g.complete ? '' : 'open'}><summary>Spiele (${g.matches.filter(m => m.res).length}/${g.matches.length})</summary>` +
     g.rounds.map(r => (g.kind === 'ffa' ? '' : `<div class="rlab">${esc(r.name)}</div>`) + `<div class="list">${r.matches.map(m => matchBtn(t, m)).join('')}</div>`).join('') + '</details>';
   return h;
 }
 
+function podium(items) {
+  // items: [{place, html, name, sub}] sortiert nach Platz
+  const by = p => items.find(x => x.place === p);
+  const slot = (it, p) => it ? `<div class="pp p${p}">${p === 1 ? `<span class="crown">${TROPHY}</span>` : ''}${it.html}<span class="nm">${esc(it.name)}</span><div class="blk">${p}<small>${esc(it.sub)}</small></div></div>` : '<div></div>';
+  return `<div class="podium">${slot(by(2), 2)}${slot(by(1), 1)}${slot(by(3), 3)}</div>`;
+}
 function vTour() {
   const t = S.tournaments[param];
   if (!t) return '<p class="empty">Turnier nicht gefunden. <a href="#start">Zurück</a></p>';
   const b = E.build(t, S.results);
+  const pp = E.parsePts(t.placePts);
   let h = `<div class="row"><a href="#start">← Alle Turniere</a><span class="sp"></span>${isAdmin() ? `<button type="button" class="ghost" data-edit="${esc(t.id)}">Bearbeiten</button>` : ''}</div>`;
-  h += `<h1 style="margin-top:12px">${esc(t.name)}</h1><p class="hint">${esc(t.game || '')}${t.game ? ' · ' : ''}${esc(fmtLabel(t))} · Platzpunkte für Gesamtwertung: ${esc(E.parsePts(t.placePts).join(', ') || '–')}${t.overall === false ? ' (zählt nicht)' : ''}${t.sips ? ' · Trinkspiel: ' + esc(E.parsePts(t.sips).join(', ')) + ' Schlücke' : ''}</p>`;
-  if ((t.teamSize || 1) > 1) h += '<h2>Teams</h2><div class="teams">' + t.entries.map(e => `<span class="pill">${esc(ename(t, e.id))}</span>`).join('') + '</div>';
+  const pct = b.total ? Math.round(b.done / b.total * 100) : 0;
+  h += `<div class="card tcard" style="margin-top:12px"><div class="band" style="--g:${gcol(t)};padding:20px"><span class="gl" style="width:60px;height:60px;font-size:32px">${glyph(t)}</span><span class="sp"><h1 style="font-size:clamp(28px,5vw,42px)">${esc(t.name)}</h1><small style="font-size:15px">${esc(t.game || '')}</small></span></div>
+   <div class="body"><div class="row"><span class="pill">${esc(fmtLabel(t))}</span><span class="pill">Platzpunkte ${esc(pp.slice(0, 5).join('-') || '–')}${pp.length > 5 ? '…' : ''}</span>${t.overall === false ? '<span class="pill">zählt nicht zur Gesamtwertung</span>' : ''}${t.sips ? `<span class="pill" style="background:var(--acc);color:#fff">Trinkspiel ${esc(E.parsePts(t.sips).join('-'))}</span>` : ''}</div>
+   <div><div class="prog" style="margin-top:4px"><i style="width:${pct}%"></i></div><div class="hint" style="margin-top:6px">${b.done} von ${b.total} Spielen gespielt</div></div></div></div>`;
   if (b.complete && b.ranking) {
-    h += '<h2>Endstand</h2><div class="card bars">' + b.ranking.slice(0, 8).map(r => `<div class="r${isMine(t, r.id) ? ' me' : ''}"><b>${r.place}.</b><span>${esc(ename(t, r.id))}</span><span></span><span class="pts">${E.parsePts(t.placePts)[r.place - 1] || 0} P</span></div>`).join('') + '</div>';
+    const seen = new Set(), top = [];
+    for (const r of b.ranking) if (r.place <= 3 && !seen.has(r.place)) { seen.add(r.place); top.push(r) }
+    h += '<div class="sec"><h2>Endstand</h2></div><div class="card">' + podium(top.map(r => ({ place: r.place, html: eav(t, r.id, (entryOf(t, r.id) || { members: [] }).members.length > 1 ? 'l' : 'xl'), name: ename(t, r.id), sub: (pp[r.place - 1] || 0) + ' P' })));
+    const rest = b.ranking.filter(r => !top.includes(r));
+    if (rest.length) h += '<div class="bars rest">' + rest.map(r => `<div class="r${isMine(t, r.id) ? ' me' : ''}" style="grid-template-columns:2.2em minmax(0,1fr) 3.5em"><b>${r.place}.</b>${ewho(t, r.id)}<span class="pts">${pp[r.place - 1] || 0}</span></div>`).join('') + '</div>';
+    h += '</div>';
   }
+  if ((t.teamSize || 1) > 1) h += '<div class="sec"><h2>Teams</h2></div><div class="teams">' + t.entries.map(e => `<span class="pill">${ewho(t, e.id)}</span>`).join('') + '</div>';
   for (const st of b.stages) {
-    h += `<h2>${esc(st.label)}</h2>`;
-    if (st.waiting) { h += `<p class="empty">Startet, sobald ${b.stages[0].label === 'Lobbys' ? 'alle Lobbys' : 'die Gruppenphase'} fertig ist. Die besten ${st.advance} pro ${b.stages[0].label === 'Lobbys' ? 'Lobby' : 'Gruppe'} kommen weiter.</p>`; continue }
+    h += `<div class="sec"><h2>${esc(st.label)}</h2></div>`;
+    if (st.waiting) { h += `<div class="card hint">Startet, sobald ${b.stages[0].label === 'Lobbys' ? 'alle Lobbys' : 'die Gruppenphase'} fertig ist. Die besten ${st.advance} pro ${b.stages[0].label === 'Lobbys' ? 'Lobby' : 'Gruppe'} kommen weiter.</div>`; continue }
     const adv = b.stages.length > 1 && st === b.stages[0] ? b.stages[1].advance : 0;
     h += st.groups.map(g => groupHtml(t, g, adv)).join('');
   }
@@ -872,14 +1050,16 @@ function vGesamt() {
   h += `<p class="hint">Zählt alle fertigen Turniere mit Gesamtwertung (${o.counted.length} bisher). Bei Teams bekommt jedes Mitglied die Punkte.</p>`;
   if (!o.list.length) return h + '<p class="empty">Noch keine Spieler.</p>';
   let place = 0, last = null;
-  h += '<div class="card bars">' + o.list.map((r, i) => {
-    if (r.pts !== last) { place = i + 1; last = r.pts }
-    return `<div class="r${place === 1 && r.pts ? ' top1' : ''}${r.id === m ? ' me' : ''}"><b>${place}.</b><span>${esc(pname(r.id))}</span><span class="bw"><i style="width:${r.pts / max * 100}%"></i></span><span class="pts">${r.pts}</span></div>`;
-  }).join('') + '</div>';
-  h += '<h2>Wer hat wo gepunktet</h2><div class="card"><div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Name</th><th>Turniere</th><th>Siege</th><th class="hide-s">Details</th></tr></thead><tbody>' +
-    o.list.map((r, i) => `<tr class="${r.id === m ? 'me' : ''}"><td>${i + 1}</td><td>${esc(pname(r.id))}</td><td>${r.played}</td><td>${r.firsts}</td><td class="hide-s" style="text-align:right">${esc(r.list.map(x => `${x.t}: ${x.place}. (+${x.pts})`).join(' · '))}</td></tr>`).join('') + '</tbody></table></div></div>';
+  const ranked = o.list.map((r, i) => { if (r.pts !== last) { place = i + 1; last = r.pts } return { ...r, place } });
+  const top = []; const seen = new Set();
+  for (const r of ranked) if (r.pts > 0 && r.place <= 3 && !seen.has(r.place)) { seen.add(r.place); top.push(r) }
+  if (top.length) h += '<div class="card" style="margin-top:16px">' + podium(top.map(r => ({ place: r.place, html: av(r.id, 'xl'), name: pname(r.id), sub: r.pts + ' P' }))) + '</div>';
+  h += '<div class="sec"><h2>Rangliste</h2></div><div class="card bars">' + ranked.map(r =>
+    `<div class="r${r.place === 1 && r.pts ? ' top1' : ''}${r.id === m ? ' me' : ''}"><b>${r.place}.</b>${pwho(r.id)}<span class="bw"><i style="width:${r.pts / max * 100}%"></i></span><span class="pts">${r.pts}</span></div>`).join('') + '</div>';
+  h += '<div class="sec"><h2>Wer hat wo gepunktet</h2></div><div class="card tbl"><div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Turniere</th><th>Siege</th><th class="hide-s">Details</th></tr></thead><tbody>' +
+    ranked.map(r => `<tr class="${r.id === m ? 'me' : ''}"><td>${r.place}</td><td>${pwho(r.id)}</td><td>${r.played}</td><td>${r.firsts}</td><td class="hide-s" style="text-align:right;font-size:13px">${esc(r.list.map(x => `${x.t}: ${x.place}. (+${x.pts})`).join(' · '))}</td></tr>`).join('') + '</tbody></table></div></div>';
   const ss = sipStats();
-  if (ss.some(x => x.got || x.gave)) h += '<h2>Schluck-Statistik</h2><div class="card"><table><thead><tr><th>#</th><th>Name</th><th>Bekommen</th><th>Verteilt</th></tr></thead><tbody>' + ss.map((r, i) => `<tr class="${r.id === m ? 'me' : ''}"><td>${i + 1}</td><td>${esc(pname(r.id))}</td><td>${r.got}</td><td>${r.gave}</td></tr>`).join('') + '</tbody></table></div>';
+  if (ss.some(x => x.got || x.gave)) h += '<div class="sec"><h2>Schluck-Statistik</h2></div><div class="card tbl"><table><thead><tr><th>#</th><th>Name</th><th>Bekommen</th><th>Verteilt</th></tr></thead><tbody>' + ss.map((r, i) => `<tr class="${r.id === m ? 'me' : ''}"><td>${i + 1}</td><td>${pwho(r.id)}</td><td><b>${r.got}</b></td><td>${r.gave}</td></tr>`).join('') + '</tbody></table></div>';
   return h;
 }
 
@@ -901,10 +1081,11 @@ function sipsHtml() {
   const drink = Object.entries(S.sips).filter(([, d]) => d.to && d.to[m] > 0 && !(d.done && d.done[m])).sort((a, b) => (a[1].at || 0) - (b[1].at || 0));
   const feed = Object.values(S.sips).filter(d => d.to).sort((a, b) => (b.at || 0) - (a.at || 0)).slice(0, 5);
   if (!give.length && !drink.length && !feed.length) return '';
-  let h = '<h2 style="margin-top:4px">Schlücke</h2><div class="list">';
-  h += give.map(a => `<button type="button" class="acc" data-give="${esc(a.key)}" style="text-align:left;min-height:56px">Du darfst ${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen · ${esc(a.t.name)}, ${esc(a.m.label)}</button>`).join('');
-  h += drink.map(([k, d]) => `<div class="card row" style="border-color:var(--acc)"><span class="sp"><b>${esc(d.by)}</b> gibt dir <b>${d.to[m]} ${d.to[m] === 1 ? 'Schluck' : 'Schlücke'}</b><span class="hint"> · ${esc(d.what || '')}</span></span><button type="button" class="pri" data-drunk="${esc(k)}">Prost, erledigt</button></div>`).join('');
-  if (feed.length) h += '<details><summary>Zuletzt verteilt</summary>' + feed.map(d => `<div class="hint" style="padding:4px 0">${esc(d.by)} → ${esc(Object.entries(d.to).filter(([, n]) => n > 0).map(([id, n]) => `${pname(id)} ${n}`).join(', ') || 'niemand')}${d.what ? ' · ' + esc(d.what) : ''}</div>`).join('') + '</details>';
+  let h = '<div class="sec"><h2>Schlücke</h2></div><div class="list">';
+  if (give.length || drink.length) h += '<div class="sipbox">' +
+    give.map(a => `<div class="row"><span class="sp">Du darfst <b>${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'}</b> verteilen · ${esc(a.t.name)}, ${esc(a.m.label)}</span><button type="button" data-give="${esc(a.key)}">Verteilen</button></div>`).join('') +
+    drink.map(([k, d]) => `<div class="row"><span class="sp"><b>${esc(d.by)}</b> gibt dir <b>${d.to[m]} ${d.to[m] === 1 ? 'Schluck' : 'Schlücke'}</b> · ${esc(d.what || '')}</span><button type="button" data-drunk="${esc(k)}">Prost, erledigt</button></div>`).join('') + '</div>';
+  if (feed.length) h += '<details><summary>Zuletzt verteilt</summary><div class="feed">' + feed.map(d => `<div><b style="color:var(--ink)">${esc(d.by)}</b> → ${Object.entries(d.to).filter(([, n]) => n > 0).map(([id, n]) => `${av(id)} ${esc(pname(id))} ${n}`).join(', ') || 'niemand'}${d.what ? ' · ' + esc(d.what) : ''}</div>`).join('') + '</div></details>';
   return h + '</div>';
 }
 let sipCur = null;
@@ -916,10 +1097,10 @@ function sipPopup() {
   if (drink.length) {
     const [k, d] = drink[0];
     try { navigator.vibrate && navigator.vibrate([200, 100, 200]) } catch {}
-    openDlg(`<div class="dlg" style="text-align:center"><div style="font-size:15px;color:var(--mut)">${esc(d.what || '')}</div><h2 style="margin:4px 0;font-size:30px">Trinken!</h2>
-      <p style="font-size:20px;margin:0"><b>${esc(d.by)}</b> gibt dir <b style="color:var(--acc);font-size:28px">${d.to[m]}</b> ${d.to[m] === 1 ? 'Schluck' : 'Schlücke'}</p>
+    openDlg(`<div class="dlg drink"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="color-mix(in srgb,var(--acc) 14%,transparent)"/><path d="M34 28h52l-6 70a8 8 0 0 1-8 7H48a8 8 0 0 1-8-7z" fill="#fff" stroke="#11132a" stroke-width="3"/><path d="M38 52h44l-4 46a6 6 0 0 1-6 5H48a6 6 0 0 1-6-5z" fill="#ffb703"/><g fill="#fff" opacity=".8"><circle cx="52" cy="70" r="3"/><circle cx="66" cy="82" r="2.5"/><circle cx="60" cy="62" r="2"/></g><path d="M36 40c6-8 14-8 18-3 5-7 15-7 19 0 4-4 11-3 13 3v10H36z" fill="#fff" stroke="#11132a" stroke-width="3" stroke-linejoin="round"/></svg><div class="hint">${esc(d.what || '')}</div><h2 style="margin:0;font-size:34px">Trinken!</h2>
+      <div class="big">${d.to[m]}</div><p style="font-size:19px;margin:0">${d.to[m] === 1 ? 'Schluck' : 'Schlücke'} von <b>${esc(d.by)}</b></p>
       ${drink.length > 1 ? `<p class="hint" style="margin:0">Danach warten noch ${drink.length - 1} weitere.</p>` : ''}
-      <button type="button" class="acc" data-drunk="${esc(k)}" style="min-height:56px;font-size:18px">Prost, erledigt</button><button type="button" class="ghost" data-later="${esc(k)}">Später</button></div>`);
+      <button type="button" class="acc" data-drunk="${esc(k)}" style="min-height:58px;font-size:19px;width:100%">Prost, erledigt</button><button type="button" class="ghost" data-later="${esc(k)}" style="width:100%">Später</button></div>`);
     return;
   }
   const give = allAllots().filter(a => !S.sips[a.key] && isMine(a.t, a.eid) && !snoozed.has(a.key));
@@ -931,8 +1112,8 @@ function giveDlg(key) {
   const used = Object.values(sipCur.to).reduce((x, y) => x + y, 0), left = a.n - used;
   const mine = new Set(a.t.entries.find(e => e.id === a.eid).members);
   const ps = Object.entries(S.players).filter(([id]) => !mine.has(id)).sort((x, y) => x[1].name.localeCompare(y[1].name));
-  openDlg(`<div class="dlg"><h2 style="margin:0">${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen</h2><p class="hint" style="margin:0">${esc(a.t.name)} · ${esc(a.m.label)} · Platz ${a.place}. Noch übrig: <b>${left}</b></p>
-   <div class="list">${ps.map(([id, p]) => `<div class="sipc"><span>${esc(p.name)}</span><button type="button" class="ghost" data-sipm="${esc(id)}" ${sipCur.to[id] ? '' : 'disabled'}>−</button><b>${sipCur.to[id] || 0}</b><button type="button" class="ghost" data-sipp="${esc(id)}" ${left ? '' : 'disabled'}>+</button></div>`).join('')}</div>
+  openDlg(`<div class="dlg"><div class="dhead acc"><h2>${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen</h2><div class="hint">${esc(a.t.name)} · ${esc(a.m.label)} · Platz ${a.place}</div></div><div class="row"><span class="sp">Noch übrig:</span><b style="font-family:'Chakra Petch';font-size:28px;color:var(--acc)">${left}</b></div>
+   <div class="list">${ps.map(([id, p]) => `<div class="sipc">${pwho(id)}<button type="button" class="ghost" data-sipm="${esc(id)}" ${sipCur.to[id] ? '' : 'disabled'}>−</button><b>${sipCur.to[id] || 0}</b><button type="button" class="ghost" data-sipp="${esc(id)}" ${left ? '' : 'disabled'}>+</button></div>`).join('')}</div>
    <div class="row"><button type="button" class="acc" id="sipSave" ${used ? '' : 'disabled'}>Verteilen</button><button type="button" class="ghost" data-later="${esc(key)}">Später</button></div></div>`);
 }
 async function saveSips() {
@@ -960,17 +1141,21 @@ function sipStats() {
 
 // ---------- Admin ----------
 function vAdmin() {
-  if (!S.config.admin) return `<h1>Admin</h1><div class="card" style="max-width:480px;margin-top:16px"><h3>Admin-Passwort festlegen</h3><p class="hint">Noch kein Passwort gesetzt. Wer es kennt, kann Turniere anlegen und ändern.</p><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
-  if (!isAdmin()) return `<h1>Admin</h1><div class="card" style="max-width:480px;margin-top:16px"><form id="fLogin"><label for="pw2">Admin-Passwort</label><input id="pw2" type="password" autocomplete="current-password" required><p class="err" id="pwErr"></p><button class="pri" type="submit">Entsperren</button></form></div>`;
+  const lockIco = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  if (!S.config.admin) return `<h1>Admin</h1><div class="card" style="max-width:480px;margin-top:16px"><h3>${lockIco} Admin-Passwort festlegen</h3><p class="hint">Noch kein Passwort gesetzt. Wer es kennt, kann Turniere anlegen und ändern.</p><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
+  if (!isAdmin()) return `<h1>Admin</h1><div class="card" style="max-width:480px;margin-top:16px"><h3>${lockIco} Gesperrt</h3><form id="fLogin"><label for="pw2">Admin-Passwort</label><input id="pw2" type="password" autocomplete="current-password" required><p class="err" id="pwErr"></p><button class="pri" type="submit">Entsperren</button></form></div>`;
   const ts = tlist();
+  const e = ev();
   let h = `<div class="row"><h1>Admin</h1><span class="sp"></span><button type="button" class="ghost" id="lock">Sperren</button></div>`;
-  h += `<div class="row" style="margin-top:16px"><button type="button" class="acc" id="newT">+ Neues Turnier</button>${DEMO ? '<button type="button" class="ghost" id="sample">Beispieldaten laden</button>' : ''}</div>`;
-  h += '<h2>Turniere</h2>' + (ts.length ? '<div class="list">' + ts.map(t => `<div class="card row"><div class="sp"><b>${esc(t.name)}</b><div class="hint">${esc(fmtLabel(t))} · ${t.entries.length} ${t.teamSize > 1 ? 'Teams' : 'Spieler'}</div></div><button type="button" class="ghost" data-edit="${esc(t.id)}">Bearbeiten</button></div>`).join('') + '</div>' : '<p class="empty">Noch keine Turniere.</p>');
+  h += `<div class="row" style="margin-top:16px"><button type="button" class="acc" id="newT" style="min-height:52px;font-size:17px">+ Neues Turnier</button>${DEMO ? '<button type="button" class="ghost" id="sample">Beispieldaten laden</button>' : ''}</div>`;
+  h += '<div class="adm" style="margin-top:20px">';
+  h += `<div class="card"><h3>Turniere <span class="hint">(${ts.length})</span></h3>` + (ts.length ? '<div class="list">' + ts.map(t => `<div class="trow"><span class="dot" style="background:${gcol(t)}"></span><div class="sp"><b>${esc(t.name)}</b><div class="hint">${esc(fmtLabel(t))} · ${t.entries.length} ${t.teamSize > 1 ? 'Teams' : 'Spieler'}</div></div><button type="button" class="ghost" data-edit="${esc(t.id)}">Bearbeiten</button></div>`).join('') + '</div>' : '<p class="empty">Noch keine Turniere.</p>') + '</div>';
   const ps = Object.entries(S.players).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  h += `<h2>Spieler (${ps.length})</h2><div class="card"><form id="fAddP" class="row"><input id="newP" placeholder="Name hinzufügen" style="flex:1" autocomplete="off"><button class="pri" type="submit">Hinzufügen</button></form><div class="list" style="margin-top:12px">` +
-    ps.map(([id, p]) => `<div class="row"><span class="sp">${esc(p.name)}</span><button type="button" class="ghost" data-ren="${esc(id)}">Umbenennen</button><button type="button" class="del" data-delp="${esc(id)}">Löschen</button></div>`).join('') + '</div></div>';
-  h += `<h2>Passwort ändern</h2><div class="card" style="max-width:480px"><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
-  return h;
+  h += `<div class="card"><h3>Spieler <span class="hint">(${ps.length})</span></h3><form id="fAddP" class="row"><input id="newP" placeholder="Name hinzufügen" style="flex:1" autocomplete="off"><button class="pri" type="submit">Hinzufügen</button></form><div style="margin-top:10px">` +
+    ps.map(([id, p]) => `<div class="prow"><span class="sp">${pwho(id)}</span><button type="button" class="ghost" data-ren="${esc(id)}">Umbenennen</button><button type="button" class="del" data-delp="${esc(id)}">Löschen</button></div>`).join('') + '</div></div>';
+  h += `<div class="card"><h3>Veranstaltung</h3><form id="fEvent"><label for="evN">Name</label><input id="evN" value="${esc(e.name)}"><div class="two"><div><label for="evS">Erster Tag</label><input id="evS" type="date" value="${esc(e.start)}"></div><div><label for="evE">Letzter Tag</label><input id="evE" type="date" value="${esc(e.end)}"></div></div><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
+  h += `<div class="card"><h3>${lockIco} Passwort ändern</h3><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
+  return h + '</div>';
 }
 
 const DEF = { winPts: 3, drawPts: 1, racePts: '10,8,6,5,4,3,2,1', placePts: '10,8,6,5,4,3,2,1' };
@@ -1014,7 +1199,7 @@ function formHtml() {
    <label>Wer spielt mit? <span class="hint">${F.sel.length} ausgewählt → ${n} ${F.teamSize > 1 ? 'Teams' : 'Teilnehmer'}${F.teamSize > 1 && F.sel.length % F.teamSize ? ' (ein Team ist kleiner)' : ''}</span></label>
    <div class="row" style="margin-bottom:6px"><button type="button" class="ghost" id="selAll">Alle</button><button type="button" class="ghost" id="selNone">Keiner</button></div>
    <div class="checks">${ps.map(([id, p]) => `<label><input type="checkbox" data-sel="${esc(id)}" ${F.sel.includes(id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('') || '<span class="hint">Noch keine Spieler. Füge sie unter Admin hinzu oder lass sie sich anmelden.</span>'}</div>
-   <h3 style="margin-top:22px">Punkte</h3>
+   <div class="fsec"><h3>Punkte</h3></div>
    <div class="two">
     ${[F.s1.type, F.fin && F.fin.type].includes('rr') ? `<div><label for="fWin">Punkte für Sieg</label><input id="fWin" type="number" min="0" value="${esc(F.winPts)}"></div><div><label for="fDraw">Punkte für Unentschieden</label><input id="fDraw" type="number" min="0" value="${esc(F.drawPts)}"></div>` : ''}
     ${[F.s1.type, F.fin && F.fin.type].includes('ffa') ? `<div><label for="fRace">Punkte pro Rennplatz <span class="hint">(1., 2., 3. …)</span></label><input id="fRace" value="${esc(F.racePts)}"></div>` : ''}
@@ -1022,7 +1207,7 @@ function formHtml() {
    </div>
    <label class="tick"><input type="checkbox" id="fOverall" ${F.overall ? 'checked' : ''}> Zählt zur Gesamtwertung</label>
    ${[F.s1.type, F.fin && F.fin.type].includes('ko') ? `<label class="tick"><input type="checkbox" id="fThird" ${F.third ? 'checked' : ''}> Spiel um Platz 3</label>` : ''}
-   <h3 style="margin-top:22px">Trinkspiel</h3>
+   <div class="fsec"><h3>Trinkspiel</h3></div>
    <label class="tick"><input type="checkbox" id="fSipsOn" ${F.sipsOn ? 'checked' : ''}> Nach jedem Spiel dürfen die Besten Schlücke verteilen</label>
    ${F.sipsOn ? `<label for="fSips">Schlücke für Platz 1, 2, 3 … <span class="hint">(beim Duell bekommt der Sieger die erste Zahl)</span></label><input id="fSips" value="${esc(F.sips)}">` : ''}
    <p class="err" id="fErr"></p>
@@ -1108,12 +1293,12 @@ const dlg = $('#dlg');
 function openDlg(html) { $('#dlgIn').innerHTML = html; if (!dlg.open) dlg.showModal() }
 function closeDlg() { dlg.close() }
 let askRes;
-function ask(q) { return new Promise(r => { askRes = r; openDlg(`<div class="dlg"><p>${esc(q)}</p><div class="row"><button type="button" class="del" id="askYes">Ja</button><button type="button" class="ghost" id="askNo">Abbrechen</button></div></div>`) }) }
+function ask(q) { return new Promise(r => { askRes = r; openDlg(`<div class="dlg"><p style="font-size:17px;margin:0">${esc(q)}</p><div class="row"><button type="button" class="del" id="askYes">Ja</button><button type="button" class="ghost" id="askNo">Abbrechen</button></div></div>`) }) }
 
 function loginDlg() {
   const ps = Object.entries(S.players).sort((a, b) => a[1].name.localeCompare(b[1].name));
-  openDlg(`<div class="dlg"><h2 style="margin:0">Wer bist du?</h2><p class="hint" style="margin:0">Tipp auf deinen Namen. Neu hier? Unten eintragen.</p>
-   <div class="checks">${ps.map(([id, p]) => `<button type="button" class="ghost" data-pick="${esc(id)}">${esc(p.name)}</button>`).join('')}</div>
+  openDlg(`<div class="dlg"><div class="dhead"><h2>Wer bist du?</h2><div class="hint">Willkommen bei ${esc(ev().name)}! Tipp auf deinen Namen. Neu hier? Unten eintragen.</div></div>
+   <div class="picker">${ps.map(([id, p]) => `<button type="button" class="ghost" data-pick="${esc(id)}">${av(id)}<span>${esc(p.name)}</span></button>`).join('')}</div>
    <form id="fNewMe" class="row"><input id="newMe" placeholder="Dein Name" autocomplete="nickname" style="flex:1"><button class="pri" type="submit">Los</button></form>
    ${me() ? '<button type="button" class="ghost" id="dClose">Schließen</button>' : ''}</div>`);
 }
@@ -1129,11 +1314,12 @@ function resultDlg(tid, mid) {
     raceDlg();
   } else {
     const a = ename(t, m.a), bb = ename(t, m.b);
-    openDlg(`<form class="dlg" id="fRes"><h2 style="margin:0">${esc(m.label)}</h2><p class="hint" style="margin:0">${esc(t.name)}${m.ko ? ' · K.o.: Unentschieden geht nicht' : ''}</p>
-      <div class="row"><button type="button" class="pri sp" data-quick="a">${esc(a)} gewinnt</button><button type="button" class="pri sp" data-quick="b">${esc(bb)} gewinnt</button></div>
+    openDlg(`<form class="dlg" id="fRes"><div class="dhead"><h2>${esc(m.label)}</h2><div class="hint">${esc(t.name)}${m.ko ? ' · K.o.: Unentschieden geht nicht' : ''}</div></div>
+      <p class="hint" style="margin:0">Wer hat gewonnen?</p>
+      <div class="vs"><button type="button" class="ghost" data-quick="a">${eav(t, m.a, 'l')}<span>${esc(a)}</span></button><button type="button" class="ghost" data-quick="b">${eav(t, m.b, 'l')}<span>${esc(bb)}</span></button></div>
       <p class="hint" style="margin:0">oder genaues Ergebnis:</p>
-      <div class="scorebox"><label for="sA" style="margin:0">${esc(a)}</label><input id="sA" type="number" min="0" inputmode="numeric" value="${m.res ? esc(m.res.s[m.a]) : ''}">
-      <label for="sB" style="margin:0">${esc(bb)}</label><input id="sB" type="number" min="0" inputmode="numeric" value="${m.res ? esc(m.res.s[m.b]) : ''}"></div>
+      <div class="scorebox"><label for="sA">${eav(t, m.a)}${esc(a)}</label><input id="sA" type="number" min="0" inputmode="numeric" value="${m.res ? esc(m.res.s[m.a]) : ''}">
+      <label for="sB">${eav(t, m.b)}${esc(bb)}</label><input id="sB" type="number" min="0" inputmode="numeric" value="${m.res ? esc(m.res.s[m.b]) : ''}"></div>
       <p class="err" id="rErr"></p>
       <div class="row"><button class="acc" type="submit">Speichern</button><button type="button" class="ghost" id="dClose">Abbrechen</button><span class="sp"></span>${m.res ? '<button type="button" class="del" id="rDel">Löschen</button>' : ''}</div>
       ${m.res && m.res.by ? `<p class="hint" style="margin:0">Eingetragen von ${esc(m.res.by)}</p>` : ''}</form>`);
@@ -1142,9 +1328,9 @@ function resultDlg(tid, mid) {
 function raceDlg() {
   const { t, m } = cur;
   const rest = m.parts.filter(p => !order.includes(p));
-  openDlg(`<div class="dlg"><h2 style="margin:0">${esc(m.label)}</h2><p class="hint" style="margin:0">${esc(t.name)} · Tippe die Teilnehmer in der Reihenfolge an, wie sie ins Ziel kamen.</p>
-    <div class="list">${order.map((id, i) => `<button type="button" class="placebtn" data-unplace="${i}"><span>${esc(ename(t, id))}</span><span class="n">${i + 1}.</span></button>`).join('')}</div>
-    ${rest.length ? `<div class="rlab">Noch ohne Platz (${rest.length})</div><div class="checks">${rest.map(id => `<button type="button" class="ghost" data-place="${esc(id)}">${esc(ename(t, id))}</button>`).join('')}</div>` : ''}
+  openDlg(`<div class="dlg"><div class="dhead"><h2>${esc(m.label)}</h2><div class="hint">${esc(t.name)} · Tippe die Teilnehmer in der Reihenfolge an, wie sie ins Ziel kamen.</div></div>
+    ${order.length ? `<div class="list">${order.map((id, i) => `<button type="button" class="placebtn" data-unplace="${i}"><span class="pl p${i + 1}">${i + 1}</span>${ewho(t, id)}<span class="hint">✕</span></button>`).join('')}</div>` : ''}
+    ${rest.length ? `<div class="rlab">${order.length ? 'Als Nächstes im Ziel' : 'Wer kam als Erstes ins Ziel?'} (${rest.length} übrig)</div><div class="picker">${rest.map(id => `<button type="button" class="ghost" data-place="${esc(id)}">${eav(t, id)}<span>${esc(ename(t, id))}</span></button>`).join('')}</div>` : ''}
     <div class="row"><button type="button" class="acc" id="raceSave" ${rest.length ? 'disabled' : ''}>Speichern</button><button type="button" class="ghost" id="raceReset">Zurücksetzen</button><button type="button" class="ghost" id="dClose">Abbrechen</button>
     ${m.res ? '<span class="sp"></span><button type="button" class="del" id="rDel">Löschen</button>' : ''}</div>
     ${m.res && m.res.by ? `<p class="hint" style="margin:0">Eingetragen von ${esc(m.res.by)}</p>` : ''}</div>`);
@@ -1224,6 +1410,7 @@ document.addEventListener('submit', async e => {
   }
   if (f.id === 'fRes') return saveDuel($('#sA').value, $('#sB').value);
   if (f.id === 'tForm') return saveForm(false);
+  if (f.id === 'fEvent') { const n = $('#evN').value.trim() || EVDEF.name, a = $('#evS').value || EVDEF.start, b = $('#evE').value || EVDEF.end; await put('config', 'event', { name: n, start: a, end: b < a ? a : b }); toast('Gespeichert'); render(true); return }
   if (f.id === 'fSetPw') { const p = $('#pw1').value; if (!p) return; const h = hash(p); await put('config', 'admin', { hash: h }); ls.set('lan-admin', h); toast('Passwort gespeichert'); render(true); return }
   if (f.id === 'fLogin') { const h = hash($('#pw2').value); if (h === S.config.admin.hash) { ls.set('lan-admin', h); render(true) } else $('#pwErr').textContent = 'Falsches Passwort.'; return }
   if (f.id === 'fAddP') { const n = $('#newP').value.trim(); if (!n) return; await put('players', 'p' + E.rid(), { name: n }); return }
