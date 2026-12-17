@@ -1,6 +1,7 @@
-name = "lan-turniere"
+name = "lan"
 main = "dist/worker.js"
 compatibility_date = "2025-09-01"
+workers_dev = true
 
 [[d1_databases]]
 binding = "DB"

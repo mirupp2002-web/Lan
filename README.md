@@ -6,7 +6,7 @@ Turnier-Website für unsere LAN-Party: Turnierpläne ansehen, Ergebnisse eintrag
 1. Kostenloses Konto auf cloudflare.com anlegen.
 2. Im Dashboard: **Workers & Pages → Create → Import a repository** → GitHub verbinden → dieses Repo wählen → **Deploy**.
 3. Die Datenbank (D1) wird beim ersten Deploy automatisch angelegt (`wrangler.toml`).
-4. Die Seite läuft unter `https://lan-turniere.<dein-name>.workers.dev`. Jede Änderung im Repo wird automatisch neu veröffentlicht.
+4. Die Seite läuft unter `https://lan.<dein-name>.workers.dev`. Jede Änderung im Repo wird automatisch neu veröffentlicht.
 
 ## Lokal im WLAN (Notfall, ohne Internet)
 1. Node.js installieren (nodejs.org).
