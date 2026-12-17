@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>LAN-Turniere</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<meta name="theme-color" content="#2b3cff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LAN">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="Turnier-Website für eine LAN-Party. Spieler melden sich mit ihrem Namen an, sehen Turnierpläne, K.o.-Bäume, Gruppentabellen und Rennwertungen, tragen Ergebnisse ein und verfolgen eine Gesamtwertung. Mit Admin-Bereich zum Anlegen von Turnieren, Teams und Gruppen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Bungee&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -204,6 +212,14 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .fsec>h3{margin:12px 0 0;display:flex;align-items:center;gap:8px}
 .ico{width:20px;height:20px;flex:none}
 /* Schlücke */
+.pn{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:start;margin-top:18px;border-color:color-mix(in srgb,var(--blue2) 35%,var(--line))}
+.pn .bell{width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;grid-row:span 2}.pn .bell svg{width:26px;height:26px}
+.pn h3{margin:2px 0 0}.pn p{margin:0;color:var(--mut);font-size:15px}.pn .row{grid-column:1/-1;margin-top:10px}
+.pn.on .bell{background:var(--ok)}.pn ol{grid-column:1/-1;margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:s}
+.pn li{display:flex;gap:10px;align-items:center;background:var(--card2);border-radius:12px;padding:10px 12px;font-size:15px;counter-increment:s}
+.pn li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font:700 14px/26px var(--hf);text-align:center}
+.pn li svg{width:22px;height:22px;flex:none;color:var(--blue2)}.pn .x{margin-left:auto}
+.dlg .pn{margin-top:4px;box-shadow:none}
 .sipbox{background:var(--acc);color:#fff;border-radius:18px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 4px 0 var(--accd)}
 .sipbox button{background:#fff;color:var(--acc)}
 .feed{display:grid;gap:4px;margin-top:6px}
@@ -1295,6 +1311,7 @@ function vStart() {
  <g transform="translate(14 176) rotate(-8)"><path d="M0 40L32 0l32 40z" fill="#ffcf5a"/><path d="M0 40L32 0l32 40z" fill="none" stroke="#e67700" stroke-width="3"/><circle cx="26" cy="24" r="5" fill="#e03131"/><circle cx="38" cy="32" r="4" fill="#e03131"/><circle cx="30" cy="34" r="3" fill="#e03131"/></g>
  <path d="M120 230c-10 20 20 30 0 48M300 230c14 16-14 26 6 46" style="stroke:var(--deep2)" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg></div></section>`;
+  h += pnCard(true);
   h += sipsHtml();
   if (m) {
     h += `<div class="sec"><h2>Deine offenen Spiele</h2>${open.length ? `<span class="pill live">${open.length}</span>` : ''}</div>`;
@@ -1391,6 +1408,79 @@ function vGesamt() {
   return h;
 }
 
+// ---------- Handy-Benachrichtigungen (Web-Push) ----------
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const PN = { reg: null, sub: null, key: null, inst: null, busy: false, has: !DEMO && 'serviceWorker' in navigator && window.isSecureContext };
+const pnCan = () => PN.has && 'PushManager' in window && 'Notification' in window;
+function pnState() {
+  if (!PN.has) return 'none';
+  if (PN.sub && Notification.permission === 'granted') return 'on';
+  if (isIOS && !standalone()) return 'ios';
+  if (!pnCan()) return 'none';
+  if (Notification.permission === 'denied') return 'denied';
+  return 'off';
+}
+async function pnInit() {
+  if (!PN.has) return;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PN.inst = e; render() });
+  window.addEventListener('appinstalled', () => { PN.inst = null; render() });
+  try {
+    PN.reg = await navigator.serviceWorker.register('/sw.js');
+    if (pnCan()) {
+      PN.sub = await PN.reg.pushManager.getSubscription();
+      fetch('api/push/key').then(r => r.json()).then(j => PN.key = j.key).catch(() => {});
+      if (PN.sub && Notification.permission === 'granted') pnSync(); else PN.sub = null;
+    }
+  } catch {}
+  render();
+}
+function pnSync() {
+  if (!PN.sub) return;
+  fetch('api/push/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: PN.sub.toJSON(), player: me() || '' }) }).catch(() => {});
+}
+async function pnOn() {
+  if (PN.busy) return; PN.busy = true;
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast(perm === 'denied' ? 'Benachrichtigungen blockiert' : 'Nicht erlaubt'); return }
+    const reg = PN.reg || await navigator.serviceWorker.ready;
+    const key = PN.key || (PN.key = (await (await fetch('api/push/key')).json()).key);
+    PN.sub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    await fetch('api/push/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: PN.sub.toJSON(), player: me() || '' }) });
+    toast('Benachrichtigungen sind an');
+    notify([{ to: [me()], except: null, title: 'Läuft! 🎉', body: 'So sehen deine Benachrichtigungen bei der LAN aus.', tag: 'test' }]);
+  } catch (e) { toast('Hat nicht geklappt, bitte nochmal') }
+  finally { PN.busy = false; render(true); if (dlg.open && me()) loginDlg() }
+}
+async function pnOff() {
+  try { if (PN.sub) { const ep = PN.sub.endpoint; await PN.sub.unsubscribe(); fetch('api/push/unsub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: ep }) }) } } catch {}
+  PN.sub = null; toast('Benachrichtigungen aus'); render(true); if (dlg.open && me()) loginDlg();
+}
+// msgs: [{ to: [Spieler-IDs] oder '*', title, body, url, tag }]; man selbst bekommt nichts
+function notify(msgs) {
+  if (DEMO || !msgs.length) return;
+  const m = me();
+  fetch('api/push/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ msgs: msgs.map(x => ({ except: m, ...x })) }) }).catch(() => {});
+}
+const bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>';
+const shareSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const plusSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const appSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><path d="M8.5 11h7a2.5 2.5 0 0 1 2.4 3.1l-.4 1.4a1.5 1.5 0 0 1-2.6.5L14 15h-4l-.9 1a1.5 1.5 0 0 1-2.6-.5l-.4-1.4A2.5 2.5 0 0 1 8.5 11z"/></svg>';
+// Karte für Start-Seite (banner=true, ausblendbar) oder das Ich-Fenster
+function pnCard(banner) {
+  const st = pnState(), why = 'Dein Handy meldet sich, wenn du trinken musst, Schlücke verteilen darfst, eine Abstimmung startet oder das Glücksrad dreht. Auch wenn die Seite zu ist.';
+  if (banner && (st === 'on' || st === 'none' || ls.get('lan-pn-hide'))) return '';
+  const inst = PN.inst ? '<button type="button" class="ghost" id="pnInst">Als App installieren</button>' : '';
+  const later = banner ? '<button type="button" class="ghost x" id="pnHide">Nicht jetzt</button>' : '';
+  const head = (t, p) => `<span class="bell">${bellSvg}</span><h3>${t}</h3><p>${p}</p>`;
+  if (st === 'on') return `<div class="card pn on">${head('Benachrichtigungen sind an', 'Du bekommst Bescheid bei Schlücken, Abstimmungen und dem Glücksrad.')}<div class="row"><button type="button" class="ghost" id="pnTest">Test schicken</button><button type="button" class="ghost x" id="pnOff">Ausschalten</button></div></div>`;
+  if (st === 'ios') return `<div class="card pn">${head('Benachrichtigungen aufs iPhone', why + ' Dafür musst du die Seite einmal als App speichern:')}<ol><li>${shareSvg}<span>In Safari unten auf <b>Teilen</b> tippen</span></li><li>${plusSvg}<span><b>Zum Home-Bildschirm</b> wählen und <b>Hinzufügen</b></span></li><li>${appSvg}<span>Die <b>LAN</b>-App vom Home-Bildschirm öffnen und dort <b>Benachrichtigungen erlauben</b> tippen</span></li></ol>${later ? `<div class="row">${later}</div>` : ''}</div>`;
+  if (st === 'denied') return `<div class="card pn">${head('Benachrichtigungen sind blockiert', isIOS ? 'Erlauben kannst du sie unter iPhone-Einstellungen → Mitteilungen → LAN.' : 'Tipp links neben der Adresse auf das Schloss-Symbol, dann bei Benachrichtigungen auf Erlauben.')}${later || inst ? `<div class="row">${inst}${later}</div>` : ''}</div>`;
+  if (st === 'none') return `<div class="card pn">${head('Keine Benachrichtigungen möglich', 'Dieser Browser kann leider keine Benachrichtigungen. Auf dem Handy klappt es mit Chrome (Android) oder Safari (iPhone).')}</div>`;
+  return `<div class="card pn">${head('Benachrichtigungen aufs Handy', why)}<div class="row"><button type="button" class="pri" id="pnOn" ${PN.busy ? 'disabled' : ''}>Benachrichtigungen erlauben</button>${inst}${later}</div></div>`;
+}
+
 // ---------- Trinkspiel ----------
 function sipAllots(t, b) {
   const sp = E.parsePts(t.sips); if (!sp.length) return [];
@@ -1447,10 +1537,14 @@ function giveDlg(key) {
 async function saveSips() {
   const { key, a, to } = sipCur;
   closeDlg(); sipCur = null;
-  await put('sips', key, { to, by: E.entryName(a.t, S.players, a.eid), what: `${a.t.name}, ${a.m.label}`, at: Date.now(), done: {} });
+  const by = E.entryName(a.t, S.players, a.eid), what = `${a.t.name}, ${a.m.label}`;
+  await put('sips', key, { to, by, what, at: Date.now(), done: {} });
+  notify(Object.entries(to).filter(([, n]) => n > 0).map(([id, n]) => ({ to: [id], title: `Trinken! ${n} ${n === 1 ? 'Schluck' : 'Schlücke'} 🍺`, body: `${by} gibt dir ${n} ${n === 1 ? 'Schluck' : 'Schlücke'} · ${what}`, url: '/#start', tag: 'sip-' + key })));
   toast('Prost!');
 }
 function afterResult(t, mid) {
+  const m0 = me();
+  notify(sipAllots(t).filter(a => a.m.id === mid && !S.sips[a.key]).map(a => ({ to: t.entries.find(e => e.id === a.eid).members.filter(x => x !== m0), title: `Du darfst ${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen 🥳`, body: `${t.name}, ${a.m.label} · Platz ${a.place}. Tippen und verteilen!`, url: '/#start', tag: 'give-' + a.key })).filter(x => x.to.length));
   const mine = sipAllots(t).filter(a => a.m.id === mid && !S.sips[a.key] && isMine(t, a.eid));
   if (mine.length) { sipCur = null; giveDlg(mine[0].key) }
 }
@@ -1638,7 +1732,7 @@ function loginDlg() {
   openDlg(`<div class="dlg"><div class="dhead"><h2>Wer bist du?</h2><div class="hint">Willkommen bei ${esc(ev().name)}! Tipp auf deinen Namen. Neu hier? Unten eintragen.</div></div>
    <div class="picker">${ps.map(([id, p]) => `<button type="button" class="ghost" data-pick="${esc(id)}">${av(id)}<span>${esc(p.name)}</span></button>`).join('')}</div>
    <form id="fNewMe" class="row"><input id="newMe" placeholder="Dein Name" autocomplete="nickname" style="flex:1"><button class="pri" type="submit">Los</button></form>
-   ${me() ? '<button type="button" class="ghost" id="dClose">Schließen</button>' : ''}</div>`);
+   ${me() ? pnCard(false) + '<button type="button" class="ghost" id="dClose">Schließen</button>' : ''}</div>`);
 }
 
 let cur = null, order = [];
@@ -1687,7 +1781,12 @@ document.addEventListener('click', async e => {
   const el = e.target.closest('button,a'); if (!el) return;
   const d = el.dataset;
   if (el.id === 'meBtn') return loginDlg();
-  if (d.pick) { ls.set('lan-me', d.pick); closeDlg(); render(); return }
+  if (d.pick) { ls.set('lan-me', d.pick); closeDlg(); render(); pnSync(); return }
+  if (el.id === 'pnOn') return pnOn();
+  if (el.id === 'pnOff') return pnOff();
+  if (el.id === 'pnHide') { ls.set('lan-pn-hide', '1'); render(true); toast('Geht auch später: oben auf deinen Namen tippen'); return }
+  if (el.id === 'pnTest') { notify([{ to: [me()], except: null, title: 'Test 🔔', body: 'Benachrichtigungen funktionieren.', tag: 'test' }]); toast('Test geschickt'); return }
+  if (el.id === 'pnInst') { const p = PN.inst; PN.inst = null; if (p) { p.prompt(); await p.userChoice.catch(() => {}) } render(true); return }
   if (el.id === 'dClose') return closeDlg();
   if (el.id === 'askYes' || el.id === 'askNo') { closeDlg(); askRes && askRes(el.id === 'askYes'); return }
   if (d.m) { const [tid, mid] = d.m.split('|'); return resultDlg(tid, mid) }
@@ -1745,7 +1844,7 @@ document.addEventListener('submit', async e => {
     const id = ex ? ex[0] : 'p' + E.rid();
     ls.set('lan-me', id); closeDlg();
     if (!ex) await put('players', id, { name: n });
-    render(); return
+    render(); pnSync(); return
   }
   if (f.id === 'fRes') return saveDuel($('#sA').value, $('#sB').value);
   if (f.id === 'tForm') return saveForm(false);
@@ -2043,6 +2142,7 @@ function spin() {
   if (p) ops.push({ op: 'put', col: 'polls', id: p.id, data: { ...p, winner: s.name } });
   play(s, true);
   store.write(ops);
+  notify([{ to: '*', title: 'Das Glücksrad dreht! 🎡', body: `${pname(me())} dreht am Rad${p ? ': ' + p.q : ''}. Schnell reinschauen!`, url: '/#spiele', tag: 'spin' }]);
 }
 function play(s, mine) {
   W.fs = true; W.spinning = true;
@@ -2218,7 +2318,9 @@ document.addEventListener('submit', async e => {
     const opts = [...new Set([...f.querySelectorAll('input[name=po]:checked')].map(x => x.value).concat($('#pMore').value.split(',').map(s => s.trim()).filter(Boolean)))].slice(0, 30);
     if (opts.length < 2) { $('#pErr').textContent = 'Mindestens zwei Optionen auswählen.'; return }
     const id = 'p' + E.rid(); closeDlg();
-    await put('polls', id, { id, q: $('#pQ').value.trim() || 'Was spielen wir als Nächstes?', opts, multi: $('#pMulti').checked, by: me(), created: Date.now() });
+    const q = $('#pQ').value.trim() || 'Was spielen wir als Nächstes?';
+    await put('polls', id, { id, q, opts, multi: $('#pMulti').checked, by: me(), created: Date.now() });
+    notify([{ to: '*', title: 'Neue Abstimmung 🗳️', body: `${pname(me())} fragt: ${q}`, url: '/#spiele', tag: 'poll-' + id }]);
     toast('Abstimmung gestartet. Alle bekommen ein Pop-up.');
   }
 });
@@ -2399,6 +2501,7 @@ if (DEMO) $('#demo').hidden = false;
 addEventListener('hashchange', route);
 route();
 store.start();
+pnInit();
 }
 </script>
 </body>
