@@ -6,19 +6,19 @@
 <title>LAN-Turniere</title>
 <meta name="claude:search" content="Turnier-Website für eine LAN-Party. Spieler melden sich mit ihrem Namen an, sehen Turnierpläne, K.o.-Bäume, Gruppentabellen und Rennwertungen, tragen Ergebnisse ein und verfolgen eine Gesamtwertung. Mit Admin-Bereich zum Anlegen von Turnieren, Teams und Gruppen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Bungee&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef0f8,#0c0e1a);--card:light-dark(#fff,#161a2c);--card2:light-dark(#f6f7fc,#1d2238);--ink:light-dark(#11132a,#eef0fb);--mut:light-dark(#5a5f7d,#9ca2c4);--line:light-dark(#dde0ee,#2a3050);--blue:#2b3cff;--blue2:light-dark(#2b3cff,#8b95ff);--deep:#1a22b8;--acc:#ff5a1f;--gold:#ffb703;--ok:#11a36a;--soft:light-dark(#e6e9ff,#232a52);--sh:0 1px 2px rgba(17,19,42,.06),0 4px 14px rgba(17,19,42,.06)}
+:root{color-scheme:light dark;--bg:light-dark(#eef0f8,#0c0e1a);--card:light-dark(#fff,#161a2c);--card2:light-dark(#f6f7fc,#1d2238);--ink:light-dark(#11132a,#eef0fb);--mut:light-dark(#5a5f7d,#9ca2c4);--line:light-dark(#dde0ee,#2a3050);--blue:#2b3cff;--blue2:light-dark(#2b3cff,#8b95ff);--deep:#1a22b8;--acc:#ff5a1f;--gold:#ffb703;--ok:#11a36a;--soft:light-dark(#e6e9ff,#232a52);--sh:0 1px 2px rgba(17,19,42,.06),0 4px 14px rgba(17,19,42,.06);--hero:#2b3cff;--onhero:#fff;--hf:"Chakra Petch",Inter,sans-serif;--accd:#c73e0c;--deep2:#0d1240;--scr:#1e2cd6;--logo:#2b3cff;--pat:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/18px 18px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Chakra Petch",Inter,sans-serif;line-height:1.08;margin:0;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--hf);line-height:1.08;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(32px,6vw,50px)}h2{font-size:24px;margin:34px 0 14px}h3{font-size:18px;margin:0 0 8px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;background:var(--soft);color:var(--blue2);transition:transform .12s,filter .12s}
 button:active:not(:disabled){transform:scale(.97)}
 button:disabled{opacity:.4;cursor:default}
-button.pri{background:var(--blue);color:#fff;box-shadow:0 2px 0 var(--deep)}button.acc{background:var(--acc);color:#fff;box-shadow:0 2px 0 #c73e0c}button.del{background:transparent;color:#e03131;border:1px solid currentColor}
+button.pri{background:var(--blue);color:#fff;box-shadow:0 2px 0 var(--deep)}button.acc{background:var(--acc);color:#fff;box-shadow:0 2px 0 var(--accd)}button.del{background:transparent;color:#e03131;border:1px solid currentColor}
 button.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink)}
 button.pri:hover,button.acc:hover{filter:brightness(1.08)}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -26,23 +26,23 @@ input,select{font-size:16px;min-height:46px;border:1px solid var(--line);border-
 input:focus,select:focus{border-color:var(--blue2);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--blue2) 25%,transparent)}
 input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--blue);box-shadow:none}
 label.tick{display:flex;gap:10px;align-items:center;margin-top:14px;font-weight:500;font-size:15px}
-.sipc{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.5em 44px;gap:6px;align-items:center}.sipc b{text-align:center;font-family:'Chakra Petch';font-size:22px}
+.sipc{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.5em 44px;gap:6px;align-items:center}.sipc b{text-align:center;font-family:var(--hf);font-size:22px}
 .sipc>span{display:flex;align-items:center;gap:10px}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .hint{color:var(--mut);font-size:14px;font-weight:400}
 a{color:var(--blue2)}
 /* Kopf */
-.top{background:var(--blue);color:#fff;position:relative;overflow:hidden}
-.top::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/18px 18px;pointer-events:none}
+.top{background:var(--hero);color:var(--onhero);position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background:var(--pat);pointer-events:none}
 .top .in{position:relative;max-width:1100px;margin:auto;padding:12px 16px 0}
 .bar{display:flex;align-items:center;gap:10px}
-.logo{display:flex;align-items:center;gap:10px;flex:1;color:#fff;text-decoration:none}
+.logo{display:flex;align-items:center;gap:10px;flex:1;color:var(--onhero);text-decoration:none}
 .logo svg{width:40px;height:40px;flex:none}
-.logo b{font-family:"Chakra Petch";font-size:22px;line-height:1}.logo small{display:block;font-size:12px;opacity:.8;font-weight:500}
-.mebtn{background:rgba(255,255,255,.16);color:#fff;font-size:15px;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;border-radius:99px}
+.logo b{font-family:var(--hf);font-size:22px;line-height:1}.logo small{display:block;font-size:12px;opacity:.8;font-weight:500}
+.mebtn{background:color-mix(in srgb,var(--onhero) 16%,transparent);color:var(--onhero);font-size:15px;display:flex;align-items:center;gap:8px;padding:0 12px 0 6px;border-radius:99px}
 .mebtn .av{width:32px;height:32px;font-size:13px;box-shadow:0 0 0 2px #fff}
 nav{display:flex;gap:2px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
-nav a{color:#fff;text-decoration:none;padding:11px 14px;border-radius:14px 14px 0 0;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:7px;opacity:.85}
+nav a{color:var(--onhero);text-decoration:none;padding:11px 14px;border-radius:14px 14px 0 0;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:7px;opacity:.85}
 nav a svg{width:18px;height:18px;flex:none}
 nav a .sm{display:none}
 @media(max-width:480px){nav a .lg{display:none}nav a .sm{display:inline}nav a{padding:11px 10px;gap:5px}}
@@ -70,29 +70,47 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--blue2)
 .teams{display:flex;flex-wrap:wrap;gap:8px}
 .teams .pill{padding:4px 12px 4px 4px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .toast{position:fixed;white-space:nowrap;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.sec{display:flex;align-items:center;gap:10px;margin:34px 0 14px}.sec h2{margin:0}.sec .n{font-family:"Chakra Petch";font-weight:700;font-size:15px;color:var(--mut)}
+.sec{display:flex;align-items:center;gap:10px;margin:34px 0 14px}.sec h2{margin:0}.sec .n{font-family:var(--hf);font-weight:700;font-size:15px;color:var(--mut)}
 /* Avatare */
 .av{--c:#2b3cff;display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:700;font-size:12px;line-height:1;letter-spacing:-.02em;text-transform:uppercase}
 .av.l{width:44px;height:44px;font-size:17px}.av.xl{width:64px;height:64px;font-size:24px}
 .avs{display:inline-flex;flex:none}.avs .av{box-shadow:0 0 0 2px var(--card)}.avs .av+.av{margin-left:-8px}
 .who{display:flex;align-items:center;gap:8px;min-width:0}.who>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Startseite */
-.hero{background:var(--blue);color:#fff;margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - 50% + 16px) 28px;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.14) 1px,transparent 1.5px) 0 0/18px 18px}
+.hero{background:var(--hero);color:var(--onhero);margin:-22px calc(50% - 50vw) 0;padding:6px calc(50vw - 50% + 16px) 28px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:var(--pat)}
 .hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
 .hero h1{font-size:clamp(38px,7vw,64px);line-height:.95}
 .hero .date{font-size:18px;font-weight:600;opacity:.9;margin-top:8px}
 .cd{display:inline-flex;align-items:baseline;gap:8px;margin-top:16px;background:#fff;color:#11132a;border-radius:16px;padding:10px 16px;box-shadow:0 4px 0 var(--deep)}
-.cd b{font-family:"Chakra Petch";font-size:36px;line-height:1;color:var(--acc)}
+.cd b{font-family:var(--hf);font-size:36px;line-height:1;color:var(--acc)}
 .stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.stats span{background:rgba(255,255,255,.14);border-radius:12px;padding:6px 12px;font-size:14px}.stats b{font-family:"Chakra Petch";font-size:20px;margin-right:4px}
+.stats span{background:color-mix(in srgb,var(--onhero) 14%,transparent);border-radius:12px;padding:6px 12px;font-size:14px}.stats b{font-family:var(--hf);font-size:20px;margin-right:4px}
 .hero svg.art{width:100%;height:auto;max-height:280px;filter:drop-shadow(0 10px 20px rgba(0,0,40,.35))}
 .lead{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}.lead .av{box-shadow:0 0 0 3px var(--gold)}
 @media(max-width:640px){.hero .in{grid-template-columns:1fr}.hero svg.art{max-height:200px;order:-1;margin-top:8px}}
+:root[data-skin=nacht]{color-scheme:dark;--bg:#120f1c;--card:#1c1730;--card2:#241e3c;--ink:#f3f0ff;--mut:#a99fca;--line:#2f2849;--blue:#ff3d7f;--blue2:#ff6f9f;--deep:#b8235a;--acc:#13c4b7;--accd:#0b7f77;--gold:#ffd166;--soft:#2c2350;--hero:#271c4d;--onhero:#fff;--deep2:#120f1c;--scr:#ff3d7f;--logo:#ff3d7f;--sh:0 0 0 1px rgba(255,61,127,.06),0 8px 24px rgba(0,0,0,.35);--pat:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/24px 24px}
+:root[data-skin=nacht] .card,:root[data-skin=nacht] .match,:root[data-skin=nacht] .race{border-color:#352c55}
+:root[data-skin=nacht] .hero h1,:root[data-skin=nacht] .logo b{text-shadow:0 0 18px rgba(255,61,127,.55)}
+:root[data-skin=arcade]{--bg:light-dark(#f2f0e8,#111);--card:light-dark(#fff,#1c1c1c);--card2:light-dark(#faf8f0,#262626);--ink:light-dark(#141414,#f6f6f6);--mut:light-dark(#555,#b0b0b0);--line:light-dark(#141414,#e9e9e9);--blue:light-dark(#141414,#ffd23f);--blue2:light-dark(#141414,#ffd23f);--deep:#000;--acc:#e4252c;--accd:#8f0f14;--gold:#ffd23f;--soft:light-dark(#fff0b3,#3b3312);--hero:#ffd23f;--onhero:#141414;--hf:"Bungee",Inter,sans-serif;--deep2:#141414;--scr:#e4252c;--logo:#e4252c;--sh:4px 4px 0 var(--ink);--pat:repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 14px,transparent 14px 28px)}
+:root[data-skin=arcade] h1{font-size:clamp(26px,5vw,40px);font-weight:400}:root[data-skin=arcade] .hero h1{font-size:clamp(30px,6vw,52px)}:root[data-skin=arcade] h2,:root[data-skin=arcade] h3{font-weight:400}
+:root[data-skin=arcade] .card,:root[data-skin=arcade] .match,:root[data-skin=arcade] .race,:root[data-skin=arcade] dialog{border:2px solid var(--ink);border-radius:8px}
+:root[data-skin=arcade] button{border-radius:8px}:root[data-skin=arcade] button.pri,:root[data-skin=arcade] .chips button.on{color:light-dark(#fff,#141414)}:root[data-skin=arcade] button.pri{box-shadow:3px 3px 0 var(--acc)}:root[data-skin=arcade] button.ghost{border:2px solid var(--ink)}
+:root[data-skin=arcade] .tcard .band{border-bottom:2px solid var(--ink)}:root[data-skin=arcade] .cd{box-shadow:4px 4px 0 #141414;border:2px solid #141414}
+:root[data-skin=arcade] dialog{box-shadow:6px 6px 0 var(--ink)}:root[data-skin=arcade] .dhead{border-bottom:2px solid var(--ink)}
+:root[data-skin=arcade] .pill{border-radius:6px}:root[data-skin=arcade] .pill.live,:root[data-skin=arcade] .pill.done{border:0}
+:root[data-skin=arcade] .stats span{border:2px solid #141414;background:#fff}
+:root[data-skin=bayern]{--bg:light-dark(#eef4fb,#0b1522);--card:light-dark(#fff,#132235);--card2:light-dark(#f5f9fe,#18293f);--ink:light-dark(#0b2545,#eaf2fc);--mut:light-dark(#4f6680,#9bb0c8);--line:light-dark(#d4e2f1,#24384f);--blue:#0a6fd1;--blue2:light-dark(#0a6fd1,#6cb4ff);--deep:#064b8f;--acc:#c2410c;--accd:#7c2a08;--gold:#f2a900;--soft:light-dark(#dcebfb,#1c3350);--hero:#0a6fd1;--onhero:#fff;--hf:"Bree Serif",Georgia,serif;--deep2:#0b2545;--scr:#5aa9ff;--logo:#0a6fd1;--pat:linear-gradient(135deg,rgba(255,255,255,.17) 25%,transparent 25%) -24px 0/48px 48px,linear-gradient(225deg,rgba(255,255,255,.17) 25%,transparent 25%) -24px 0/48px 48px,linear-gradient(315deg,rgba(255,255,255,.17) 25%,transparent 25%) 0 0/48px 48px,linear-gradient(45deg,rgba(255,255,255,.17) 25%,transparent 25%) 0 0/48px 48px}
+:root[data-skin=bayern] h1,:root[data-skin=bayern] h2,:root[data-skin=bayern] h3{font-weight:400;letter-spacing:0}
+:root[data-skin=bayern] .cd{box-shadow:0 4px 0 var(--gold)}
+.skins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.skins button{display:grid;gap:8px;padding:10px;min-height:0;background:var(--card2);color:var(--ink);border:2px solid var(--line);text-align:left;border-radius:14px}
+.skins button.on{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}
+.skins .sw{display:flex;height:34px;border-radius:8px;overflow:hidden}.skins .sw i{flex:1}
 .tcard{padding:0;overflow:hidden;display:flex;flex-direction:column}
 .tcard .band{--g:#2b3cff;background:var(--g);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden}
 .tcard .band::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
-.tcard .band .gl{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:"Chakra Petch";font-size:24px;font-weight:700;flex:none}
+.tcard .band .gl{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-family:var(--hf);font-size:24px;font-weight:700;flex:none}
 .tcard .band h3{margin:0;font-size:20px}.tcard .band small{opacity:.85;font-size:13px}
 .tcard .body{padding:14px 16px 16px;display:grid;gap:10px;flex:1}
 .winner{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--gold) 16%,transparent);border-radius:12px;padding:8px 10px;font-weight:600}
@@ -102,7 +120,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--blue2)
 .match .mr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 12px;border-left:4px solid transparent}
 .match .mr+.mr{border-top:1px solid var(--line)}
 .match .mr.w{font-weight:700;border-left-color:var(--gold)}.match .mr.l{color:var(--mut)}.match .mr.l .av{opacity:.55}
-.match .s{font-family:"Chakra Petch";font-size:20px;font-weight:700;min-width:1.6em;text-align:center}
+.match .s{font-family:var(--hf);font-size:20px;font-weight:700;min-width:1.6em;text-align:center}
 .match .mr.w .s{color:var(--acc)}
 .match .tag{font-size:12px;color:var(--mut);padding:6px 12px 0;font-weight:600;display:flex;gap:6px}
 .match .go{font-size:13px;color:var(--blue2);font-weight:600}
@@ -113,7 +131,7 @@ details summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--blue2)
 .race.mine{border:2px solid var(--acc)}
 .race ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .race li{display:flex;align-items:center;gap:8px}
-.pl{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--blue2);font-family:"Chakra Petch";font-weight:700;font-size:14px;flex:none}
+.pl{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--soft);color:var(--blue2);font-family:var(--hf);font-weight:700;font-size:14px;flex:none}
 .pl.p1{background:var(--gold);color:#3b2a00}.pl.p2{background:#c9ced8;color:#2a2f3a}.pl.p3{background:#e0a072;color:#3a1f08}
 .rlab{font-size:13px;color:var(--mut);font-weight:700;margin:18px 0 8px;text-transform:none}
 /* Tabellen */
@@ -122,13 +140,13 @@ th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
 tr:last-child td{border-bottom:0}
 th:nth-child(2),td:nth-child(2){text-align:left}th:first-child,td:first-child{text-align:left;width:2.6em}
 th{font-size:12px;color:var(--mut);font-weight:600}
-td:first-child{font-family:"Chakra Petch";font-weight:700;color:var(--mut)}
+td:first-child{font-family:var(--hf);font-weight:700;color:var(--mut)}
 tr.me td{background:var(--soft)}tr.me td:first-child{border-radius:10px 0 0 10px}tr.me td:last-child{border-radius:0 10px 10px 0}
 tr.adv td:first-child{color:var(--acc)}
 tr.cut td{border-bottom:2px dashed var(--acc)}
 .tbl{padding:6px 12px}
 .scroll{overflow-x:auto}
-.ghead{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.ghead h3{margin:0}.ghead .gl{width:32px;height:32px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:"Chakra Petch";font-weight:700}
+.ghead{display:flex;align-items:center;gap:10px;margin:22px 0 10px}.ghead h3{margin:0}.ghead .gl{width:32px;height:32px;border-radius:10px;background:var(--hero);color:var(--onhero);display:grid;place-items:center;font-family:var(--hf);font-weight:700}
 /* K.o.-Baum */
 .bracket{display:flex;gap:28px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
 .bracket .col{flex:0 0 min(78vw,250px);display:flex;flex-direction:column;justify-content:space-around;gap:14px;scroll-snap-align:start}
@@ -143,7 +161,7 @@ tr.cut td{border-bottom:2px dashed var(--acc)}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px;max-width:520px;margin:10px auto 0}
 .podium .pp{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .podium .nm{font-weight:700;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.podium .blk{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:start center;padding-top:10px;font-family:"Chakra Petch";font-weight:700;font-size:30px;color:#fff}
+.podium .blk{width:100%;border-radius:14px 14px 4px 4px;display:grid;place-items:start center;padding-top:10px;font-family:var(--hf);font-weight:700;font-size:30px;color:#fff}
 .podium .p1 .blk{height:140px;background:var(--gold);color:#3b2a00}.podium .p2 .blk{height:108px;background:#aeb5c4;color:#262b36}.podium .p3 .blk{height:84px;background:#d98b55;color:#3a1f08}
 .podium .blk small{display:block;font-family:Inter;font-size:13px;font-weight:600}
 .podium .crown{width:30px;height:30px;color:var(--gold)}
@@ -151,11 +169,11 @@ tr.cut td{border-bottom:2px dashed var(--acc)}
 /* Rangliste */
 .bars .r{display:grid;grid-template-columns:2.2em minmax(0,10em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line)}
 .bars .r:last-child{border-bottom:0}
-.bars .r>b{font-family:"Chakra Petch";font-size:18px;color:var(--mut)}
+.bars .r>b{font-family:var(--hf);font-size:18px;color:var(--mut)}
 .bars .bw{height:24px;background:var(--soft);border-radius:8px;overflow:hidden}.bars .bw i{display:block;height:100%;background:var(--blue2);border-radius:8px}
 .bars .r.top1 .bw i{background:var(--acc)}
 .bars .r.me{background:var(--soft);border-radius:12px}
-.pts{text-align:right;font-weight:700;font-family:"Chakra Petch";font-size:18px}
+.pts{text-align:right;font-weight:700;font-family:var(--hf);font-size:18px}
 @media(max-width:520px){.bars .r{grid-template-columns:2em minmax(0,1fr) 3em}.bars .bw{grid-column:2/4;grid-row:2;height:10px}}
 /* Dialoge */
 dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -163,11 +181,11 @@ dialog[open]{animation:dlgin .22s ease-out}
 @keyframes dlgin{from{transform:translateY(16px) scale(.97);opacity:0}}
 dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .dlg{padding:22px;display:grid;gap:12px}
-.dhead{margin:-22px -22px 4px;padding:18px 22px;background:var(--blue);color:#fff}.dhead h2{margin:0}.dhead .hint{color:#dfe3ff}
+.dhead{margin:-22px -22px 4px;padding:18px 22px;background:var(--hero);color:var(--onhero)}.dhead h2{margin:0}.dhead .hint{color:color-mix(in srgb,var(--onhero) 82%,transparent)}
 .dhead.acc{background:var(--acc)}.dhead.acc .hint{color:#ffe6dc}
 .scorebox{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center}
 .scorebox label{margin:0;display:flex;align-items:center;gap:8px}
-.scorebox input{text-align:center;font-size:24px;font-weight:700;font-family:"Chakra Petch"}
+.scorebox input{text-align:center;font-size:24px;font-weight:700;font-family:var(--hf)}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .vs button{min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px}
 .placebtn{display:flex;align-items:center;gap:10px;width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);font-weight:600;text-align:left}
@@ -176,7 +194,7 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .picker button{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:0 10px;font-weight:600}
 .drink{display:grid;justify-items:center;gap:10px;text-align:center;padding-top:6px}
 .drink svg{width:110px;height:110px}
-.drink .big{font-family:"Chakra Petch";font-size:64px;line-height:1;color:var(--acc)}
+.drink .big{font-family:var(--hf);font-size:64px;line-height:1;color:var(--acc)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{min-height:40px;font-size:14px;border-radius:99px}.chips button.on{background:var(--blue);color:#fff}
 .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .checks label{display:flex;gap:8px;align-items:center;font-weight:500;margin:0;padding:6px 8px;border-radius:10px;background:var(--card2);font-size:15px;border:1px solid transparent}
@@ -186,7 +204,7 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .fsec>h3{margin:12px 0 0;display:flex;align-items:center;gap:8px}
 .ico{width:20px;height:20px;flex:none}
 /* Schlücke */
-.sipbox{background:var(--acc);color:#fff;border-radius:18px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 4px 0 #c73e0c}
+.sipbox{background:var(--acc);color:#fff;border-radius:18px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 4px 0 var(--accd)}
 .sipbox button{background:#fff;color:var(--acc)}
 .feed{display:grid;gap:4px;margin-top:6px}
 .feed div{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
@@ -231,11 +249,11 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .wscore{display:inline-block}
 .wpop{position:fixed;inset:0;background:rgba(10,12,30,.55);display:grid;place-items:center;z-index:20;animation:fade .2s}
 .wpopin{background:var(--card);border-radius:18px;padding:22px;width:min(340px,90vw);text-align:center;display:grid;gap:10px;animation:popin .3s ease-out}
-.wpopin p{margin:0}.pbig{font-family:"Chakra Petch";font-size:34px;font-weight:700;color:var(--acc)}
+.wpopin p{margin:0}.pbig{font-family:var(--hf);font-size:34px;font-weight:700;color:var(--acc)}
 @keyframes fade{from{opacity:0}}@keyframes popin{from{transform:scale(.6);opacity:0}}
 @keyframes wob{50%{transform:translateY(-6px)}}
 .wbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.wscore{font-family:"Chakra Petch";font-size:22px;font-weight:700}
+.wscore{font-family:var(--hf);font-size:22px;font-weight:700}
 .wpanel{margin-top:14px}
 .wlog{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
 .picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -250,7 +268,7 @@ dialog::backdrop{background:rgba(10,12,40,.6);backdrop-filter:blur(3px)}
 .wptr svg{display:block;width:100%}
 .wptr.tk{animation:tk .14s ease-out}
 @keyframes tk{40%{transform:rotate(-22deg)}}
-button.big{min-height:58px;font-size:22px;font-family:"Chakra Petch";width:min(100%,400px);margin:auto;letter-spacing:.02em}
+button.big{min-height:58px;font-size:22px;font-family:var(--hf);width:min(100%,400px);margin:auto;letter-spacing:.02em}
 .glist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .gchip{display:flex;align-items:center;gap:8px;margin:0;padding:4px 4px 4px 10px;border:1px solid var(--line);border-radius:99px;background:var(--card2);font-weight:500;font-size:15px;min-height:40px}
 .gchip input{width:18px;min-height:18px}.gchip .x{min-height:30px;width:30px;padding:0;border-radius:50%;background:transparent;color:var(--mut);font-size:20px;line-height:1}
@@ -265,7 +283,7 @@ button.big{min-height:58px;font-size:22px;font-family:"Chakra Petch";width:min(1
 .vrow b{display:flex;align-items:center;gap:6px}.vrow b svg{width:18px;height:18px;color:var(--gold);flex:none}
 .vchk{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:700;flex:none;color:#fff}.vchk.rd{border-radius:50%}
 .vopt.on .vchk{background:var(--blue2);border-color:var(--blue2)}
-.vn{font-family:"Chakra Petch";font-weight:700;font-size:18px;min-width:1.4em;text-align:right}
+.vn{font-family:var(--hf);font-weight:700;font-size:18px;min-width:1.4em;text-align:right}
 .tie{display:grid;gap:8px;background:color-mix(in srgb,var(--acc) 12%,transparent);border-radius:12px;padding:10px 12px;font-size:15px}
 /* Glücksrad groß */
 .wfs{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#2b3cff 0,#141a7a 45%,#070a2a 100%);color:#fff;overflow:hidden;animation:fade .25s}
@@ -273,7 +291,7 @@ button.big{min-height:58px;font-size:22px;font-family:"Chakra Petch";width:min(1
 .wfs.out{opacity:0;transition:opacity .2s}
 .wfs-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-height:100%;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom));overflow:auto}
 .wfs-top{display:flex;align-items:center;gap:10px;width:min(100%,560px)}
-.wfs-who{flex:1;display:flex;align-items:center;gap:10px;font-family:"Chakra Petch";font-size:clamp(20px,5.5vw,28px);font-weight:700;line-height:1.1}
+.wfs-who{flex:1;display:flex;align-items:center;gap:10px;font-family:var(--hf);font-size:clamp(20px,5.5vw,28px);font-weight:700;line-height:1.1}
 .wfs-who .av{width:40px;height:40px;font-size:15px;box-shadow:0 0 0 3px #fff}
 .wfs-snd{background:rgba(255,255,255,.14);color:#fff;width:44px;padding:0;font-size:20px;flex:none}
 .wfs-sub{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px}
@@ -289,7 +307,7 @@ button.big{min-height:58px;font-size:22px;font-family:"Chakra Petch";width:min(1
 @keyframes pop{from{transform:translateY(30px) scale(.7);opacity:0}}
 .wfs-band{background:#fff;color:#11132a;border-radius:22px;padding:14px 22px 18px;text-align:center;width:100%;box-shadow:0 6px 0 var(--c),0 20px 50px rgba(0,0,0,.4);border-top:10px solid var(--c)}
 .wfs-band small{display:block;font-weight:600;color:#5a5f7d;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
-.wfs-band b{display:block;font-family:"Chakra Petch";font-size:clamp(34px,10vw,56px);line-height:1.05;color:var(--c);overflow-wrap:anywhere}
+.wfs-band b{display:block;font-family:var(--hf);font-size:clamp(34px,10vw,56px);line-height:1.05;color:var(--c);overflow-wrap:anywhere}
 .wfs-res button{min-width:140px;min-height:50px;font-size:17px}
 .wfs-res .ghost{background:rgba(255,255,255,.14);border:0;color:#fff}
 .cfw{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -312,7 +330,7 @@ button.big{min-height:58px;font-size:22px;font-family:"Chakra Petch";width:min(1
 <body>
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
-  <div class="bar"><a class="logo" href="#start"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" fill="#2b3cff"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
+  <div class="bar"><a class="logo" href="#start"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" style="fill:var(--logo)"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
   <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg><span>Turniere</span></a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Admin</span></a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
@@ -1071,6 +1089,7 @@ function render(force) {
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 't' && a.dataset.v === 'start') || (view === 'w' && a.dataset.v === 'watten')));
   const m = me();
   $('#meBtn').innerHTML = m ? av(m) + '<span>' + esc(pname(m)) + '</span>' : 'Anmelden';
+  document.documentElement.dataset.skin = (S.config.skin && S.config.skin.name) || 'blau';
   $('#evName').textContent = ev().name; $('#evDate').textContent = evDates();
   if ((formOpen || W.spinning) && !force) return;
   const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele }[view];
@@ -1088,7 +1107,7 @@ function matchBtn(t, m) {
     const mine = m.parts.some(p => isMine(t, p));
     const body = m.res ? '<ol>' + m.res.order.map((id, i) => `<li><span class="pl p${i + 1}">${i + 1}</span>${ewho(t, id)}</li>`).join('') + '</ol>'
       : `<div class="row" style="margin-top:10px"><span class="avs">${m.parts.slice(0, 8).map(p => eav(t, p)).join('')}</span><span class="hint">${m.parts.length} am Start${mine ? ' · du bist dabei' : ''}</span></div>`;
-    return `<button type="button" class="race${mine ? ' mine' : ''}" data-m="${esc(t.id)}|${esc(m.id)}"><div class="row"><b style="font-family:'Chakra Petch';font-size:18px">${esc(m.label)}</b><span class="sp"></span>${m.res ? '<span class="pill done">fertig</span>' : '<span class="pill">Ergebnis eintragen</span>'}</div>${body}</button>`;
+    return `<button type="button" class="race${mine ? ' mine' : ''}" data-m="${esc(t.id)}|${esc(m.id)}"><div class="row"><b style="font-family:var(--hf);font-size:18px">${esc(m.label)}</b><span class="sp"></span>${m.res ? '<span class="pill done">fertig</span>' : '<span class="pill">Ergebnis eintragen</span>'}</div>${body}</button>`;
   }
   const tbd = m.a === undefined || m.b === undefined;
   const mine = !tbd && (isMine(t, m.a) || isMine(t, m.b));
@@ -1116,19 +1135,19 @@ function vStart() {
     ${lead ? `<div class="lead">${av(lead.id, 'l')}<span>Führt die Gesamtwertung an:<br><b>${esc(pname(lead.id))}</b> mit ${lead.pts} Punkten</span></div>` : ''}
    </div><svg class="art" viewBox="0 0 420 280" aria-hidden="true">
  <g stroke="#fff" stroke-width="2" fill="none" opacity=".55"><path d="M10 20 Q110 60 210 22 T410 26"/></g>
- <g>${['#ffb703','#ff5a1f','#fff','#7dd3fc','#ffb703','#ff5a1f','#fff','#a3e635','#ffb703','#ff5a1f'].map((c,i)=>`<circle cx="${22+i*42}" cy="${33+Math.round(10*Math.sin(i*1.3))}" r="6" fill="${c}"/>`).join('')}</g>
- <rect x="18" y="214" width="384" height="16" rx="6" fill="#121866"/><rect x="40" y="230" width="14" height="44" fill="#121866"/><rect x="366" y="230" width="14" height="44" fill="#121866"/>
- <g transform="translate(40 78)"><rect width="168" height="112" rx="10" fill="#0d1240"/><rect x="8" y="8" width="152" height="90" rx="4" fill="#1e2cd6"/>
+ <g>${['var(--gold)','var(--acc)','#fff','#7dd3fc','var(--gold)','var(--acc)','#fff','#a3e635','var(--gold)','var(--acc)'].map((c,i)=>`<circle cx="${22+i*42}" cy="${33+Math.round(10*Math.sin(i*1.3))}" r="6" style="fill:${c}"/>`).join('')}</g>
+ <rect x="18" y="214" width="384" height="16" rx="6" style="fill:var(--deep2)"/><rect x="40" y="230" width="14" height="44" style="fill:var(--deep2)"/><rect x="366" y="230" width="14" height="44" style="fill:var(--deep2)"/>
+ <g transform="translate(40 78)"><rect width="168" height="112" rx="10" style="fill:var(--deep2)"/><rect x="8" y="8" width="152" height="90" rx="4" style="fill:var(--scr)"/>
   <g stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M22 26h30v18h18M22 62h30V44M70 44h22v18h22M114 62v18H92M70 80h22"/></g>
-  <rect x="112" y="20" width="36" height="16" rx="4" fill="#ffb703"/><circle cx="130" cy="72" r="10" fill="#ff5a1f"/><rect x="74" y="112" width="20" height="22" fill="#0d1240"/><rect x="52" y="132" width="64" height="8" rx="4" fill="#0d1240"/></g>
- <g transform="translate(222 92)"><rect width="150" height="100" rx="10" fill="#0d1240"/><rect x="8" y="8" width="134" height="78" rx="4" fill="#ff5a1f"/>
-  <path d="M30 70l25-30 20 18 22-32 23 44z" fill="#ffb703"/><circle cx="112" cy="26" r="9" fill="#fff"/><rect x="65" y="100" width="20" height="20" fill="#0d1240"/><rect x="45" y="118" width="60" height="8" rx="4" fill="#0d1240"/></g>
- <rect x="70" y="196" width="120" height="14" rx="4" fill="#fff"/><g fill="#2b3cff">${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="199" width="9" height="3" rx="1"/>`).join('')}${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="204" width="9" height="3" rx="1"/>`).join('')}</g>
+  <rect x="112" y="20" width="36" height="16" rx="4" style="fill:var(--gold)"/><circle cx="130" cy="72" r="10" style="fill:var(--acc)"/><rect x="74" y="112" width="20" height="22" style="fill:var(--deep2)"/><rect x="52" y="132" width="64" height="8" rx="4" style="fill:var(--deep2)"/></g>
+ <g transform="translate(222 92)"><rect width="150" height="100" rx="10" style="fill:var(--deep2)"/><rect x="8" y="8" width="134" height="78" rx="4" style="fill:var(--acc)"/>
+  <path d="M30 70l25-30 20 18 22-32 23 44z" style="fill:var(--gold)"/><circle cx="112" cy="26" r="9" fill="#fff"/><rect x="65" y="100" width="20" height="20" style="fill:var(--deep2)"/><rect x="45" y="118" width="60" height="8" rx="4" style="fill:var(--deep2)"/></g>
+ <rect x="70" y="196" width="120" height="14" rx="4" fill="#fff"/><g style="fill:var(--logo)">${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="199" width="9" height="3" rx="1"/>`).join('')}${Array.from({length:9},(_,i)=>`<rect x="${76+i*12.5}" y="204" width="9" height="3" rx="1"/>`).join('')}</g>
  <rect x="200" y="198" width="14" height="12" rx="6" fill="#fff"/>
- <g transform="translate(262 182)"><path d="M10 6h44a12 12 0 0 1 11 15l-3 9a6 6 0 0 1-10 2l-5-6H17l-5 6a6 6 0 0 1-10-2l-3-9A12 12 0 0 1 10 6z" fill="#fff"/><path d="M14 14v9M9.5 18.5h9" stroke="#2b3cff" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="15" r="3" fill="#ff5a1f"/><circle cx="53" cy="21" r="3" fill="#ffb703"/></g>
- <g transform="translate(346 168)"><rect width="22" height="46" rx="5" fill="#ffb703"/><rect y="12" width="22" height="14" fill="#ff5a1f"/><rect x="5" y="-5" width="12" height="6" rx="2" fill="#c7cdd9"/></g>
+ <g transform="translate(262 182)"><path d="M10 6h44a12 12 0 0 1 11 15l-3 9a6 6 0 0 1-10 2l-5-6H17l-5 6a6 6 0 0 1-10-2l-3-9A12 12 0 0 1 10 6z" fill="#fff"/><path d="M14 14v9M9.5 18.5h9" style="stroke:var(--logo)" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="15" r="3" style="fill:var(--acc)"/><circle cx="53" cy="21" r="3" style="fill:var(--gold)"/></g>
+ <g transform="translate(346 168)"><rect width="22" height="46" rx="5" style="fill:var(--gold)"/><rect y="12" width="22" height="14" style="fill:var(--acc)"/><rect x="5" y="-5" width="12" height="6" rx="2" fill="#c7cdd9"/></g>
  <g transform="translate(14 176) rotate(-8)"><path d="M0 40L32 0l32 40z" fill="#ffcf5a"/><path d="M0 40L32 0l32 40z" fill="none" stroke="#e67700" stroke-width="3"/><circle cx="26" cy="24" r="5" fill="#e03131"/><circle cx="38" cy="32" r="4" fill="#e03131"/><circle cx="30" cy="34" r="3" fill="#e03131"/></g>
- <path d="M120 230c-10 20 20 30 0 48M300 230c14 16-14 26 6 46" stroke="#0d1240" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M120 230c-10 20 20 30 0 48M300 230c14 16-14 26 6 46" style="stroke:var(--deep2)" stroke-width="4" fill="none" stroke-linecap="round"/>
 </svg></div></section>`;
   h += sipsHtml();
   if (m) {
@@ -1275,7 +1294,7 @@ function giveDlg(key) {
   const used = Object.values(sipCur.to).reduce((x, y) => x + y, 0), left = a.n - used;
   const mine = new Set(a.t.entries.find(e => e.id === a.eid).members);
   const ps = Object.entries(S.players).filter(([id]) => !mine.has(id)).sort((x, y) => x[1].name.localeCompare(y[1].name));
-  openDlg(`<div class="dlg"><div class="dhead acc"><h2>${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen</h2><div class="hint">${esc(a.t.name)} · ${esc(a.m.label)} · Platz ${a.place}</div></div><div class="row"><span class="sp">Noch übrig:</span><b style="font-family:'Chakra Petch';font-size:28px;color:var(--acc)">${left}</b></div>
+  openDlg(`<div class="dlg"><div class="dhead acc"><h2>${a.n} ${a.n === 1 ? 'Schluck' : 'Schlücke'} verteilen</h2><div class="hint">${esc(a.t.name)} · ${esc(a.m.label)} · Platz ${a.place}</div></div><div class="row"><span class="sp">Noch übrig:</span><b style="font-family:var(--hf);font-size:28px;color:var(--acc)">${left}</b></div>
    <div class="list">${ps.map(([id, p]) => `<div class="sipc">${pwho(id)}<button type="button" class="ghost" data-sipm="${esc(id)}" ${sipCur.to[id] ? '' : 'disabled'}>−</button><b>${sipCur.to[id] || 0}</b><button type="button" class="ghost" data-sipp="${esc(id)}" ${left ? '' : 'disabled'}>+</button></div>`).join('')}</div>
    <div class="row"><button type="button" class="acc" id="sipSave" ${used ? '' : 'disabled'}>Verteilen</button><button type="button" class="ghost" data-later="${esc(key)}">Später</button></div></div>`);
 }
@@ -1303,6 +1322,12 @@ function sipStats() {
 }
 
 // ---------- Admin ----------
+const SKINS = [
+  { id: 'blau', name: 'Blau', d: 'Kräftiges Blau, Orange und Gold', c: ['#2b3cff', '#ff5a1f', '#ffb703', '#eef0f8'] },
+  { id: 'nacht', name: 'Nachtschicht', d: 'Dunkel mit Pink und Türkis', c: ['#271c4d', '#ff3d7f', '#13c4b7', '#120f1c'] },
+  { id: 'arcade', name: 'Arcade', d: 'Gelb, Schwarz, Rot, kantig', c: ['#ffd23f', '#141414', '#e4252c', '#f2f0e8'] },
+  { id: 'bayern', name: 'Bayern', d: 'Weiß-blaue Rauten, Brezn und Bier', c: ['#0a6fd1', '#ffffff', '#c2410c', '#f2a900'] }
+];
 function vAdmin() {
   const lockIco = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
   if (!S.config.admin) return `<h1>Admin</h1><div class="card" style="max-width:480px;margin-top:16px"><h3>${lockIco} Admin-Passwort festlegen</h3><p class="hint">Noch kein Passwort gesetzt. Wer es kennt, kann Turniere anlegen und ändern.</p><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
@@ -1316,6 +1341,8 @@ function vAdmin() {
   const ps = Object.entries(S.players).sort((a, b) => a[1].name.localeCompare(b[1].name));
   h += `<div class="card"><h3>Spieler <span class="hint">(${ps.length})</span></h3><form id="fAddP" class="row"><input id="newP" placeholder="Name hinzufügen" style="flex:1" autocomplete="off"><button class="pri" type="submit">Hinzufügen</button></form><div style="margin-top:10px">` +
     ps.map(([id, p]) => `<div class="prow"><span class="sp">${pwho(id)}</span><button type="button" class="ghost" data-ren="${esc(id)}">Umbenennen</button><button type="button" class="del" data-delp="${esc(id)}">Löschen</button></div>`).join('') + '</div></div>';
+  const cur = (S.config.skin && S.config.skin.name) || 'blau';
+  h += `<div class="card"><h3>Design</h3><p class="hint" style="margin-top:0">Gilt sofort für alle.</p><div class="skins">${SKINS.map(k => `<button type="button" data-skin="${k.id}" class="${cur === k.id ? 'on' : ''}"><span class="sw">${k.c.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(k.name)}</b><span class="hint">${esc(k.d)}</span></button>`).join('')}</div></div>`;
   h += `<div class="card"><h3>Veranstaltung</h3><form id="fEvent"><label for="evN">Name</label><input id="evN" value="${esc(e.name)}"><div class="two"><div><label for="evS">Erster Tag</label><input id="evS" type="date" value="${esc(e.start)}"></div><div><label for="evE">Letzter Tag</label><input id="evE" type="date" value="${esc(e.end)}"></div></div><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
   h += `<div class="card"><h3>${lockIco} Passwort ändern</h3><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
   return h + '</div>';
@@ -1528,6 +1555,7 @@ document.addEventListener('click', async e => {
   if (el.id === 'sipSave') return saveSips();
   if (d.later) { snoozed.add(d.later); closeDlg(); return }
   if (d.drunk) { const doc = S.sips[d.drunk]; if (!doc) return; closeDlg(); await put('sips', d.drunk, { ...doc, done: { ...(doc.done || {}), [me()]: true } }); toast('Prost!'); return }
+  if (d.skin) { await put('config', 'skin', { name: d.skin }); toast('Design geändert'); render(true); return }
   if (el.id === 'lock') { ls.del('lan-admin'); render(true); return }
   if (el.id === 'newT') return openForm(null);
   if (d.edit) { if (view !== 'admin') location.hash = 'admin'; setTimeout(() => openForm(S.tournaments[d.edit]), 0); return }
