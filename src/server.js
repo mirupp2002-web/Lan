@@ -13,6 +13,7 @@ for (const c of COLS) db.docs[c] = db.docs[c] || {};
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE) }, 200) };
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)) };
+setInterval(() => { let ch = false; for (const x of Object.values(games(db))) { const g = JSON.parse(JSON.stringify(x.g)); if (WAT.tick(g, Date.now(), db.docs.players)) { g.updated = Date.now(); x.g = g; x.ver++; ch = true } } if (ch) { save(); wake() } }, 400);
 function wake() { for (const w of waiters) w(); waiters.clear() }
 function watten(u, req, res) {
   const G = games(db), p = u.pathname.slice(7);
