@@ -154,18 +154,20 @@ const WAT = (() => {
         h.trick.push({ seat, c });
         ev(g, { t: 'play', seat, c });
         if (h.trick.length < 4) { h.turn = (seat + 1) % 4; return null }
-        const r = trickExtras(h.trick, h.schlag, h.trumpf);
-        h.tricks[team(r.winner)]++; h.st[r.winner]++;
-        ev(g, { t: 'trick', winner: r.winner, cards: h.trick });
-        for (const x of r.extras) { g.score[x.team]++; h.extras.push(x); logIt(g, `+1 Team ${'AB'[x.team]}: ${x.text}`); ev(g, { t: 'extra', team: x.team, text: x.text }) }
-        h.last = { trick: h.trick, winner: r.winner };
-        h.phase = 'take'; h.turn = r.winner;
+        h.phase = 'take'; h.turn = null;
+        ev(g, { t: 'trick', cards: h.trick });
         return null;
       }
       case 'take': {
-        if (h.phase !== 'take' || seat !== h.turn) return 'Den Stich sammelt jemand anderes ein.';
-        ev(g, { t: 'take', winner: seat });
-        h.trick = [];
+        if (h.phase !== 'take') return 'Da liegt kein Stich.';
+        const r = trickExtras(h.trick, h.schlag, h.trumpf);
+        const wid = g.seats[r.winner];
+        if (seat !== r.winner && !isBot(wid)) return 'DUMM';
+        h.tricks[team(r.winner)]++; h.st[r.winner]++;
+        h.last = { trick: h.trick, winner: r.winner };
+        ev(g, { t: 'take', winner: r.winner });
+        for (const x of r.extras) { g.score[x.team]++; h.extras.push(x); logIt(g, `+1 Team ${'AB'[x.team]}: ${x.text}`); ev(g, { t: 'extra', team: x.team, text: x.text }) }
+        h.trick = []; h.turn = r.winner;
         const n = h.tricks[0] + h.tricks[1];
         if (n < 5) { h.phase = 'play'; return null }
         const wt = h.tricks[0] > h.tricks[1] ? 0 : 1;
@@ -187,13 +189,12 @@ const WAT = (() => {
   // Bots spielen blind wie alle anderen: einfach zufällig. Danach ist ein Mensch dran.
   function runBots(g, players, rnd = Math.random) {
     for (let i = 0; i < 60 && g.status === 'play' && g.hand; i++) {
-      const h = g.hand, who = { cut: cutter(g), keep: cutter(g), schlag: vorhand(g), trumpf: g.dealer, play: h.turn, take: h.turn }[h.phase];
+      const h = g.hand, who = { cut: cutter(g), keep: cutter(g), schlag: vorhand(g), trumpf: g.dealer, play: h.turn }[h.phase];
       if (who === undefined || !isBot(g.seats[who])) return;
       const id = g.seats[who];
       const a = h.phase === 'cut' ? { type: 'cut' } : h.phase === 'keep' ? { type: 'keep', keep: true }
         : h.phase === 'schlag' ? { type: 'schlag', rank: RANKS[Math.floor(rnd() * 8)] }
         : h.phase === 'trumpf' ? { type: 'trumpf', suit: SUITS[Math.floor(rnd() * 4)] }
-        : h.phase === 'take' ? { type: 'take' }
         : { type: 'play', slot: h.hands[who].findIndex(Boolean) };
       if (act(g, a, id, players, rnd)) return;
     }
@@ -206,7 +207,7 @@ const WAT = (() => {
     const h = g.hand;
     if (h) {
       v.hand = {
-        phase: h.phase, st: h.st, schlag: h.phase === 'end' ? h.schlag : null, trumpf: h.phase === 'end' ? h.trumpf : null, turn: h.turn, trick: h.trick, last: h.last, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
+        phase: h.phase, st: h.st, schlag: h.phase === 'end' ? h.schlag : null, trumpf: h.phase === 'end' ? h.trumpf : null, turn: h.turn, trick: h.trick, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
         slots: h.hands.map((cs, s) => cs.map((c, i) => c ? (s === seat && h.known[s] === i ? c : 1) : 0)),
         cut: seat === cutter(g) && h.cut ? h.cut : null,
         cutter: cutter(g), vorhand: vorhand(g)
