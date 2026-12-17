@@ -1590,7 +1590,7 @@ function coOpen() {
   const strip = fast ? '' : Array.from({ length: N }, (_, i) => {
     const x = i === WIN ? it : CASE.roll(cid, coRnd, undefined, kp);
     return itemCard(x.r === 4 ? { r: 4, w: '★', s: '', mys: true } : x);
-  }).join('');
+  }).join('').replaceAll('loading="lazy"', 'loading="eager"');
   const el = document.createElement('div');
   el.className = 'cso'; el.style.setProperty('--cc', cs.c1);
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Kiste öffnen');
