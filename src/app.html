@@ -98,16 +98,14 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 .wt .mid .tc0{bottom:6px;left:50%;transform:translateX(-50%)}.wt .mid .tc2{top:6px;left:50%;transform:translateX(-50%)}
 .wt .mid .tc1{left:6px;top:50%;transform:translateY(-50%)}.wt .mid .tc3{right:6px;top:50%;transform:translateY(-50%)}
 .backs{display:flex;justify-content:center;margin-top:4px}.backs i{width:14px;height:22px;border-radius:3px;margin-left:-6px;border:1px solid #fff;background:repeating-linear-gradient(45deg,#2b3cff 0 4px,#5866ff 4px 8px)}
-.kc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:76px;border-radius:8px;background:#fffdf5;color:#222;border:1px solid #bbb;font-weight:700;line-height:1.05;box-shadow:0 1px 3px rgba(0,0,0,.3);font-size:13px;position:relative}
-.kc .r{font-family:"Chakra Petch";font-size:20px}.kc .s{font-size:22px}
-.kc.E{color:#7a4a12}.kc.G{color:#1d7a2c}.kc.H{color:#d0202c}.kc.S{color:#b98500}
+.kc{display:inline-block;width:56px;height:84px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.35);position:relative;vertical-align:middle}.kc svg{display:block;width:100%;height:100%}
 .kc.kr::after{content:"★";position:absolute;top:2px;right:4px;font-size:11px;color:var(--acc)}
-.kc.win{outline:3px solid var(--acc)}
+.kc.win{outline:3px solid var(--acc);border-radius:6px}
 .myhand{display:flex;gap:8px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
 .myhand button{padding:0;min-height:0;background:none;border-radius:10px}
 .myhand .bk{display:block;width:60px;height:88px;border-radius:10px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#2b3cff 0 6px,#5866ff 6px 12px);box-shadow:0 2px 5px rgba(0,0,0,.3)}
 .myhand.go .bk{animation:wob 1.4s ease-in-out infinite}.myhand .gone{display:block;width:60px;height:88px;border-radius:10px;border:2px dashed var(--line)}
-.myhand .kc{width:60px;height:88px}
+.myhand .kc{width:60px;height:90px}
 @keyframes wob{50%{transform:translateY(-6px)}}
 .wbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wscore{font-family:"Chakra Petch";font-size:22px;font-weight:700}
@@ -730,12 +728,38 @@ async function wAct(a, id = WT.id) {
 }
 const WN = (g, s) => g.seats[s] ? (WAT.botName(g.seats[s]) || pname(g.seats[s])) : 'frei';
 const teamNames = (g, t) => WN(g, t) + ' & ' + WN(g, t + 2);
-function kcard(c, cls = '') {
-  const W = WAT, su = W.suit(c), sym = { E: '🌰', G: '🍀', H: '❤️', S: '🔔' }[su];
-  const rk = { U: 'U', O: 'O', K: 'K', A: 'A' }[W.rank(c)] || W.rank(c);
-  return `<span class="kc ${su}${W.isKrit(c) ? ' kr' : ''} ${cls}" title="${esc(W.cardName(c))}" aria-label="${esc(W.cardName(c))}"><span class="r">${rk}</span><span class="s">${sym}</span></span>`;
+// Bayrisches Blatt als SVG: Eichel, Gras, Herz, Schelln
+const PIP = {
+  H: '<path d="M0 6C-8-1-9-8-4.5-8.5-2-8.8-.5-7 0-5.5.5-7 2-8.8 4.5-8.5 9-8 8-1 0 6z" fill="#d61f26" stroke="#7a0b10" stroke-width=".8"/>',
+  G: '<path d="M0 8.5V5M0 5C-7 1-7-5 0-9 7-5 7 1 0 5z" fill="#2e9a3a" stroke="#14531b" stroke-width=".8"/><path d="M0 4V-7" stroke="#14531b" stroke-width=".6"/>',
+  E: '<ellipse cx="0" cy="2" rx="4.3" ry="5.6" fill="#c98a2b" stroke="#5c3a0c" stroke-width=".8"/><path d="M-5.5-2.2C-5.5-6 5.5-6 5.5-2.2Z" fill="#6b8f2a" stroke="#3a4e14" stroke-width=".8"/><path d="M0-5.6V-8.5" stroke="#3a4e14" stroke-width="1.2"/>',
+  S: '<circle r="5.6" fill="#f2b705" stroke="#7a5200" stroke-width=".8"/><path d="M-5.4-1.2H5.4M-5.4 1.2H5.4" stroke="#b33" stroke-width="1"/><circle cy="3.2" r="1.1" fill="#4a3200"/><path d="M0 4.3V5.6" stroke="#4a3200" stroke-width=".8"/>'
+};
+const PIPPOS = {
+  '7': [[-10, -24], [10, -24], [0, -10], [-10, 6], [10, 6], [-10, 24], [10, 24]],
+  '8': [[-10, -25], [10, -25], [-10, -8.5], [10, -8.5], [-10, 8.5], [10, 8.5], [-10, 25], [10, 25]],
+  '9': [[-12, -25], [12, -25], [-12, -8.5], [12, -8.5], [-12, 8.5], [12, 8.5], [-12, 25], [12, 25], [0, 0]],
+  '10': [[-10, -28], [10, -28], [-10, -14], [10, -14], [-10, 0], [10, 0], [-10, 14], [10, 14], [-10, 28], [10, 28]]
+};
+const pip = (su, x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${PIP[su]}</g>`;
+function figure(su, r) {
+  const col = { E: '#6b8f2a', G: '#2e9a3a', H: '#d61f26', S: '#d08a00' }[su];
+  let f = `<path d="M-11 30C-11 12-7 6 0 6S11 12 11 30Z" fill="${col}" stroke="#222" stroke-width=".8"/><path d="M-4 6 0 14 4 6" fill="#fff" stroke="#222" stroke-width=".6"/>` +
+    `<circle cy="-2" r="7" fill="#f6d2b0" stroke="#222" stroke-width=".8"/><path d="M-3-1h1M2-1h1" stroke="#222" stroke-width="1.2"/><path d="M-2.5 2.5Q0 4 2.5 2.5" stroke="#222" stroke-width=".7" fill="none"/>`;
+  if (r === 'K') f += `<path d="M-7-8-7-16-3.5-11 0-17 3.5-11 7-16 7-8Z" fill="#f2c200" stroke="#7a5200" stroke-width=".8"/><path d="M-5 5Q0 12 5 5" fill="#8a5a2b"/>`;
+  else f += `<path d="M-7.5-6Q0-15 7.5-6Z" fill="${r === 'O' ? '#3b3b9a' : '#9a3b3b'}" stroke="#222" stroke-width=".7"/><path d="M5-10 11-16" stroke="#e33" stroke-width="1.5"/>`;
+  return f + (r === 'U' ? pip(su, -18, 32, .9) : pip(su, -13, -24, 1.1));
 }
-
+function kcard(c, cls = '') {
+  const W = WAT, su = W.suit(c), r = W.rank(c);
+  let body;
+  if (PIPPOS[r]) body = PIPPOS[r].map(([x, y]) => pip(su, x, y, r === '10' ? .78 : r === '7' ? 1.05 : .95)).join('');
+  else if (r === 'A') body = pip(su, 0, -2, 2.6) + `<text y="32" text-anchor="middle" font-size="7" font-weight="700" fill="#444">SAU</text>`;
+  else body = figure(su, r);
+  const idx = { U: 'U', O: 'O', K: 'K', A: 'A' }[r] || r;
+  const svg = `<svg viewBox="-30 -45 60 90" aria-hidden="true"><rect x="-29" y="-44" width="58" height="88" rx="5" fill="#fffaf0" stroke="#999"/><rect x="-25.5" y="-40.5" width="51" height="81" rx="3" fill="none" stroke="#c8b98f" stroke-width=".6"/>${body}<text x="-26" y="-34" font-size="8" font-weight="700" fill="#333">${idx}</text><text x="26" y="40" font-size="8" font-weight="700" fill="#333" text-anchor="end">${idx}</text></svg>`;
+  return `<span class="kc${W.isKrit(c) ? ' kr' : ''} ${cls}" title="${esc(W.cardName(c))}" role="img" aria-label="${esc(W.cardName(c))}">${svg}</span>`;
+}
 function vWatten() {
   let h = `<div class="row"><h1>Blindwatten</h1></div>
   <p class="hint">Watten zu viert, 2 gegen 2, aber blind: Deine Karten liegen verdeckt vor dir, du tippst einfach auf eine. Nur die abgehobene Karte darf der Abheber anschauen.</p>`;
