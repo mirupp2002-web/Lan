@@ -316,7 +316,7 @@ button.big{min-height:58px;font-size:22px;font-family:var(--hf);width:min(100%,4
 @keyframes fade{from{opacity:0}}
 /* Handy: Reiter unten wie in einer App */
 @media(max-width:640px){
-  nav{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(17,19,42,.12)}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;overflow:visible;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(17,19,42,.12)}
   nav a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;border-radius:14px;color:var(--mut);opacity:1;font-size:12px;line-height:1.1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
   nav a svg{display:block;width:24px;height:24px}
   nav a .lg{display:none}nav a .sm{display:inline}
@@ -325,13 +325,72 @@ button.big{min-height:58px;font-size:22px;font-family:var(--hf);width:min(100%,4
   main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 }
+/* CS-Cases */
+.cohead{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px}.cohead h1{flex:1}
+.cofun{display:inline-flex;align-items:center;gap:6px;background:var(--soft);color:var(--blue2);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.copick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.copick button{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px 14px;min-height:96px;background:var(--card);border:2px solid var(--line);color:var(--ink);border-radius:18px;box-shadow:var(--sh)}
+.copick button[aria-pressed=true]{border-color:var(--cc);box-shadow:0 0 0 4px color-mix(in srgb,var(--cc) 22%,transparent),var(--sh)}
+.copick svg{width:96px;height:auto}.copick b{display:block;font-family:var(--hf);font-size:18px;line-height:1.1}.copick small{color:var(--mut);font-weight:500}
+.costage{margin-top:16px;border-radius:22px;padding:22px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:center;color:#fff;background:radial-gradient(circle at 30% 40%,color-mix(in srgb,var(--cc) 55%,#1a1430) 0,var(--c3) 70%);position:relative;overflow:hidden}
+.costage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/18px 18px;pointer-events:none}
+.costage>*{position:relative}
+.costage .art svg{width:100%;max-width:340px;height:auto;display:block;margin:auto;filter:drop-shadow(0 16px 30px rgba(0,0,0,.5));animation:wob 3.2s ease-in-out infinite}
+.costage h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px)}.costage p{margin:0 0 14px;opacity:.85}
+.costage .go{min-height:56px;font-size:19px;padding:0 26px;font-family:var(--hf);letter-spacing:.02em}
+.costage label.tick{margin-top:12px;color:#fff;opacity:.9}
+.costats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.costats span{background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;font-size:14px}.costats b{font-family:var(--hf)}
+@media(max-width:640px){.costage{grid-template-columns:1fr;text-align:center}.costage .art svg{max-width:240px}.costage .row{justify-content:center}.costats{justify-content:center}.costage label.tick{justify-content:center}}
+.cogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.corar{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-family:var(--hf);font-size:17px}.corar i{width:14px;height:14px;border-radius:4px;background:var(--rc)}.corar span{color:var(--mut);font-family:Inter,sans-serif;font-size:14px;font-weight:600}
+.ci{--rc:#4b69ff;position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#262a3d 0,#1a1d2c 62%,color-mix(in srgb,var(--rc) 45%,#1a1d2c) 100%);color:#fff;padding:8px 8px 10px;border-bottom:4px solid var(--rc);display:flex;flex-direction:column;min-height:128px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ci::before{content:"";position:absolute;left:50%;top:38%;width:110%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 40%,transparent) 0,transparent 60%);pointer-events:none}
+.ci svg{position:relative;width:100%;height:58px;margin:4px 0 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.ci .cw{position:relative;font-size:12px;opacity:.75;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .cs{position:relative;font-family:var(--hf);font-weight:700;font-size:15px;line-height:1.15}
+.ci .cp{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;opacity:.8}
+.ci .stt{position:absolute;top:6px;left:8px;font-size:10px;font-weight:800;color:#cf6a32;background:rgba(0,0,0,.4);border-radius:5px;padding:1px 5px;letter-spacing:.04em}
+.ci.mys .cs{color:#ffd76a}.ci.mys svg{height:58px}
+.ci .wr{position:relative;font-size:12px;opacity:.8;margin-top:2px}
+.coknives{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:640px){.cohead{flex-direction:column;align-items:flex-start;gap:8px}.cogrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.ci{min-height:112px}.ci .cs{font-size:14px}}
+.cofeed{display:grid;gap:8px}.cofeed .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:12px;padding:8px 12px}
+.cofeed .it b{display:block;font-size:15px;line-height:1.2}.cofeed .it small{color:var(--mut)}
+/* Öffnen-Overlay */
+.cso{position:fixed;inset:0;z-index:40;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--cc) 40%,#14112a) 0,#0a0816 75%);overflow:hidden;animation:fade .25s}
+.cso::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/20px 20px;pointer-events:none}
+.cso.out{opacity:0;transition:opacity .2s}
+.cso-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-height:100%;padding:max(16px,env(safe-area-inset-top)) 0 max(20px,env(safe-area-inset-bottom));overflow:auto}
+.cso .wfs-top{padding:0 16px}
+.cso-case{font-family:var(--hf);font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.reel{position:relative;width:min(100%,1000px);height:176px;overflow:hidden;background:rgba(0,0,0,.35);border-block:2px solid rgba(255,255,255,.12);-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.reel .strip{position:absolute;left:0;top:12px;display:flex;gap:10px;will-change:transform}
+.reel .ci{width:140px;flex:none;min-height:150px}
+.reel .mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#ffd23f;box-shadow:0 0 12px #ffd23f;z-index:2}
+.reel .mark::before,.reel .mark::after{content:"";position:absolute;left:50%;transform:translateX(-50%);border:9px solid transparent}
+.reel .mark::before{top:0;border-top-color:#ffd23f}.reel .mark::after{bottom:0;border-bottom-color:#ffd23f}
+.cso.fin .reel{opacity:.25;transition:opacity .4s}
+.cso-res[hidden]{display:none}
+.cso-res{position:relative;z-index:1;display:grid;gap:12px;justify-items:center;width:min(100% - 32px,420px);margin-top:-150px;animation:pop .5s cubic-bezier(.3,1.5,.5,1)}
+.cso-res .ci{width:min(100%,300px);min-height:0;padding:14px 14px 16px;box-shadow:0 0 0 2px var(--rc),0 0 60px color-mix(in srgb,var(--rc) 70%,transparent),0 20px 50px rgba(0,0,0,.6)}
+.cso-res .ci svg{height:120px}.cso-res .ci .cs{font-size:24px}.cso-res .ci .cw{font-size:14px}
+.cso-rar{font-family:var(--hf);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--rc);background:rgba(0,0,0,.35);border-radius:99px;padding:4px 14px}
+.cso-wear{font-size:15px;opacity:.9;text-align:center}
+.cso-res .row{justify-content:center}
+.cso-res button{min-width:140px;min-height:50px;font-size:17px}
+.cso-res .ghost{background:rgba(255,255,255,.14);border:0;color:#fff}
+.cso.r3 .cso-res .ci{animation:redp 1s ease-in-out 3}
+.cso.r4::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(228,174,57,.45),transparent 60%);animation:fade .6s;pointer-events:none}
+@keyframes redp{50%{box-shadow:0 0 0 2px var(--rc),0 0 110px var(--rc),0 20px 50px rgba(0,0,0,.6)}}
+.cobanner{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:45;display:flex;gap:10px;align-items:center;background:#14112a;color:#fff;border:2px solid var(--rc);border-radius:16px;padding:10px 16px;box-shadow:0 0 30px color-mix(in srgb,var(--rc) 60%,transparent),0 10px 30px rgba(0,0,0,.4);width:max-content;max-width:calc(100vw - 24px);animation:dlgin .3s;font-weight:600}
+.cobanner b{color:var(--rc)}
 </style>
 </head>
 <body>
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
   <div class="bar"><a class="logo" href="#start"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" style="fill:var(--logo)"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
-  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg><span>Turniere</span></a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Admin</span></a></nav>
+  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg><span>Turniere</span></a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#cases" data-v="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5 9l2-4h10l2 4M3 13h18"/><rect x="10" y="11" width="4" height="4" rx="1"/></svg><span>Cases</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Admin</span></a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
@@ -343,8 +402,8 @@ const E = ENG;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} }, del(k) { try { localStorage.removeItem(k) } catch {} } };
-const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes'];
-const S = { players: {}, tournaments: {}, results: {}, config: {}, sips: {}, spiele: {}, polls: {}, votes: {} };
+const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes', 'cases'];
+const S = { players: {}, tournaments: {}, results: {}, config: {}, sips: {}, spiele: {}, polls: {}, votes: {}, cases: {} };
 let loaded = false;
 
 // ---------- Speicher: Server (/api) oder Vorschau (nur dieses Gerät) ----------
@@ -434,7 +493,7 @@ function fmtLabel(t) {
 let view = 'start', param = null, formOpen = false;
 function route() {
   const h = location.hash.slice(1) || 'start';
-  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten', 'spiele'].includes(h) ? h : 'start'; param = null }
+  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten', 'spiele', 'cases'].includes(h) ? h : 'start'; param = null }
   wEnter();
   formOpen = false; render(true);
 }
@@ -446,13 +505,14 @@ function render(force) {
   document.documentElement.dataset.skin = (S.config.skin && S.config.skin.name) || 'blau';
   $('#evName').textContent = ev().name; $('#evDate').textContent = evDates();
   if ((formOpen || W.spinning) && !force) return;
-  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele }[view];
+  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele, cases: vCases }[view];
   const y = scrollY, ae = document.activeElement, keep = ae && ae.id && ae.tagName === 'INPUT' && $('#main').contains(ae) ? [ae.id, ae.value] : null;
   $('#main').innerHTML = fn();
   if (keep) { const i = document.getElementById(keep[0]); if (i) { i.value = keep[1]; i.focus() } }
   if (!force) scrollTo(0, y);
   if (!m && !$('#dlg').open) loginDlg();
-  else if (m && !formOpen && view !== 'w') sipPopup();
+  else if (m && !formOpen && view !== 'w' && !W.fs) sipPopup();
+  coWatch();
   if (m) popCheck();
 }
 
@@ -1428,6 +1488,168 @@ document.addEventListener('submit', async e => {
     toast('Abstimmung gestartet. Alle bekommen ein Pop-up.');
   }
 });
+
+// ---------- CS-Cases (nur zum Spaß, kein Echtgeld) ----------
+const CO = { cid: CASE.CASES[ls.get('lan-case')] ? ls.get('lan-case') : 'breakout', fast: ls.get('lan-case-fast') === '1', busy: false, seen: +(ls.get('lan-case-seen') || 0) || Date.now() };
+ls.set('lan-case-seen', CO.seen);
+const coRnd = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296 };
+// Selbst gezeichnete Waffen-Umrisse (viewBox 0 0 100 36)
+const GUN = {
+  rifle: 'M2 15l14-3 4-2h36l2-2h7v3h24v2h9v3h-9v1H66l-2 3h-8l-3 11c-.4 1.4-1.5 2-3 2h-4l2-13h-7l-3 8h-7l2-8H22L7 25l-5-1z',
+  pistol: 'M24 8h58l2 2v6H78v2H58l-2 3h-6l-1-3h-5l-7 15H26l7-17h-9z',
+  smg: 'M4 13h14l4-4h46v3h16v3H68l-2 3h-7l-3 14h-6l1-14h-6l-3 8h-6l2-8H24L9 22 4 21z',
+  sniper: 'M1 16l14-3 4-2h34l2-3h10l1 3h34v3H68l-2 3h-8l-3 8h-6l2-8H41l-3 6h-6l2-6H20L5 24l-4-1zM38 3h24l2 2v2l-2 2H38l-2-2V5z',
+  shotgun: 'M3 16l15-4h54v2h26v3H72v1H50l-2 2H34l-4 8h-7l3-9H19L5 23l-3-1zM54 19h16v3H54z',
+  mg: 'M2 15l14-3h58v2h24v3H74l-2 3H52v9H38v-9h-8l-3 6h-6l2-6H18L5 24l-3-1zM82 17l-5 14h2l6-13zM86 17l5 14h-2l-6-13z',
+  knife: 'M4 16h26l2-2h4v12h-4l-2-2H4c-2 0-3-1-3-4s1-4 3-4zM36 15h48c8 0 13 2 15 5-4 3-20 6-63 6z'
+};
+let gunN = 0;
+function gunSvg(it) {
+  const id = 'gg' + (gunN++), h = hcode(it.w + it.s) % 360, h2 = (h + 40 + hcode(it.s) % 120) % 360;
+  const t = it.mys ? 'knife' : it.t;
+  const fill = it.mys ? '#e4ae39' : `url(#${id})`;
+  return `<svg viewBox="0 0 100 36" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 62%)"/><stop offset=".55" stop-color="hsl(${h2} 70% 48%)"/><stop offset="1" stop-color="hsl(${h} 60% 30%)"/></linearGradient></defs><path d="${GUN[t]}" fill="${fill}" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>${it.mys ? '<text x="62" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#3a2a05">★</text>' : `<path d="${GUN[t]}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".6" stroke-dasharray="3 5"/>`}</svg>`;
+}
+function itemCard(it, extra = '') {
+  const c = CASE.R[it.r].c;
+  return `<div class="ci${it.mys ? ' mys' : ''}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : ''}${extra}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}</div>`;
+}
+let caseN = 0;
+function caseArt(cid) {
+  const c = CASE.CASES[cid], id = 'cg' + (caseN++), chroma = cid === 'chroma2';
+  const band = chroma ? `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#c13cff"/><stop offset=".5" stop-color="#3cc8ff"/><stop offset="1" stop-color="#ff3c8a"/></linearGradient>` : `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffb703"/></linearGradient>`;
+  const deco = chroma ? '<path d="M100 70l12 20H88z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/><path d="M112 82l22-6M112 84l22 2M112 86l22 10" stroke="#fff" stroke-width="2" opacity=".7"/>'
+    : `<g clip-path="url(#${id}c)">${Array.from({ length: 12 }, (_, i) => `<path d="M${14 + i * 16} 92l14-26h8l-14 26z" fill="#1b1512" opacity=".28"/>`).join('')}</g><clipPath id="${id}c"><rect x="20" y="66" width="160" height="26"/></clipPath>`;
+  return `<svg viewBox="0 0 200 150" aria-hidden="true"><defs>${band}</defs><ellipse cx="100" cy="138" rx="78" ry="8" fill="rgba(0,0,0,.35)"/>
+    <path d="M30 40L42 16h116l12 24z" fill="color-mix(in srgb,${c.c2} 70%,#fff)" stroke="#0007" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M44 20h112l6 12H38z" fill="#fff" opacity=".08"/>
+    <rect x="20" y="40" width="160" height="88" rx="10" fill="${c.c2}" stroke="#0008" stroke-width="2"/>
+    <rect x="20" y="66" width="160" height="26" fill="url(#${id})"/>${deco}
+    <text x="100" y="118" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="15" fill="#fff" letter-spacing="1.5">${esc(c.short.toUpperCase())}</text>
+    <rect x="86" y="32" width="28" height="20" rx="4" fill="#c9ccd6" stroke="#0008" stroke-width="2"/><rect x="96" y="40" width="8" height="8" rx="2" fill="#555b6e"/>
+    ${[[20, 40], [164, 40], [20, 112], [164, 112]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="16" rx="3" fill="#9aa1b3" stroke="#0008" stroke-width="1.5"/><circle cx="${x + 8}" cy="${y + 8}" r="2" fill="#555b6e"/>`).join('')}
+    <rect x="22" y="42" width="156" height="6" rx="3" fill="#fff" opacity=".1"/></svg>`;
+}
+const coDoc = id => S.cases[id] || { n: 0, k: [0, 0, 0, 0, 0], inv: [] };
+const pct = p => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toFixed(3)).replace('.', ',') + ' %';
+function vCases() {
+  const cs = CASE.CASES[CO.cid], m = me(), d = m ? coDoc(m) : null;
+  let h = `<div class="cohead"><h1>Case Opening</h1><span class="cofun">Nur zum Spaß · kein Echtgeld · echte Chancen</span></div>`;
+  h += '<div class="copick">' + Object.entries(CASE.CASES).map(([id, c]) => `<button type="button" data-cocase="${id}" aria-pressed="${id === CO.cid}" style="--cc:${c.c1}">${caseArt(id)}<span><b>${esc(c.name)}</b><small>${c.year} · ${c.items.flat().length} Skins + ${c.knives.length > 1 ? c.knives.length + ' Messer' : esc(c.knives[0])}</small></span></button>`).join('') + '</div>';
+  h += `<div class="costage" style="--cc:${cs.c1};--c3:${cs.c3}"><div class="art">${caseArt(CO.cid)}</div><div><h2>${esc(cs.name)}</h2><p>Mil-Spec 79,92 % · Restricted 15,98 % · Classified 3,2 % · Covert 0,64 % · Messer 0,26 % · StatTrak™ 10 %</p>
+    <div class="row"><button type="button" class="acc go" id="coOpen">Kiste öffnen</button></div>
+    <label class="tick"><input type="checkbox" id="coFast"${CO.fast ? ' checked' : ''}> Schnell öffnen (ohne Animation)</label>
+    ${d ? `<div class="costats"><span>Geöffnet <b>${d.n}</b></span><span style="color:#ff8b8b">Covert <b>${d.k[3]}</b></span><span style="color:#ffd76a">Messer <b>${d.k[4]}</b></span></div>` : ''}</div></div>`;
+  // Inventar
+  if (d && d.inv.length) {
+    h += `<div class="sec"><h2>Dein Inventar</h2><span class="n">letzte ${d.inv.length}</span></div><div class="cogrid">` + d.inv.map(it => itemCard({ ...it, showWear: true })).join('') + '</div>';
+  }
+  // Rangliste + seltene Drops
+  const rows = Object.entries(S.cases).filter(([id, x]) => S.players[id] && x.n).map(([id, x]) => ({ id, ...x, best: x.inv.reduce((b, it) => !b || it.r > b.r ? it : b, null) }))
+    .sort((a, b) => b.k[4] - a.k[4] || b.k[3] - a.k[3] || b.k[2] - a.k[2] || b.n - a.n);
+  if (rows.length) {
+    h += '<div class="sec"><h2>Rangliste</h2></div><div class="card tbl"><div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Geöffnet</th><th style="color:#d32ce6">Classified</th><th style="color:#eb4b4b">Covert</th><th style="color:#c99a2e">Messer</th><th class="hide-s">Bester Drop</th></tr></thead><tbody>'
+      + rows.map((r, i) => `<tr class="${r.id === m ? 'me' : ''}"><td>${i + 1}</td><td>${pwho(r.id)}</td><td>${r.n}</td><td>${r.k[2]}</td><td>${r.k[3]}</td><td><b>${r.k[4]}</b></td><td class="hide-s">${r.best ? `<span style="color:${CASE.R[r.best.r].c};font-weight:600">${esc(CASE.full(r.best))}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div></div>';
+    const feed = rows.flatMap(r => r.inv.filter(it => it.r >= 2).map(it => ({ ...it, p: r.id }))).sort((a, b) => b.at - a.at).slice(0, 12);
+    if (feed.length) h += '<div class="sec"><h2>Seltene Drops</h2></div><div class="cofeed">' + feed.map(it => `<div class="it" style="--rc:${CASE.R[it.r].c}">${av(it.p)}<span><b style="color:${CASE.R[it.r].c}">${esc(CASE.full(it))}</b><small>${esc(pname(it.p))} · ${esc(CASE.CASES[it.c].short)} · ${it.f !== undefined ? CASE.wearOf(it.f)[0] : 'Vanilla'}</small></span><small>${ftime(it.at)}</small></div>`).join('') + '</div>';
+  }
+  // Inhalt der Kiste
+  h += `<div class="sec"><h2>Inhalt</h2><span class="n">Chance pro Skin</span></div>`;
+  for (let r = 4; r >= 0; r--) {
+    const R = CASE.R[r];
+    h += `<div class="corar" style="--rc:${R.c}"><i></i>${R.n}<span>${pct(R.p)} gesamt</span></div><div class="cogrid">`;
+    if (r === 4) h += itemCard({ r: 4, w: '★ Messer', s: '', mys: true }, `<span class="cp">${pct(CASE.chance(CO.cid, 4))}</span>`) + `</div><p class="coknives">${cs.knives.map(esc).join(', ')} in ${cs.fin.length} Mustern: ${cs.fin.map(f => esc(f[0] || 'Vanilla')).join(', ')}${cs.fin.some(f => f[2]) ? ' (Doppler mit Phase 1–4, Ruby, Sapphire, Black Pearl)' : ''}.</p>`;
+    else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t }, `<span class="cp">${pct(CASE.chance(CO.cid, r))}</span>`)).join('') + '</div>';
+  }
+  return h;
+}
+function coOpen() {
+  const m = me(); if (!m) return loginDlg();
+  if (CO.busy || W.fs) return;
+  const cid = CO.cid, cs = CASE.CASES[cid], it = CASE.roll(cid, coRnd); it.at = Date.now();
+  CO.busy = true; W.fs = true;
+  if (dlg.open) closeDlg();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = CO.fast || reduce;
+  const N = 56, WIN = 48, STEP = 150;
+  const strip = fast ? '' : Array.from({ length: N }, (_, i) => {
+    const x = i === WIN ? it : CASE.roll(cid, coRnd);
+    return itemCard(x.r === 4 ? { r: 4, w: '★', s: '', mys: true } : x);
+  }).join('');
+  const el = document.createElement('div');
+  el.className = 'cso'; el.style.setProperty('--cc', cs.c1);
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Kiste öffnen');
+  el.innerHTML = `<div class="cso-in"><div class="wfs-top"><span class="wfs-who">${av(m)}<span>Du öffnest</span></span><button type="button" class="wfs-snd" id="wSnd" aria-label="Ton an oder aus">${sndOn() ? '🔊' : '🔇'}</button></div>
+    <div class="cso-case">${esc(cs.name)}</div>
+    ${fast ? '' : `<div class="reel"><div class="mark"></div><div class="strip">${strip}</div></div>`}
+    <div class="cso-res" hidden style="--rc:${CASE.R[it.r].c}${fast ? ';margin-top:0' : ''}"><span class="cso-rar">${CASE.R[it.r].n}</span>${itemCard(it)}
+      <div class="cso-wear">${it.st ? '<b style="color:#cf6a32">StatTrak™</b> · ' : ''}${it.f !== undefined ? `${CASE.wearOf(it.f)[0]} · Float ${it.f.toFixed(6).replace('.', ',')}` : 'Vanilla (kein Float)'}${it.x ? ' · ' + esc(it.x) : ''}</div>
+      <div class="row"><button type="button" class="ghost" id="coClose">Schließen</button><button type="button" class="acc" id="coAgain">Nochmal öffnen</button></div></div>
+    <div class="cfw" aria-hidden="true"></div></div>`;
+  document.body.appendChild(el);
+  document.body.style.overflow = 'hidden';
+  const done = () => {
+    if (!el.isConnected || el.classList.contains('fin')) return;
+    el.classList.add('fin', 'r' + it.r);
+    el.querySelector('.cso-res').hidden = false;
+    el.querySelector('#coAgain').focus();
+    CO.busy = false;
+    if (it.r >= 3) {
+      el.querySelector('.cfw').innerHTML = Array.from({ length: it.r === 4 ? 90 : 40 }, () => `<i style="--x:${rnd(100)}vw;--d:${(1.6 + rnd(160) / 100).toFixed(2)}s;--w:${(rnd(60) / 100).toFixed(2)}s;--r:${rnd(720) - 360}deg;--c:${it.r === 4 ? ['#e4ae39', '#ffd76a', '#fff'][rnd(3)] : ['#eb4b4b', '#ff8b8b', '#fff'][rnd(3)]}"></i>`).join('');
+      fanfare(); try { navigator.vibrate && navigator.vibrate([80, 60, 160]) } catch {}
+    } else beep([520, 620, 740][it.r], .25, .07, 'sine');
+    const d = coDoc(m), k = [...d.k]; k[it.r]++;
+    store.write([{ op: 'put', col: 'cases', id: m, data: { n: d.n + 1, k, inv: [it, ...d.inv].slice(0, 40), at: it.at } }]);
+  };
+  el.skip = () => { if (el.anim) { el.anim.stop = true; const s = el.querySelector('.strip'); if (s) s.style.transform = `translateX(${el.anim.end}px)` } done() };
+  if (fast) return setTimeout(done, 150);
+  const reel = el.querySelector('.reel'), s = el.querySelector('.strip');
+  const vw = reel.clientWidth, end = -(WIN * STEP + 12 + coRnd() * 116) + vw / 2, dur = 6200;
+  el.anim = { end, stop: false };
+  let t0 = null, last = -1;
+  const ease = t => 1 - Math.pow(1 - t, 4);
+  const frame = ts => {
+    if (!el.isConnected || el.anim.stop) return;
+    if (t0 === null) t0 = ts;
+    const t = Math.min(1, (ts - t0) / dur), x = end * ease(t);
+    s.style.transform = `translateX(${x}px)`;
+    const idx = Math.floor((vw / 2 - x) / STEP);
+    if (idx !== last && t < 1) { if (last >= 0) beep(1100 + rnd(200), .025, .045, 'square'); last = idx }
+    if (t < 1) requestAnimationFrame(frame); else setTimeout(done, 250);
+  };
+  setTimeout(() => requestAnimationFrame(frame), 300);
+}
+function coClose() {
+  const el = $('.cso'); if (!el) return;
+  if (!el.classList.contains('fin')) return el.skip();
+  el.classList.add('out'); setTimeout(() => el.remove(), 200);
+  document.body.style.overflow = ''; W.fs = false; CO.busy = false; render(); setTimeout(popCheck, 300);
+}
+// Seltene Drops der anderen live melden
+let coBanT;
+function coWatch() {
+  const m = me(); let top = null, mx = CO.seen;
+  for (const [id, d] of Object.entries(S.cases)) for (const it of d.inv || []) {
+    if (it.at > mx) mx = it.at;
+    if (it.at > CO.seen && id !== m && it.r >= 3 && (!top || it.r > top.r)) top = { ...it, p: id };
+  }
+  if (mx > CO.seen) { CO.seen = mx; ls.set('lan-case-seen', mx) }
+  if (!top || Date.now() - top.at > 10 * 60e3) return;
+  let b = $('.cobanner'); if (b) b.remove();
+  b = document.createElement('div'); b.className = 'cobanner'; b.setAttribute('role', 'status'); b.style.setProperty('--rc', CASE.R[top.r].c);
+  b.innerHTML = `${av(top.p)}<span>${esc(pname(top.p))} hat <b>${esc(CASE.full(top))}</b> gezogen!</span>`;
+  document.body.appendChild(b); beep(988, .12, .06, 'sine'); beep(1319, .25, .06, 'sine', .12);
+  clearTimeout(coBanT); coBanT = setTimeout(() => b.remove(), 6000);
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('button,.cobanner'); if (!el) return;
+  if (el.classList.contains('cobanner')) { el.remove(); location.hash = 'cases'; return }
+  if (el.dataset.cocase) { CO.cid = el.dataset.cocase; ls.set('lan-case', CO.cid); render(); return }
+  if (el.id === 'coOpen') return coOpen();
+  if (el.id === 'coClose') return coClose();
+  if (el.id === 'coAgain') { const x = $('.cso'); if (x) x.remove(); document.body.style.overflow = ''; W.fs = false; CO.busy = false; return coOpen() }
+});
+document.addEventListener('change', e => { if (e.target.id === 'coFast') { CO.fast = e.target.checked; ls.set('lan-case-fast', CO.fast ? '1' : '0') } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('.cso')) coClose() });
 
 if (DEMO) $('#demo').hidden = false;
 addEventListener('hashchange', route);

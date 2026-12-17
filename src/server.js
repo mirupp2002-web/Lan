@@ -6,7 +6,7 @@ const HTML = fs.readFileSync(path.join(DIR, 'index.html'));
 /*WATTEN*/
 const games = db0 => db0.games || (db0.games = {});
 const waiters = new Set();
-const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes'];
+const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes', 'cases'];
 let db = { v: 1, docs: { players: {}, tournaments: {}, results: {}, config: {}, sips: {}, spiele: {}, polls: {}, votes: {} } };
 try { db = JSON.parse(fs.readFileSync(FILE, 'utf8')) } catch {}
 for (const c of COLS) db.docs[c] = db.docs[c] || {};
