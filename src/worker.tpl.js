@@ -49,6 +49,10 @@ export default {
 };
 
 // ---------- Blindwatten ----------
+async function loadPlayers(db) {
+  const pr = await db.prepare("SELECT id, data FROM docs WHERE col = 'players'").all();
+  return Object.fromEntries(pr.results.map(r => [r.id, JSON.parse(r.data)]));
+}
 async function watten(u, req, db) {
   const p = u.pathname.slice(7);
   if (p === 'list') {
@@ -57,11 +61,22 @@ async function watten(u, req, db) {
   }
   if (p === 'get') {
     const id = u.searchParams.get('id'), me = u.searchParams.get('me'), v = +u.searchParams.get('v');
-    for (let i = 0; i < 25; i++) {
+    let players = null;
+    for (let i = 0; i < 35; i++) {
       const r = await db.prepare('SELECT ver, data FROM games WHERE id = ?').bind(id).first();
       if (!r) return json({ gone: true });
-      if (r.ver !== v || i === 24) return json({ ver: r.ver, g: WAT.view(JSON.parse(r.data), me) });
-      await sleep(800);
+      const g = JSON.parse(r.data);
+      if (g.hand && g.hand.phase === 'take') {
+        players = players || await loadPlayers(db);
+        if (WAT.tick(g, Date.now(), players)) {
+          g.updated = Date.now();
+          const w = await db.prepare('UPDATE games SET ver = ver + 1, data = ?, updated = ? WHERE id = ? AND ver = ?').bind(JSON.stringify(g), g.updated, id, r.ver).run();
+          if (w.meta.changes) return json({ ver: r.ver + 1, g: WAT.view(g, me) });
+          continue;
+        }
+      }
+      if (r.ver !== v || i === 34) return json({ ver: r.ver, g: WAT.view(g, me) });
+      await sleep(450);
     }
   }
   if (p === 'act' && req.method === 'POST') {
@@ -74,8 +89,7 @@ async function watten(u, req, db) {
       return json({ ok: true });
     }
     if (a.type === 'close') { await db.prepare('DELETE FROM games WHERE id = ?').bind(id).run(); return json({ ok: true }) }
-    const pr = await db.prepare("SELECT id, data FROM docs WHERE col = 'players'").all();
-    const players = Object.fromEntries(pr.results.map(r => [r.id, JSON.parse(r.data)]));
+    const players = await loadPlayers(db);
     for (let t = 0; t < 5; t++) {
       const r = await db.prepare('SELECT ver, data FROM games WHERE id = ?').bind(id).first();
       if (!r) return json({ error: 'Tisch gibt es nicht mehr.' });

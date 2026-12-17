@@ -42,9 +42,12 @@ for(let k=0;k<50;k++){
  const g=W.newTable('b','B',11,0);W.act(g,{type:'sit',seat:2},'a',ps);[0,1,3].forEach(s=>assert.equal(W.act(g,{type:'bot',seat:s},'a',ps),null));
  assert.equal(W.act(g,{type:'start'},'a',ps),null);W.runBots(g,ps);
  let n=0;while(g.status==='play'&&n++<3000){const h=g.hand;let a;
-  if(h.phase==='end')a={type:'next'};else if(h.phase==='take'){a={type:'take'}}else if(h.phase==='play'){assert.equal(h.turn,2);a={type:'play',slot:h.hands[2].findIndex(Boolean)}}
+  if(h.phase==='end')a={type:'next'};else if(h.phase==='take'){const w=W.trickExtras(h.trick,h.schlag,h.trumpf).winner;if(w!==2){assert.equal(W.act(g,{type:'take'},'a',ps),'DUMM');g.updated=0;assert(W.tick(g,Date.now(),ps));continue}a={type:'take'}}else if(h.phase==='play'){assert.equal(h.turn,2);a={type:'play',slot:h.hands[2].findIndex(Boolean)}}
   else if(h.phase==='cut')a={type:'cut'};else if(h.phase==='keep')a={type:'keep',keep:false};else if(h.phase==='schlag')a={type:'schlag',rank:'U'};else a={type:'trumpf',suit:'G'};
   assert.equal(W.act(g,a,'a',ps),null);W.runBots(g,ps)}
  assert.equal(g.status,'over');assert(g.log.some(l=>l.includes('Bot ')));
 }
+// Krit mit Krit nur gegen Gegner
+r=W.trickExtras(T(['G-7','H-9','G-K','E-8']),'8','S');assert.equal(r.winner,2);assert.deepEqual(r.extras,[]);
+r=W.trickExtras(T(['G-7','G-K','H-9','E-8']),'8','S');assert.equal(r.winner,1);assert.deepEqual(r.extras.map(x=>x.type),['krit']);
 console.log('bots ok');

@@ -54,8 +54,9 @@ const WAT = (() => {
   function trickExtras(trick, schlag, trumpf) {
     const wi = trickWinner(trick, schlag, trumpf), win = trick[wi];
     const out = [];
-    if (isKrit(win.c) && trick.slice(0, wi).some(x => isKrit(x.c)))
-      out.push({ team: team(win.seat), type: 'krit', text: `${cardName(win.c)} sticht ${cardName(trick.slice(0, wi).filter(x => isKrit(x.c)).pop().c)} (Krit mit Krit)` });
+    const beatenKrit = trick.slice(0, wi).filter(x => isKrit(x.c) && team(x.seat) !== team(win.seat)).pop();
+    if (isKrit(win.c) && beatenKrit)
+      out.push({ team: team(win.seat), type: 'krit', text: `${cardName(win.c)} sticht ${cardName(beatenKrit.c)} (Krit mit Krit)` });
     const led = suit(trick[0].c);
     const plain = trick.every(x => !isKrit(x.c) && rank(x.c) !== schlag && suit(x.c) !== trumpf);
     if (plain && wi > 0 && suit(win.c) === led && team(win.seat) !== team(trick[0].seat))
@@ -167,7 +168,7 @@ const WAT = (() => {
         if (h.phase !== 'take') return 'Da liegt kein Stich.';
         const r = trickExtras(h.trick, h.schlag, h.trumpf);
         const wid = g.seats[r.winner];
-        if (seat !== r.winner && !isBot(wid)) return 'DUMM';
+        if (seat !== r.winner) return 'DUMM';
         h.tricks[team(r.winner)]++; h.st[r.winner]++;
         h.last = { trick: h.trick, winner: r.winner };
         ev(g, { t: 'take', winner: r.winner });
@@ -205,6 +206,17 @@ const WAT = (() => {
     }
   }
 
+  // Bots sammeln ihren Stich nach kurzer Pause selbst ein. Gibt true zurück, wenn sich etwas geändert hat.
+  function tick(g, now, players, rnd = Math.random) {
+    const h = g.hand;
+    if (g.status !== 'play' || !h || h.phase !== 'take' || now - (g.updated || 0) < 2200) return false;
+    const w = trickWinner(h.trick, h.schlag, h.trumpf), id = g.seats[h.trick[w].seat];
+    if (!isBot(id)) return false;
+    if (act(g, { type: 'take' }, id, players, rnd)) return false;
+    runBots(g, players, rnd);
+    return true;
+  }
+
   // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte und der abgehobenen Karte des Abhebers.
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
@@ -221,7 +233,7 @@ const WAT = (() => {
     return v;
   }
 
-  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, isBot, botName, view, cutter, vorhand };
+  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, tick, isBot, botName, view, cutter, vorhand };
 })();
 
 
@@ -234,6 +246,7 @@ for (const c of COLS) db.docs[c] = db.docs[c] || {};
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE) }, 200) };
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)) };
+setInterval(() => { let ch = false; for (const x of Object.values(games(db))) { const g = JSON.parse(JSON.stringify(x.g)); if (WAT.tick(g, Date.now(), db.docs.players)) { g.updated = Date.now(); x.g = g; x.ver++; ch = true } } if (ch) { save(); wake() } }, 400);
 function wake() { for (const w of waiters) w(); waiters.clear() }
 function watten(u, req, res) {
   const G = games(db), p = u.pathname.slice(7);
