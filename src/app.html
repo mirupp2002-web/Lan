@@ -89,6 +89,31 @@ dialog::backdrop{background:rgba(10,12,30,.6)}
 .teams{display:flex;flex-wrap:wrap;gap:6px}
 .err{color:#d33;font-weight:600;font-size:14px}
 details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.wt{display:grid;grid-template-columns:1fr 1.4fr 1fr;grid-template-areas:". top ." "left mid right" ". bot .";gap:8px;align-items:center;justify-items:center;margin-top:12px}
+.wt .seat{text-align:center;font-size:14px;padding:6px 8px;border-radius:12px;border:2px solid transparent;max-width:100%}
+.wt .seat.turn{border-color:var(--acc);background:var(--card)}
+.wt .seat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt .mid{grid-area:mid;position:relative;width:100%;min-height:190px;background:light-dark(#1f7a46,#174d31);border-radius:18px}
+.wt .mid .tc0,.wt .mid .tc1,.wt .mid .tc2,.wt .mid .tc3{position:absolute}
+.wt .mid .tc0{bottom:6px;left:50%;transform:translateX(-50%)}.wt .mid .tc2{top:6px;left:50%;transform:translateX(-50%)}
+.wt .mid .tc1{left:6px;top:50%;transform:translateY(-50%)}.wt .mid .tc3{right:6px;top:50%;transform:translateY(-50%)}
+.backs{display:flex;justify-content:center;margin-top:4px}.backs i{width:14px;height:22px;border-radius:3px;margin-left:-6px;border:1px solid #fff;background:repeating-linear-gradient(45deg,#2b3cff 0 4px,#5866ff 4px 8px)}
+.kc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:76px;border-radius:8px;background:#fffdf5;color:#222;border:1px solid #bbb;font-weight:700;line-height:1.05;box-shadow:0 1px 3px rgba(0,0,0,.3);font-size:13px;position:relative}
+.kc .r{font-family:"Chakra Petch";font-size:20px}.kc .s{font-size:22px}
+.kc.E{color:#7a4a12}.kc.G{color:#1d7a2c}.kc.H{color:#d0202c}.kc.S{color:#b98500}
+.kc.kr::after{content:"★";position:absolute;top:2px;right:4px;font-size:11px;color:var(--acc)}
+.kc.win{outline:3px solid var(--acc)}
+.myhand{display:flex;gap:8px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
+.myhand button{padding:0;min-height:0;background:none;border-radius:10px}
+.myhand .bk{display:block;width:60px;height:88px;border-radius:10px;border:2px solid #fff;background:repeating-linear-gradient(45deg,#2b3cff 0 6px,#5866ff 6px 12px);box-shadow:0 2px 5px rgba(0,0,0,.3)}
+.myhand.go .bk{animation:wob 1.4s ease-in-out infinite}.myhand .gone{display:block;width:60px;height:88px;border-radius:10px;border:2px dashed var(--line)}
+.myhand .kc{width:60px;height:88px}
+@keyframes wob{50%{transform:translateY(-6px)}}
+.wbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wscore{font-family:"Chakra Petch";font-size:22px;font-weight:700}
+.wpanel{margin-top:14px}
+.wlog{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+.picks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media(max-width:600px){table{font-size:14px}.hide-s{display:none}}
 @media(prefers-reduced-motion:no-preference){.prog i{transition:width .4s}}
 </style>
@@ -97,7 +122,7 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
   <div class="bar"><h1>LAN-Turniere</h1><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
-  <nav id="nav"><a href="#start" data-v="start">Turniere</a><a href="#gesamt" data-v="gesamt">Gesamtwertung</a><a href="#admin" data-v="admin">Admin</a></nav>
+  <nav id="nav"><a href="#start" data-v="start">Turniere</a><a href="#gesamt" data-v="gesamt">Gesamtwertung</a><a href="#watten" data-v="watten">Blindwatten</a><a href="#admin" data-v="admin">Admin</a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
@@ -175,21 +200,22 @@ function fmtLabel(t) {
 let view = 'start', param = null, formOpen = false;
 function route() {
   const h = location.hash.slice(1) || 'start';
-  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin'].includes(h) ? h : 'start'; param = null }
+  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten'].includes(h) ? h : 'start'; param = null }
+  wEnter();
   formOpen = false; render(true);
 }
 function render(force) {
   if (!loaded) return;
-  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 't' && a.dataset.v === 'start')));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view === 't' && a.dataset.v === 'start') || (view === 'w' && a.dataset.v === 'watten')));
   const m = me();
   $('#meBtn').textContent = m ? 'Ich: ' + pname(m) : 'Anmelden';
   if (formOpen && !force) return;
-  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin }[view];
+  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable }[view];
   const y = scrollY;
   $('#main').innerHTML = fn();
   if (!force) scrollTo(0, y);
   if (!m && !$('#dlg').open) loginDlg();
-  else if (m && !formOpen) sipPopup();
+  else if (m && !formOpen && view !== 'w') sipPopup();
 }
 
 function matchBtn(t, m) {
@@ -655,6 +681,149 @@ async function loadSample() {
   if (!me()) ls.set('lan-me', ids[0]);
   toast('Beispieldaten geladen'); render(true);
 }
+
+// ---------- Blindwatten ----------
+const WT = { list: null, id: null, ver: -1, g: null, ctl: null, gen: 0, lastLog: null };
+function wEnter() {
+  WT.gen++;
+  if (WT.ctl) { WT.ctl.abort(); WT.ctl = null }
+  if (view === 'watten') { WT.list = WT.list || null; wList(WT.gen) }
+  if (view === 'w') { if (WT.id !== param) { WT.id = param; WT.ver = -1; WT.g = null; WT.lastLog = null } wPoll(WT.gen) }
+}
+async function wList(gen) {
+  if (DEMO) { WT.list = []; return render() }
+  while (gen === WT.gen && view === 'watten') {
+    if (document.visibilityState === 'visible') { try { const r = await fetch('api/w/list', { cache: 'no-store' }); WT.list = await r.json(); render() } catch {} }
+    await new Promise(r => setTimeout(r, 4000));
+  }
+}
+function wSet(j) {
+  if (!j || !j.g || j.ver < WT.ver) return;
+  WT.ver = j.ver; WT.g = j.g;
+  const l = j.g.log[j.g.log.length - 1];
+  if (WT.lastLog !== null && l && l !== WT.lastLog && /^\+1|gewinnt|gewonnen/.test(l)) toast(l.length > 60 ? l.slice(0, 58) + '…' : l);
+  WT.lastLog = l || '';
+}
+async function wPoll(gen) {
+  if (DEMO) return;
+  let fails = 0;
+  while (gen === WT.gen && view === 'w') {
+    if (document.visibilityState !== 'visible') { await new Promise(r => setTimeout(r, 1000)); continue }
+    WT.ctl = new AbortController();
+    try {
+      const r = await fetch(`api/w/get?id=${encodeURIComponent(WT.id)}&me=${encodeURIComponent(me() || '')}&v=${WT.ver}`, { cache: 'no-store', signal: WT.ctl.signal });
+      const j = await r.json();
+      if (gen !== WT.gen) return;
+      if (j.gone) { WT.g = 'gone'; render(); return }
+      const changed = j.ver !== WT.ver || !WT.g; wSet(j); if (changed) render(); fails = 0;
+    } catch (e) { if (gen !== WT.gen) return; if (++fails === 3) toast('Keine Verbindung …'); await new Promise(r => setTimeout(r, 1500)) }
+  }
+}
+async function wAct(a, id = WT.id) {
+  try {
+    const r = await fetch('api/w/act', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, me: me(), a }) });
+    const j = await r.json();
+    if (j.error) toast(j.error);
+    if (id === WT.id) { wSet(j); render() }
+    return j;
+  } catch { toast('Keine Verbindung'); return {} }
+}
+const WN = (g, s) => g.seats[s] ? (WAT.botName(g.seats[s]) || pname(g.seats[s])) : 'frei';
+const teamNames = (g, t) => WN(g, t) + ' & ' + WN(g, t + 2);
+function kcard(c, cls = '') {
+  const W = WAT, su = W.suit(c), sym = { E: '🌰', G: '🍀', H: '❤️', S: '🔔' }[su];
+  const rk = { U: 'U', O: 'O', K: 'K', A: 'A' }[W.rank(c)] || W.rank(c);
+  return `<span class="kc ${su}${W.isKrit(c) ? ' kr' : ''} ${cls}" title="${esc(W.cardName(c))}" aria-label="${esc(W.cardName(c))}"><span class="r">${rk}</span><span class="s">${sym}</span></span>`;
+}
+
+function vWatten() {
+  let h = `<div class="row"><h1>Blindwatten</h1></div>
+  <p class="hint">Watten zu viert, 2 gegen 2, aber blind: Deine Karten liegen verdeckt vor dir, du tippst einfach auf eine. Nur die abgehobene Karte darf der Abheber anschauen.</p>`;
+  if (DEMO) return h + '<p class="empty">Blindwatten geht nur auf der echten Seite (online), nicht in der Vorschau.</p>';
+  h += `<h2>Neuer Tisch</h2><form id="fWNew" class="card row"><input id="wName" placeholder="Name, z. B. Tisch 1" style="flex:2" maxlength="40"><label for="wTarget" style="margin:0">Spiel auf</label><input id="wTarget" type="number" min="5" max="50" value="11" style="width:90px;flex:0 0 90px"><button class="acc" type="submit">Tisch aufmachen</button></form>`;
+  h += '<h2>Tische</h2>';
+  if (!WT.list) return h + '<p class="empty">Lade …</p>';
+  if (!WT.list.length) return h + '<p class="empty">Noch kein Tisch offen.</p>';
+  return h + '<div class="grid">' + WT.list.map(g => {
+    const st = g.status === 'play' ? `<span class="pill live">läuft ${g.score[0]}:${g.score[1]}</span>` : g.status === 'over' ? '<span class="pill done">fertig</span>' : `<span class="pill">${g.seats.filter(Boolean).length}/4</span>`;
+    return `<a class="card tc" href="#w-${esc(g.id)}"><div class="row"><h3 style="margin:0">${esc(g.name)}</h3><span class="sp"></span>${st}</div>
+    <div class="hint">Team A: ${esc(teamNames(g, 0))}<br>Team B: ${esc(teamNames(g, 1))}<br>Spiel auf ${g.target}</div></a>`;
+  }).join('') + '</div>';
+}
+
+function vTable() {
+  const g = WT.g, W = WAT;
+  const back = '<div class="row"><a href="#watten">← Alle Tische</a></div>';
+  if (DEMO) return back + '<p class="empty">Nur online.</p>';
+  if (g === 'gone') return back + '<p class="empty">Den Tisch gibt es nicht mehr.</p>';
+  if (!g) return back + '<p class="empty">Lade Tisch …</p>';
+  const m = me(), mySeat = g.seats.indexOf(m), base = mySeat >= 0 ? mySeat : 0, h = g.hand;
+  const sc = `<span class="wscore">${g.score[0]} : ${g.score[1]}</span>`;
+  let o = back + `<div class="wbar" style="margin-top:8px"><h1 style="font-size:28px">${esc(g.name)}</h1><span class="sp"></span>${g.status !== 'wait' ? sc : ''}<span class="hint">auf ${g.target}</span></div>`;
+  o += `<div class="hint">Team A: ${esc(teamNames(g, 0))} · Team B: ${esc(teamNames(g, 1))}</div>`;
+  if (g.status === 'wait') {
+    o += '<div class="card wpanel"><h3>Platz nehmen</h3><p class="hint">Gegenüber sitzt dein Partner. Plätze 1+3 sind Team A, 2+4 Team B.</p><div class="picks" style="grid-template-columns:repeat(2,1fr)">' +
+      g.seats.map((p, i) => `<div style="display:grid;gap:4px"><button type="button" class="${p === m ? 'pri' : 'ghost'}" data-wsit="${i}" ${p && p !== m ? 'disabled' : ''}>Platz ${i + 1} · Team ${'AB'[i % 2]}<br><small>${p ? esc(WN(g, i)) : 'frei'}</small></button>${!p ? `<button type="button" class="ghost" data-wbot="${i}" style="min-height:36px;font-size:14px">+ Bot</button>` : WAT.isBot(p) ? `<button type="button" class="ghost" data-wunbot="${i}" style="min-height:36px;font-size:14px">Bot entfernen</button>` : ''}</div>`).join('') + '</div>';
+    o += `<div class="row" style="margin-top:12px"><button type="button" class="acc" data-wa="start" ${g.seats.every(Boolean) && mySeat >= 0 ? '' : 'disabled'}>Spiel starten</button>${mySeat >= 0 ? '<button type="button" class="ghost" data-wa="leave">Aufstehen</button>' : ''}<span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>`;
+    return o;
+  }
+  if (h) {
+    const tag = s => [s === g.dealer ? 'gibt' : '', s === h.cutter ? 'hebt ab' : '', s === h.vorhand ? 'Vorhand' : ''].filter(Boolean).join(' · ');
+    const seatBox = (s, area) => `<div class="seat${h.turn === s ? ' turn' : ''}" style="grid-area:${area}"><b>${esc(WN(g, s))}${s === mySeat ? ' (du)' : ''}</b><span class="hint">Team ${'AB'[s % 2]}${tag(s) ? ' · ' + tag(s) : ''}</span>${area === 'bot' ? '' : '<div class="backs">' + h.slots[s].map(x => x ? '<i></i>' : '').join('') + '</div>'}</div>`;
+    const pos = s => (s - base + 4) % 4; // 0 unten, 1 links, 2 oben, 3 rechts
+    const area = ['bot', 'left', 'top', 'right'];
+    let trick = h.trick, lbl = '', wseat = null;
+    if (!trick.length && h.last) { trick = h.last.trick; wseat = h.last.winner; lbl = `Letzter Stich: ${esc(WN(g, wseat))}` }
+    o += `<div class="wbar" style="margin-top:10px">${h.schlag ? `<span class="pill">Schlag: ${W.RANK_NAME[h.schlag]}</span>` : ''}${h.trumpf ? `<span class="pill">Trumpf: ${W.SUIT_NAME[h.trumpf]}</span>` : ''}<span class="pill">Stiche A ${h.tricks[0]} : ${h.tricks[1]} B</span>${lbl ? `<span class="hint">${lbl}</span>` : ''}</div>`;
+    o += '<div class="wt">' + [0, 1, 2, 3].map(s => seatBox(s, area[pos(s)])).join('') +
+      `<div class="mid">${trick.map(x => `<span class="tc${pos(x.seat)}">${kcard(x.c, x.seat === wseat ? 'win' : '')}</span>`).join('')}</div></div>`;
+    if (mySeat >= 0) {
+      const go = h.phase === 'play' && h.turn === mySeat;
+      o += `<div class="myhand${go ? ' go' : ''}">` + h.slots[mySeat].map((x, i) => !x ? '<span class="gone"></span>' : `<button type="button" data-wplay="${i}" ${go ? '' : 'disabled'} aria-label="Karte ${i + 1}">${x === 1 ? '<span class="bk"></span>' : kcard(x)}</button>`).join('') + '</div>';
+    }
+    o += '<div class="card wpanel">' + wPanel(g, h, mySeat) + '</div>';
+  }
+  if (g.status === 'over') o += `<div class="card wpanel"><h2 style="margin:0 0 8px">🏆 Team ${'AB'[g.winner]} gewinnt ${g.score[g.winner]}:${g.score[1 - g.winner]}!</h2><p>${esc(teamNames(g, g.winner))}</p><div class="row">${mySeat >= 0 ? '<button type="button" class="acc" data-wa="again">Nochmal spielen</button>' : ''}<a href="#watten">Zurück zu den Tischen</a><span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>`;
+  o += '<h2>Verlauf</h2><ul class="wlog">' + g.log.slice(-10).reverse().map(l => `<li>${esc(l)}</li>`).join('') + '</ul>';
+  return o;
+}
+function wPanel(g, h, my) {
+  const W = WAT, nm = s => esc(WN(g, s));
+  const cutInfo = h.cut && h.phase !== 'keep' ? `<p class="hint" style="margin:8px 0 0">Du hast abgehoben: ${W.cardName(h.cut)}${h.kept ? ' (behalten)' : ''}</p>` : '';
+  switch (h.phase) {
+    case 'cut': return my === h.cutter ? '<h3>Du hebst ab</h3><p class="hint">Du darfst die abgehobene Karte anschauen. Ist es ein Krit, darfst du ihn behalten.</p><button type="button" class="acc" data-wa="cut">Abheben</button>' : `<p>${nm(h.cutter)} hebt ab …</p>`;
+    case 'keep': return my === h.cutter ? `<h3>Ein Krit!</h3><div class="row">${kcard(h.cut)}<span>${W.cardName(h.cut)}</span></div><div class="row" style="margin-top:12px"><button type="button" class="acc" data-wkeep="1">Behalten</button><button type="button" class="ghost" data-wkeep="0">Liegen lassen</button></div>` : `<p>${nm(h.cutter)} hat abgehoben und überlegt …</p>`;
+    case 'schlag': return (my === h.vorhand ? '<h3>Sag den Schlag an</h3><p class="hint">Blind geraten, viel Glück.</p><div class="picks">' + W.RANKS.map(r => `<button type="button" class="ghost" data-wschlag="${r}">${W.RANK_NAME[r]}</button>`).join('') + '</div>' : `<p>${nm(h.vorhand)} sagt den Schlag an …</p>`) + cutInfo;
+    case 'trumpf': return (my === g.dealer ? '<h3>Sag den Trumpf an</h3><div class="picks">' + W.SUITS.map(s => `<button type="button" class="ghost" data-wtrumpf="${s}">${W.SUIT_NAME[s]}</button>`).join('') + '</div>' : `<p>${nm(g.dealer)} sagt den Trumpf an …</p>`) + cutInfo;
+    case 'play': return (h.turn === my ? '<h3>Du bist dran</h3><p class="hint">Tipp blind auf eine deiner Karten.</p>' : `<p>${nm(h.turn)} ist dran …</p>`) + cutInfo;
+    case 'end': {
+      const ex = h.extras.length ? '<ul class="wlog">' + h.extras.map(x => `<li>+1 Team ${'AB'[x.team]}: ${esc(x.text)}</li>`).join('') + '</ul>' : '<p class="hint">Keine Extrapunkte.</p>';
+      return `<h3>Team ${'AB'[h.won]} gewinnt das Spiel ${h.tricks[h.won]}:${h.tricks[1 - h.won]} (+${W.GAME_PTS})</h3>${ex}${g.status === 'play' && my >= 0 ? '<button type="button" class="acc" data-wa="next" style="margin-top:10px">Nächstes Spiel</button>' : ''}`;
+    }
+  }
+  return '';
+}
+document.addEventListener('click', async e => {
+  const el = e.target.closest('button'); if (!el) return;
+  const d = el.dataset;
+  if (d.wsit !== undefined) return wAct({ type: 'sit', seat: +d.wsit });
+  if (d.wa) return wAct({ type: d.wa });
+  if (d.wbot) return wAct({ type: 'bot', seat: +d.wbot });
+  if (d.wunbot) return wAct({ type: 'unbot', seat: +d.wunbot });
+  if (d.wkeep) return wAct({ type: 'keep', keep: d.wkeep === '1' });
+  if (d.wschlag) return wAct({ type: 'schlag', rank: d.wschlag });
+  if (d.wtrumpf) return wAct({ type: 'trumpf', suit: d.wtrumpf });
+  if (d.wplay !== undefined) { el.disabled = true; return wAct({ type: 'play', slot: +d.wplay }) }
+  if (el.id === 'wClose') { if (!(await ask('Tisch wirklich schließen?'))) return; await wAct({ type: 'close' }); location.hash = 'watten' }
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'fWNew') return;
+  e.preventDefault();
+  if (!me()) return loginDlg();
+  const id = 'w' + E.rid();
+  const j = await wAct({ type: 'create', name: $('#wName').value.trim() || 'Tisch', target: +$('#wTarget').value || 11 }, id);
+  if (j.ok) location.hash = 'w-' + id;
+});
 
 if (DEMO) $('#demo').hidden = false;
 addEventListener('hashchange', route);

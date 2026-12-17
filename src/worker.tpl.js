@@ -1,5 +1,7 @@
 // LAN-Turniere für Cloudflare Workers mit D1-Datenbank (Binding-Name: DB)
 const HTML = __HTML__;
+__WATTEN__
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 const COLS = ['players', 'tournaments', 'results', 'config', 'sips'];
 let ready = false;
 async function init(db) {
@@ -7,7 +9,8 @@ async function init(db) {
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS docs (col TEXT, id TEXT, data TEXT, PRIMARY KEY (col, id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)'),
-    db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('v', 1)")
+    db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('v', 1)"),
+    db.prepare('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, ver INTEGER, data TEXT, updated INTEGER)')
   ]);
   ready = true;
 }
@@ -26,6 +29,7 @@ export default {
       for (const r of results) if (docs[r.col]) docs[r.col][r.id] = JSON.parse(r.data);
       return json({ v, poll: 8000, docs });
     }
+    if (u.pathname.startsWith('/api/w/')) return watten(u, req, env.DB);
     if (u.pathname === '/api/write' && req.method === 'POST') {
       let ops;
       try { ({ ops } = await req.json()) } catch { return json({ error: 'bad request' }, 400) }
@@ -43,3 +47,47 @@ export default {
     return new Response('nicht gefunden', { status: 404 });
   }
 };
+
+// ---------- Blindwatten ----------
+async function watten(u, req, db) {
+  const p = u.pathname.slice(7);
+  if (p === 'list') {
+    const { results } = await db.prepare('SELECT data FROM games WHERE updated > ? ORDER BY updated DESC LIMIT 30').bind(Date.now() - 3 * 864e5).all();
+    return json(results.map(r => { const g = JSON.parse(r.data); return { id: g.id, name: g.name, seats: g.seats, status: g.status, score: g.score, target: g.target } }));
+  }
+  if (p === 'get') {
+    const id = u.searchParams.get('id'), me = u.searchParams.get('me'), v = +u.searchParams.get('v');
+    for (let i = 0; i < 25; i++) {
+      const r = await db.prepare('SELECT ver, data FROM games WHERE id = ?').bind(id).first();
+      if (!r) return json({ gone: true });
+      if (r.ver !== v || i === 24) return json({ ver: r.ver, g: WAT.view(JSON.parse(r.data), me) });
+      await sleep(800);
+    }
+  }
+  if (p === 'act' && req.method === 'POST') {
+    let b;
+    try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+    const { id, me, a } = b || {};
+    if (typeof id !== 'string' || id.length > 40 || typeof me !== 'string' || !a) return json({ error: 'bad request' }, 400);
+    if (a.type === 'create') {
+      await db.prepare('INSERT INTO games (id, ver, data, updated) VALUES (?, 1, ?, ?)').bind(id, JSON.stringify(WAT.newTable(id, a.name, a.target, Date.now())), Date.now()).run();
+      return json({ ok: true });
+    }
+    if (a.type === 'close') { await db.prepare('DELETE FROM games WHERE id = ?').bind(id).run(); return json({ ok: true }) }
+    const pr = await db.prepare("SELECT id, data FROM docs WHERE col = 'players'").all();
+    const players = Object.fromEntries(pr.results.map(r => [r.id, JSON.parse(r.data)]));
+    for (let t = 0; t < 5; t++) {
+      const r = await db.prepare('SELECT ver, data FROM games WHERE id = ?').bind(id).first();
+      if (!r) return json({ error: 'Tisch gibt es nicht mehr.' });
+      const g = JSON.parse(r.data);
+      const err = WAT.act(g, a, me, players);
+      if (!err) WAT.runBots(g, players);
+      if (err) return json({ error: err, ver: r.ver, g: WAT.view(g, me) });
+      g.updated = Date.now();
+      const w = await db.prepare('UPDATE games SET ver = ver + 1, data = ?, updated = ? WHERE id = ? AND ver = ?').bind(JSON.stringify(g), g.updated, id, r.ver).run();
+      if (w.meta.changes) return json({ ok: true, ver: r.ver + 1, g: WAT.view(g, me) });
+    }
+    return json({ error: 'Zu viel los, bitte nochmal.' });
+  }
+  return json({ error: 'nicht gefunden' }, 404);
+}
