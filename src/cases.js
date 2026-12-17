@@ -54,17 +54,18 @@ const CASE = (() => {
     return Math.round((lo + raw * (hi - lo)) * 1e6) / 1e6;
   }
   // Ein Item aus der Kiste ziehen. r = Zufallsfunktion [0,1)
+  const FL = () => (typeof CASEIMG !== 'undefined' ? CASEIMG : require('./caseimg.js')).fl;
   function roll(cid, r = Math.random, forceR) {
     const cs = CASES[cid], ri = forceR ?? rarity(r), st = r() < ST;
     if (ri === 4) {
       const kn = cs.knives[Math.floor(r() * cs.knives.length)], fn = cs.fin[Math.floor(r() * cs.fin.length)];
       const it = { c: cid, r: 4, w: '★ ' + kn, s: fn[0], t: 'knife', st };
-      if (fn[1] !== null) it.f = float(fn[1], r);
+      if (fn[1] !== null) it.f = float(FL()[it.w + '|' + it.s] || fn[1], r);
       if (fn[2]) it.x = pick(DOPPLER, d => d[1], r)[0];
       return it;
     }
     const [w, s, t] = cs.items[ri][Math.floor(r() * cs.items[ri].length)];
-    return { c: cid, r: ri, w, s, t, st, f: float(null, r) };
+    return { c: cid, r: ri, w, s, t, st, f: float(FL()[w + '|' + s], r) };
   }
   const full = it => (it.st ? 'StatTrak™ ' : '') + it.w + (it.s ? ' | ' + it.s : '') + (it.x ? ' (' + it.x + ')' : '');
   const chance = (cid, ri) => R[ri].p / (ri === 4 ? CASES[cid].knives.length * CASES[cid].fin.length : CASES[cid].items[ri].length);
