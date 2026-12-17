@@ -45,7 +45,9 @@ const CASE = (() => {
     }
   };
   const pick = (list, w, r) => { let x = r() * list.reduce((s, o) => s + w(o), 0); for (const o of list) { x -= w(o); if (x < 0) return o } return list[list.length - 1] };
-  const rarity = r => R.indexOf(pick(R, o => o.p, r));
+  // Messer-Chance einstellbar (kp = 0 heißt echte Chance); die anderen Stufen schrumpfen im gleichen Verhältnis
+  const odds = kp => kp ? R.map((o, i) => i === 4 ? kp : o.p * (1 - kp) / (1 - R[4].p)) : R.map(o => o.p);
+  const rarity = (r, kp) => { const o = odds(kp); return pick([0, 1, 2, 3, 4], i => o[i], r) };
   const wearOf = f => WEAR.find(w => f < w[3]) || WEAR[4];
   // Float wie im Spiel: erst Zustandsband würfeln, dann in den Bereich des Skins abbilden
   function float(range, r) {
@@ -55,8 +57,8 @@ const CASE = (() => {
   }
   // Ein Item aus der Kiste ziehen. r = Zufallsfunktion [0,1)
   const FL = () => (typeof CASEIMG !== 'undefined' ? CASEIMG : require('./caseimg.js')).fl;
-  function roll(cid, r = Math.random, forceR) {
-    const cs = CASES[cid], ri = forceR ?? rarity(r), st = r() < ST;
+  function roll(cid, r = Math.random, forceR, kp) {
+    const cs = CASES[cid], ri = forceR ?? rarity(r, kp), st = r() < ST;
     if (ri === 4) {
       const kn = cs.knives[Math.floor(r() * cs.knives.length)], fn = cs.fin[Math.floor(r() * cs.fin.length)];
       const it = { c: cid, r: 4, w: '★ ' + kn, s: fn[0], t: 'knife', st };
@@ -68,7 +70,7 @@ const CASE = (() => {
     return { c: cid, r: ri, w, s, t, st, f: float(FL()[w + '|' + s], r) };
   }
   const full = it => (it.st ? 'StatTrak™ ' : '') + it.w + (it.s ? ' | ' + it.s : '') + (it.x ? ' (' + it.x + ')' : '');
-  const chance = (cid, ri) => R[ri].p / (ri === 4 ? CASES[cid].knives.length * CASES[cid].fin.length : CASES[cid].items[ri].length);
-  return { R, WEAR, ST, CASES, roll, rarity, wearOf, full, chance };
+  const chance = (cid, ri, kp) => odds(kp)[ri] / (ri === 4 ? CASES[cid].knives.length * CASES[cid].fin.length : CASES[cid].items[ri].length);
+  return { R, WEAR, ST, CASES, roll, rarity, odds, wearOf, full, chance };
 })();
 if (typeof module !== 'undefined') module.exports = CASE;
