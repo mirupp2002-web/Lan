@@ -67,8 +67,10 @@ const WAT = (() => {
     return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
   }
 
+  function ev(g, e) { g.evn = (g.evn || 0) + 1; g.ev = [...(g.ev || []), { ...e, n: g.evn }].slice(-24) }
   function newHand(g, rnd) {
-    g.hand = { phase: 'cut', deck: shuffle(deck(), rnd), hands: [[], [], [], []], known: {}, cut: null, kept: false, schlag: null, trumpf: null, turn: null, trick: [], last: null, tricks: [0, 0], extras: [] };
+    ev(g, { t: 'deal' });
+    g.hand = { st: [0, 0, 0, 0], phase: 'cut', deck: shuffle(deck(), rnd), hands: [[], [], [], []], known: {}, cut: null, kept: false, schlag: null, trumpf: null, turn: null, trick: [], last: null, tricks: [0, 0], extras: [] };
   }
   const cutter = g => (g.dealer + 3) % 4;
   const vorhand = g => (g.dealer + 1) % 4;
@@ -155,9 +157,11 @@ const WAT = (() => {
         h.hands[seat][i] = null;
         if (h.known[seat] === i) delete h.known[seat];
         h.trick.push({ seat, c });
+        ev(g, { t: 'play', seat, c });
         if (h.trick.length < 4) { h.turn = (seat + 1) % 4; return null }
         const r = trickExtras(h.trick, h.schlag, h.trumpf);
-        h.tricks[team(r.winner)]++;
+        h.tricks[team(r.winner)]++; h.st[r.winner]++;
+        ev(g, { t: 'trick', winner: r.winner, cards: h.trick });
         for (const x of r.extras) { g.score[x.team]++; h.extras.push(x); logIt(g, `+1 Team ${'AB'[x.team]}: ${x.text}`) }
         h.last = { trick: h.trick, winner: r.winner };
         h.trick = []; h.turn = r.winner;
@@ -200,7 +204,7 @@ const WAT = (() => {
     const h = g.hand;
     if (h) {
       v.hand = {
-        phase: h.phase, schlag: h.schlag, trumpf: h.trumpf, turn: h.turn, trick: h.trick, last: h.last, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
+        phase: h.phase, st: h.st, schlag: h.schlag, trumpf: h.trumpf, turn: h.turn, trick: h.trick, last: h.last, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
         slots: h.hands.map((cs, s) => cs.map((c, i) => c ? (s === seat && h.known[s] === i ? c : 1) : 0)),
         cut: seat === cutter(g) && h.cut ? h.cut : null,
         cutter: cutter(g), vorhand: vorhand(g)
