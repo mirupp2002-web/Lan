@@ -7,6 +7,9 @@ const cim=fs.readFileSync(p.join(S,'caseimg.js'),'utf8').replace("if (typeof mod
 const html=fs.readFileSync(p.join(S,'app.html'),'utf8').replace('/*ENGINE*/',()=>eng+'\n'+wat+'\n'+crd+'\n'+cas+'\n'+cim);
 fs.writeFileSync(p.join(D,'index.html'),html);
 fs.writeFileSync(p.join(D,'server.js'),fs.readFileSync(p.join(S,'server.js'),'utf8').replace('/*WATTEN*/',()=>wat));
-fs.writeFileSync(p.join(D,'worker.js'),fs.readFileSync(p.join(S,'worker.tpl.js'),'utf8').replace('__HTML__',()=>JSON.stringify(html)).replace('__WATTEN__',()=>wat));
+const psh=fs.readFileSync(p.join(S,'push.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = PUSH;",'');
+const icons=Object.fromEntries(['icon-192.png','icon-512.png','apple-touch-icon.png','badge-96.png'].map(n=>[n,fs.readFileSync(p.join(S,'icons',n==='apple-touch-icon.png'?'apple-180.png':n)).toString('base64')]));
+const manifest=JSON.stringify({name:'LAN-Turniere',short_name:'LAN',description:'Turniere, Ergebnisse, Trinkspiel und Glücksrad für unsere LAN-Party',lang:'de',start_url:'/',scope:'/',display:'standalone',background_color:'#0c0e1a',theme_color:'#2b3cff',icons:[{src:'/icon-192.png',sizes:'192x192',type:'image/png',purpose:'any'},{src:'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'any'},{src:'/icon-512.png',sizes:'512x512',type:'image/png',purpose:'maskable'}]});
+fs.writeFileSync(p.join(D,'worker.js'),fs.readFileSync(p.join(S,'worker.tpl.js'),'utf8').replace('__HTML__',()=>JSON.stringify(html)).replace('__WATTEN__',()=>wat).replace('__PUSH__',()=>psh).replace('__SW__',()=>JSON.stringify(fs.readFileSync(p.join(S,'sw.js'),'utf8'))).replace('__ICONS__',()=>JSON.stringify(icons)).replace('__MANIFEST__',()=>JSON.stringify(manifest)));
 fs.writeFileSync(p.join(D,'start.bat'),'@echo off\r\ncd /d "%~dp0"\r\nnode server.js\r\npause\r\n');
 console.log('ok',html.length);

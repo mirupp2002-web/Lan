@@ -1,6 +1,10 @@
 // LAN-Turniere für Cloudflare Workers mit D1-Datenbank (Binding-Name: DB)
 const HTML = __HTML__;
 __WATTEN__
+__PUSH__
+const SW = __SW__;
+const ICONS = __ICONS__;
+const MANIFEST = __MANIFEST__;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes', 'cases'];
 let ready = false;
@@ -10,15 +14,20 @@ async function init(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS docs (col TEXT, id TEXT, data TEXT, PRIMARY KEY (col, id))'),
     db.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)'),
     db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('v', 1)"),
-    db.prepare('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, ver INTEGER, data TEXT, updated INTEGER)')
+    db.prepare('CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, ver INTEGER, data TEXT, updated INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, player TEXT, data TEXT, at INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)')
   ]);
   ready = true;
 }
 const json = (b, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (u.pathname === '/' || u.pathname === '/index.html') return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+    if (u.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
+    if (u.pathname === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
+    if (ICONS[u.pathname.slice(1)]) return new Response(Uint8Array.from(atob(ICONS[u.pathname.slice(1)]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
     if (!env.DB) return json({ error: 'Datenbank fehlt: D1-Binding mit Namen DB anlegen' }, 500);
     await init(env.DB);
     if (u.pathname === '/api/state') {
@@ -30,6 +39,7 @@ export default {
       return json({ v, poll: 8000, docs });
     }
     if (u.pathname.startsWith('/api/w/')) return watten(u, req, env.DB);
+    if (u.pathname.startsWith('/api/push/')) return push(u, req, env.DB, ctx);
     if (u.pathname === '/api/write' && req.method === 'POST') {
       let ops;
       try { ({ ops } = await req.json()) } catch { return json({ error: 'bad request' }, 400) }
@@ -47,6 +57,52 @@ export default {
     return new Response('nicht gefunden', { status: 404 });
   }
 };
+
+// ---------- Handy-Benachrichtigungen (Web-Push) ----------
+let VKEYS = null;
+async function vkeys(db) {
+  if (VKEYS) return VKEYS;
+  const r = await db.prepare("SELECT v FROM kv WHERE k = 'vapid'").first('v');
+  if (r) return VKEYS = JSON.parse(r);
+  const k = await PUSH.newKeys();
+  await db.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('vapid', ?)").bind(JSON.stringify(k)).run();
+  return VKEYS = JSON.parse(await db.prepare("SELECT v FROM kv WHERE k = 'vapid'").first('v'));
+}
+const str = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
+async function push(u, req, db, ctx) {
+  const p = u.pathname.slice(10);
+  if (p === 'key') return json({ key: (await vkeys(db)).pub });
+  if (req.method !== 'POST') return json({ error: 'nicht gefunden' }, 404);
+  let b;
+  try { b = await req.json() } catch { return json({ error: 'bad request' }, 400) }
+  if (p === 'sub') {
+    const s = b && b.sub;
+    if (!s || typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000 || !s.keys || typeof s.keys.p256dh !== 'string' || typeof s.keys.auth !== 'string') return json({ error: 'bad request' }, 400);
+    let player = str(b.player, 100);
+    if (!player && typeof b.old === 'string') player = (await db.prepare('SELECT player FROM push_subs WHERE endpoint = ?').bind(b.old).first('player')) || '';
+    const st = [db.prepare('INSERT OR REPLACE INTO push_subs (endpoint, player, data, at) VALUES (?, ?, ?, ?)').bind(s.endpoint, player, JSON.stringify({ endpoint: s.endpoint, keys: { p256dh: s.keys.p256dh, auth: s.keys.auth } }), Date.now())];
+    if (typeof b.old === 'string' && b.old !== s.endpoint) st.push(db.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(b.old));
+    await db.batch(st);
+    return json({ ok: true });
+  }
+  if (p === 'unsub') { await db.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(str(b && b.endpoint, 1000)).run(); return json({ ok: true }) }
+  if (p === 'send') {
+    const msgs = Array.isArray(b && b.msgs) ? b.msgs.slice(0, 40) : [];
+    const { results } = await db.prepare("SELECT player, data FROM push_subs WHERE player != ''").all();
+    const jobs = [];
+    for (const m of msgs) {
+      const to = m.to === '*' ? null : new Set(Array.isArray(m.to) ? m.to : []);
+      const msg = { title: str(m.title, 80), body: str(m.body, 300), url: str(m.url, 200) || '/', tag: str(m.tag, 60) || undefined };
+      for (const r of results) if ((to ? to.has(r.player) : true) && r.player !== m.except) jobs.push({ sub: JSON.parse(r.data), msg });
+    }
+    if (!jobs.length) return json({ ok: true, n: 0 });
+    const keys = await vkeys(db);
+    const run = PUSH.send(jobs.slice(0, 45), keys, u.origin).then(gone => gone.length && db.batch(gone.map(e => db.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(e))));
+    if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run;
+    return json({ ok: true, n: Math.min(jobs.length, 45) });
+  }
+  return json({ error: 'nicht gefunden' }, 404);
+}
 
 // ---------- Blindwatten ----------
 async function loadPlayers(db) {
