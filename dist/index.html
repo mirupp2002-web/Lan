@@ -1322,8 +1322,7 @@ function kcard(c, cls = '') {
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function wSync() {
   const h = WT.g && WT.g.hand;
-  const tk = h && h.phase === 'take';
-  WT.disp = { trick: h ? [...h.trick] : [], piles: h && h.st ? [...h.st] : [0, 0, 0, 0], label: tk ? 'Wem gehört der Stich?' : '' };
+  WT.disp = { trick: h ? [...h.trick] : [], piles: h && h.st ? [...h.st] : [0, 0, 0, 0], label: '' };
 }
 const wBase = () => { const s = WT.g.seats.indexOf(me()); return s >= 0 ? s : 0 };
 const wPos = s => (s - wBase() + 4) % 4;
@@ -1361,7 +1360,7 @@ async function wRun() {
         await wait(e.seat === WT.g.seats.indexOf(me()) ? 450 : 600); continue;
       }
       if (e.t === 'trick') {
-        WT.disp.trick = e.cards.map(x => ({ ...x })); WT.disp.win = undefined; WT.disp.label = 'Wem gehört der Stich?';
+        WT.disp.trick = e.cards.map(x => ({ ...x })); WT.disp.win = undefined; WT.disp.label = '';
         if (mid && !fast) { mid.innerHTML = wMidHtml(); await wait(500) }
         continue;
       }
@@ -1445,7 +1444,7 @@ function wPanel(g, h, my) {
     case 'schlag': return (my === h.vorhand ? '<h3>Sag den Schlag an</h3><p class="hint">Blind geraten, viel Glück.</p><div class="picks">' + W.RANKS.map(r => `<button type="button" class="ghost" data-wschlag="${r}">${W.RANK_NAME[r]}</button>`).join('') + '</div>' : `<p>${nm(h.vorhand)} sagt den Schlag an …</p>`) + cutInfo;
     case 'trumpf': return (my === g.dealer ? '<h3>Sag den Trumpf an</h3><div class="picks">' + W.SUITS.map(s => `<button type="button" class="ghost" data-wtrumpf="${s}">${W.SUIT_NAME[s]}</button>`).join('') + '</div>' : `<p>${nm(g.dealer)} sagt den Trumpf an …</p>`) + cutInfo;
     case 'play': return (h.turn === my ? '<h3>Du bist dran</h3><p class="hint">Tipp blind auf eine deiner Karten.</p>' : `<p>${nm(h.turn)} ist dran …</p>`) + cutInfo;
-    case 'take': return my >= 0 ? '<h3>Wer hat den Stich?</h3><p class="hint">Wenn er dir gehört: einsammeln. Aber blamier dich nicht.</p><button type="button" class="acc" data-wa="take">Stich einsammeln</button>' : '<p>Der Stich wird eingesammelt …</p>';
+    case 'take': return my >= 0 ? '<button type="button" class="acc" data-wa="take">Stich einsammeln</button>' : '<p>Der Stich wird eingesammelt …</p>';
     case 'end': {
       const ex = h.extras.length ? '<ul class="wlog">' + h.extras.map(x => `<li>+1 Team ${'AB'[x.team]}: ${esc(x.text)}</li>`).join('') + '</ul>' : '<p class="hint">Keine Extrapunkte.</p>';
       return `${h.schlag ? `<p class="hint" style="margin:0 0 6px">Schlag war ${W.RANK_NAME[h.schlag]}, Trumpf ${W.SUIT_NAME[h.trumpf]}</p>` : ''}<h3>Team ${'AB'[h.won]} gewinnt das Spiel ${h.tricks[h.won]}:${h.tricks[1 - h.won]} (+${W.GAME_PTS})</h3>${ex}${g.status === 'play' && my >= 0 ? '<button type="button" class="acc" data-wa="next" style="margin-top:10px">Nächstes Spiel</button>' : ''}`;
