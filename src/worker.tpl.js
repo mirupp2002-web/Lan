@@ -2,7 +2,7 @@
 const HTML = __HTML__;
 __WATTEN__
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const COLS = ['players', 'tournaments', 'results', 'config', 'sips'];
+const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes'];
 let ready = false;
 async function init(db) {
   if (ready) return;
