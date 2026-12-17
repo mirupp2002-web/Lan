@@ -358,6 +358,7 @@ button.big{min-height:58px;font-size:22px;font-family:var(--hf);width:min(100%,4
 .ci .wr{position:relative;font-size:12px;opacity:.8;margin-top:2px}
 .coknives{font-size:13px;color:var(--mut);margin-top:8px}
 @media(max-width:640px){.cohead{flex-direction:column;align-items:flex-start;gap:8px}.cogrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}.ci{min-height:112px}.ci .cs{font-size:14px}}
+.coboost{display:inline-block;background:#e4ae39;color:#2a1d00;font-weight:700;border-radius:99px;padding:4px 12px;margin:0 0 8px!important;opacity:1!important}
 .cofeed{display:grid;gap:8px}.cofeed .it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:12px;padding:8px 12px}
 .cofeed .it b{display:block;font-size:15px;line-height:1.2}.cofeed .it small{color:var(--mut)}
 /* Öffnen-Overlay */
@@ -761,6 +762,8 @@ function vAdmin() {
     ps.map(([id, p]) => `<div class="prow"><span class="sp">${pwho(id)}</span><button type="button" class="ghost" data-ren="${esc(id)}">Umbenennen</button><button type="button" class="del" data-delp="${esc(id)}">Löschen</button></div>`).join('') + '</div></div>';
   const cur = (S.config.skin && S.config.skin.name) || 'blau';
   h += `<div class="card"><h3>Design</h3><p class="hint" style="margin-top:0">Gilt sofort für alle.</p><div class="skins">${SKINS.map(k => `<button type="button" data-skin="${k.id}" class="${cur === k.id ? 'on' : ''}"><span class="sw">${k.c.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(k.name)}</b><span class="hint">${esc(k.d)}</span></button>`).join('')}</div></div>`;
+  const kp = coKnife();
+  h += `<div class="card"><h3>CS-Cases</h3><p class="hint" style="margin-top:0">Messer-Chance beim Kisten öffnen. Gilt sofort für alle.</p><div class="chips">${[[0, 'Echt (0,26 %)'], [.1, '10 %'], [.25, '25 %'], [.5, '50 %']].map(([v, l]) => `<button type="button" data-coknife="${v}" class="${kp === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
   h += `<div class="card"><h3>Veranstaltung</h3><form id="fEvent"><label for="evN">Name</label><input id="evN" value="${esc(e.name)}"><div class="two"><div><label for="evS">Erster Tag</label><input id="evS" type="date" value="${esc(e.start)}"></div><div><label for="evE">Letzter Tag</label><input id="evE" type="date" value="${esc(e.end)}"></div></div><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
   h += `<div class="card"><h3>${lockIco} Passwort ändern</h3><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
   return h + '</div>';
@@ -1542,13 +1545,14 @@ function caseDraw(cid) {
     ${[[20, 40], [164, 40], [20, 112], [164, 112]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="16" rx="3" fill="#9aa1b3" stroke="#0008" stroke-width="1.5"/><circle cx="${x + 8}" cy="${y + 8}" r="2" fill="#555b6e"/>`).join('')}
     <rect x="22" y="42" width="156" height="6" rx="3" fill="#fff" opacity=".1"/></svg>`;
 }
+const coKnife = () => +((S.config.cases && S.config.cases.knife) || 0);
 const coDoc = id => S.cases[id] || { n: 0, k: [0, 0, 0, 0, 0], inv: [] };
 const pct = p => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toFixed(3)).replace('.', ',') + ' %';
 function vCases() {
-  const cs = CASE.CASES[CO.cid], m = me(), d = m ? coDoc(m) : null;
-  let h = `<div class="cohead"><h1>Case Opening</h1><span class="cofun">Nur zum Spaß · kein Echtgeld · echte Chancen</span></div>`;
+  const cs = CASE.CASES[CO.cid], m = me(), d = m ? coDoc(m) : null, kp = coKnife(), od = CASE.odds(kp);
+  let h = `<div class="cohead"><h1>Case Opening</h1><span class="cofun">Nur zum Spaß · kein Echtgeld · ${coKnife() ? 'Messer-Boost an' : 'echte Chancen'}</span></div>`;
   h += '<div class="copick">' + Object.entries(CASE.CASES).map(([id, c]) => `<button type="button" data-cocase="${id}" aria-pressed="${id === CO.cid}" style="--cc:${c.c1}">${caseArt(id)}<span><b>${esc(c.name)}</b><small>${c.year} · ${c.items.flat().length} Skins + ${c.knives.length > 1 ? c.knives.length + ' Messer' : esc(c.knives[0])}</small></span></button>`).join('') + '</div>';
-  h += `<div class="costage" style="--cc:${cs.c1};--c3:${cs.c3}"><div class="art">${caseArt(CO.cid)}</div><div><h2>${esc(cs.name)}</h2><p>Mil-Spec 79,92 % · Restricted 15,98 % · Classified 3,2 % · Covert 0,64 % · Messer 0,26 % · StatTrak™ 10 %</p>
+  h += `<div class="costage" style="--cc:${cs.c1};--c3:${cs.c3}"><div class="art">${caseArt(CO.cid)}</div><div><h2>${esc(cs.name)}</h2>${kp ? `<p class="coboost">Messer-Boost aktiv: ${pct(kp)} Messer-Chance</p>` : ''}<p>${CASE.R.map((R, i) => (i === 4 ? 'Messer' : R.n) + ' ' + pct(od[i])).join(' · ')} · StatTrak™ 10 %</p>
     <div class="row"><button type="button" class="acc go" id="coOpen">Kiste öffnen</button></div>
     <label class="tick"><input type="checkbox" id="coFast"${CO.fast ? ' checked' : ''}> Schnell öffnen (ohne Animation)</label>
     ${d ? `<div class="costats"><span>Geöffnet <b>${d.n}</b></span><span style="color:#ff8b8b">Covert <b>${d.k[3]}</b></span><span style="color:#ffd76a">Messer <b>${d.k[4]}</b></span></div>` : ''}</div></div>`;
@@ -1569,22 +1573,22 @@ function vCases() {
   h += `<div class="sec"><h2>Inhalt</h2><span class="n">Chance pro Skin</span></div>`;
   for (let r = 4; r >= 0; r--) {
     const R = CASE.R[r];
-    h += `<div class="corar" style="--rc:${R.c}"><i></i>${R.n}<span>${pct(R.p)} gesamt</span></div><div class="cogrid">`;
-    if (r === 4) h += itemCard({ r: 4, w: '★ Messer', s: '', mys: true }, `<span class="cp">${pct(CASE.chance(CO.cid, 4))}</span>`) + `</div><p class="coknives">${cs.knives.map(esc).join(', ')} in ${cs.fin.length} Mustern: ${cs.fin.map(f => esc(f[0] || 'Vanilla')).join(', ')}${cs.fin.some(f => f[2]) ? ' (Doppler mit Phase 1–4, Ruby, Sapphire, Black Pearl)' : ''}.</p>`;
-    else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t }, `<span class="cp">${pct(CASE.chance(CO.cid, r))}</span>`)).join('') + '</div>';
+    h += `<div class="corar" style="--rc:${R.c}"><i></i>${R.n}<span>${pct(od[r])} gesamt</span></div><div class="cogrid">`;
+    if (r === 4) h += cs.knives.flatMap(k => cs.fin.map(f => itemCard({ r: 4, w: '★ ' + k, s: f[0], t: 'knife' }, `<span class="cp">${pct(CASE.chance(CO.cid, 4, kp))}</span>`))).join('') + `</div>${cs.fin.some(f => f[2]) ? '<p class="coknives">Doppler gibt es in Phase 1–4, Ruby, Sapphire und Black Pearl.</p>' : ''}`;
+    else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t }, `<span class="cp">${pct(CASE.chance(CO.cid, r, kp))}</span>`)).join('') + '</div>';
   }
   return h;
 }
 function coOpen() {
   const m = me(); if (!m) return loginDlg();
   if (CO.busy || W.fs) return;
-  const cid = CO.cid, cs = CASE.CASES[cid], it = CASE.roll(cid, coRnd); it.at = Date.now();
+  const cid = CO.cid, cs = CASE.CASES[cid], kp = coKnife(), it = CASE.roll(cid, coRnd, undefined, kp); it.at = Date.now(); if (kp) it.b = 1;
   CO.busy = true; W.fs = true;
   if (dlg.open) closeDlg();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fast = CO.fast || reduce;
   const N = 56, WIN = 48, STEP = 150;
   const strip = fast ? '' : Array.from({ length: N }, (_, i) => {
-    const x = i === WIN ? it : CASE.roll(cid, coRnd);
+    const x = i === WIN ? it : CASE.roll(cid, coRnd, undefined, kp);
     return itemCard(x.r === 4 ? { r: 4, w: '★', s: '', mys: true } : x);
   }).join('');
   const el = document.createElement('div');
@@ -1655,6 +1659,7 @@ function coWatch() {
 document.addEventListener('click', e => {
   const el = e.target.closest('button,.cobanner'); if (!el) return;
   if (el.classList.contains('cobanner')) { el.remove(); location.hash = 'cases'; return }
+  if (el.dataset.coknife !== undefined) { if (!isAdmin()) return; const v = +el.dataset.coknife; put('config', 'cases', { knife: v }); toast(v ? `Messer-Chance jetzt ${pct(v)}` : 'Messer-Chance wieder echt'); return }
   if (el.dataset.cocase) { CO.cid = el.dataset.cocase; ls.set('lan-case', CO.cid); render(); return }
   if (el.id === 'coOpen') return coOpen();
   if (el.id === 'coClose') return coClose();
