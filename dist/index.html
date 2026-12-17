@@ -506,7 +506,7 @@ const WAT = (() => {
   }
 
   function newTable(id, name, target, now) {
-    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 15)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
+    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
   }
 
   function newHand(g, rnd) {
@@ -1244,7 +1244,7 @@ function vWatten() {
   let h = `<div class="row"><h1>Blindwatten</h1></div>
   <p class="hint">Watten zu viert, 2 gegen 2, aber blind: Deine Karten liegen verdeckt vor dir, du tippst einfach auf eine. Nur die abgehobene Karte darf der Abheber anschauen.</p>`;
   if (DEMO) return h + '<p class="empty">Blindwatten geht nur auf der echten Seite (online), nicht in der Vorschau.</p>';
-  h += `<h2>Neuer Tisch</h2><form id="fWNew" class="card row"><input id="wName" placeholder="Name, z. B. Tisch 1" style="flex:2" maxlength="40"><label for="wTarget" style="margin:0">Spiel auf</label><input id="wTarget" type="number" min="5" max="50" value="15" style="width:90px;flex:0 0 90px"><button class="acc" type="submit">Tisch aufmachen</button></form>`;
+  h += `<h2>Neuer Tisch</h2><form id="fWNew" class="card row"><input id="wName" placeholder="Name, z. B. Tisch 1" style="flex:2" maxlength="40"><label for="wTarget" style="margin:0">Spiel auf</label><input id="wTarget" type="number" min="5" max="50" value="11" style="width:90px;flex:0 0 90px"><button class="acc" type="submit">Tisch aufmachen</button></form>`;
   h += '<h2>Tische</h2>';
   if (!WT.list) return h + '<p class="empty">Lade …</p>';
   if (!WT.list.length) return h + '<p class="empty">Noch kein Tisch offen.</p>';
@@ -1323,7 +1323,7 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   if (!me()) return loginDlg();
   const id = 'w' + E.rid();
-  const j = await wAct({ type: 'create', name: $('#wName').value.trim() || 'Tisch', target: +$('#wTarget').value || 15 }, id);
+  const j = await wAct({ type: 'create', name: $('#wName').value.trim() || 'Tisch', target: +$('#wTarget').value || 11 }, id);
   if (j.ok) location.hash = 'w-' + id;
 });
 

@@ -57,7 +57,7 @@ const WAT = (() => {
   }
 
   function newTable(id, name, target, now) {
-    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 15)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
+    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
   }
 
   function newHand(g, rnd) {
