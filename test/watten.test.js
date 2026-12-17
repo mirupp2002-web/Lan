@@ -23,6 +23,7 @@ for(let k=0;k<200;k++){
   else if(h.phase==='schlag'){e=W.act(g,{type:'schlag',rank:W.RANKS[k%8]},P(W.vorhand(g)),ps)}
   else if(h.phase==='trumpf'){e=W.act(g,{type:'trumpf',suit:W.SUITS[k%4]},P(g.dealer),ps)}
   else if(h.phase==='play'){const v=W.view(g,P(h.turn));const sl=v.hand.slots[h.turn].findIndex(x=>x);assert(sl>=0);e=W.act(g,{type:'play',slot:sl},P(h.turn),ps)}
+  else if(h.phase==='take'){e=W.act(g,{type:'take'},P(h.turn),ps)}
   else if(h.phase==='end'){const all=h.hands.flat().filter(Boolean);assert.equal(all.length,0);e=W.act(g,{type:'next'},'b',ps)}
   assert.equal(e,null,e);
   // Niemand sieht fremde Karten
@@ -41,7 +42,7 @@ for(let k=0;k<50;k++){
  const g=W.newTable('b','B',11,0);W.act(g,{type:'sit',seat:2},'a',ps);[0,1,3].forEach(s=>assert.equal(W.act(g,{type:'bot',seat:s},'a',ps),null));
  assert.equal(W.act(g,{type:'start'},'a',ps),null);W.runBots(g,ps);
  let n=0;while(g.status==='play'&&n++<3000){const h=g.hand;let a;
-  if(h.phase==='end')a={type:'next'};else if(h.phase==='play'){assert.equal(h.turn,2);a={type:'play',slot:h.hands[2].findIndex(Boolean)}}
+  if(h.phase==='end')a={type:'next'};else if(h.phase==='take'){assert.equal(h.turn,2);a={type:'take'}}else if(h.phase==='play'){assert.equal(h.turn,2);a={type:'play',slot:h.hands[2].findIndex(Boolean)}}
   else if(h.phase==='cut')a={type:'cut'};else if(h.phase==='keep')a={type:'keep',keep:false};else if(h.phase==='schlag')a={type:'schlag',rank:'U'};else a={type:'trumpf',suit:'G'};
   assert.equal(W.act(g,a,'a',ps),null);W.runBots(g,ps)}
  assert.equal(g.status,'over');assert(g.log.some(l=>l.includes('Bot ')));
