@@ -346,6 +346,10 @@ button.big{min-height:58px;font-size:22px;font-family:var(--hf);width:min(100%,4
 .ci{--rc:#4b69ff;position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(180deg,#262a3d 0,#1a1d2c 62%,color-mix(in srgb,var(--rc) 45%,#1a1d2c) 100%);color:#fff;padding:8px 8px 10px;border-bottom:4px solid var(--rc);display:flex;flex-direction:column;min-height:128px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .ci::before{content:"";position:absolute;left:50%;top:38%;width:110%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 40%,transparent) 0,transparent 60%);pointer-events:none}
 .ci svg{position:relative;width:100%;height:58px;margin:4px 0 6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.ci>img{position:relative;width:100%;height:58px;object-fit:contain;margin:4px 0 6px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+.ci:not(.noimg):not(.mys)>svg{display:none}
+.reel .ci>img{height:84px}.cso-res .ci>img{height:150px}
+.crate{position:relative;display:block}.copick .crate{width:96px}.costage .art .crate{max-width:340px;margin:auto;animation:wob 3.2s ease-in-out infinite}.costage .art .crate svg{animation:none}.crate img{position:absolute;inset:-6% 0 0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}.crate:has(img)>svg{visibility:hidden}
 .ci .cw{position:relative;font-size:12px;opacity:.75;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ci .cs{position:relative;font-family:var(--hf);font-weight:700;font-size:15px;line-height:1.15}
 .ci .cp{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;opacity:.8}
@@ -1510,12 +1514,20 @@ function gunSvg(it) {
   const fill = it.mys ? '#e4ae39' : `url(#${id})`;
   return `<svg viewBox="0 0 100 36" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 62%)"/><stop offset=".55" stop-color="hsl(${h2} 70% 48%)"/><stop offset="1" stop-color="hsl(${h} 60% 30%)"/></linearGradient></defs><path d="${GUN[t]}" fill="${fill}" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>${it.mys ? '<text x="62" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#3a2a05">★</text>' : `<path d="${GUN[t]}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".6" stroke-dasharray="3 5"/>`}</svg>`;
 }
+// Echte Skin-Bilder kommen direkt von Steams Servern; klappt das nicht, bleibt die Zeichnung
+const skinImg = it => { if (it.mys) return null; const h = CASEIMG.img[it.w + '|' + it.s + (it.x ? '|' + it.x : '')] || CASEIMG.img[it.w + '|' + it.s + '|Phase 1']; return h ? CASEIMG.base + h + '/256fx192f' : null };
+const crateImg = cid => CASEIMG.crate[cid] ? CASEIMG.base + CASEIMG.crate[cid] + '/360fx360f' : null;
+const IMGERR = `onerror="this.parentNode.classList.add('noimg');this.remove()"`;
 function itemCard(it, extra = '') {
-  const c = CASE.R[it.r].c;
-  return `<div class="ci${it.mys ? ' mys' : ''}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : ''}${extra}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}</div>`;
+  const c = CASE.R[it.r].c, u = skinImg(it);
+  return `<div class="ci${it.mys ? ' mys' : ''}${u ? '' : ' noimg'}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : ''}${extra}${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" ${IMGERR}>` : ''}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}</div>`;
 }
 let caseN = 0;
 function caseArt(cid) {
+  const u = crateImg(cid);
+  return u ? `<span class="crate">${caseDraw(cid)}<img src="${u}" alt="" ${`onerror="this.remove()"`}></span>` : caseDraw(cid);
+}
+function caseDraw(cid) {
   const c = CASE.CASES[cid], id = 'cg' + (caseN++), chroma = cid === 'chroma2';
   const band = chroma ? `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#c13cff"/><stop offset=".5" stop-color="#3cc8ff"/><stop offset="1" stop-color="#ff3c8a"/></linearGradient>` : `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffb703"/></linearGradient>`;
   const deco = chroma ? '<path d="M100 70l12 20H88z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/><path d="M112 82l22-6M112 84l22 2M112 86l22 10" stroke="#fff" stroke-width="2" opacity=".7"/>'

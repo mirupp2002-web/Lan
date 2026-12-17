@@ -3,7 +3,8 @@ const eng=fs.readFileSync(p.join(S,'engine.js'),'utf8').replace("if (typeof modu
 const wat=fs.readFileSync(p.join(S,'watten.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = WAT;",'');
 const crd=fs.readFileSync(p.join(S,'cards.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = CARDS;",'');
 const cas=fs.readFileSync(p.join(S,'cases.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = CASE;",'');
-const html=fs.readFileSync(p.join(S,'app.html'),'utf8').replace('/*ENGINE*/',()=>eng+'\n'+wat+'\n'+crd+'\n'+cas);
+const cim=fs.readFileSync(p.join(S,'caseimg.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = CASEIMG;",'');
+const html=fs.readFileSync(p.join(S,'app.html'),'utf8').replace('/*ENGINE*/',()=>eng+'\n'+wat+'\n'+crd+'\n'+cas+'\n'+cim);
 fs.writeFileSync(p.join(D,'index.html'),html);
 fs.writeFileSync(p.join(D,'server.js'),fs.readFileSync(p.join(S,'server.js'),'utf8').replace('/*WATTEN*/',()=>wat));
 fs.writeFileSync(p.join(D,'worker.js'),fs.readFileSync(p.join(S,'worker.tpl.js'),'utf8').replace('__HTML__',()=>JSON.stringify(html)).replace('__WATTEN__',()=>wat));
