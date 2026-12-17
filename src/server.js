@@ -3,6 +3,9 @@ const http = require('http'), fs = require('fs'), path = require('path'), os = r
 const PORT = +process.env.PORT || 8080;
 const DIR = __dirname, FILE = path.join(DIR, 'daten.json');
 const HTML = fs.readFileSync(path.join(DIR, 'index.html'));
+/*WATTEN*/
+const games = db0 => db0.games || (db0.games = {});
+const waiters = new Set();
 const COLS = ['players', 'tournaments', 'results', 'config', 'sips'];
 let db = { v: 1, docs: { players: {}, tournaments: {}, results: {}, config: {}, sips: {} } };
 try { db = JSON.parse(fs.readFileSync(FILE, 'utf8')) } catch {}
@@ -10,8 +13,44 @@ for (const c of COLS) db.docs[c] = db.docs[c] || {};
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE) }, 200) };
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)) };
+function wake() { for (const w of waiters) w(); waiters.clear() }
+function watten(u, req, res) {
+  const G = games(db), p = u.pathname.slice(7);
+  if (p === 'list') return send(res, 200, Object.values(G).filter(x => x.g.updated > Date.now() - 3 * 864e5).sort((a, b) => b.g.updated - a.g.updated).map(({ g }) => ({ id: g.id, name: g.name, seats: g.seats, status: g.status, score: g.score, target: g.target })));
+  if (p === 'get') {
+    const id = u.searchParams.get('id'), me = u.searchParams.get('me'), v = +u.searchParams.get('v');
+    const reply = () => { const x = G[id]; send(res, 200, x ? { ver: x.ver, g: WAT.view(x.g, me) } : { gone: true }) };
+    if (!G[id] || G[id].ver !== v) return reply();
+    const t = setTimeout(() => { waiters.delete(f); reply() }, 20000);
+    const f = () => { clearTimeout(t); reply() };
+    waiters.add(f); return;
+  }
+  if (p === 'act' && req.method === 'POST') {
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 1e5) req.destroy() });
+    req.on('end', () => {
+      let b; try { b = JSON.parse(body) } catch { return send(res, 400, { error: 'bad request' }) }
+      const { id, me, a } = b || {};
+      if (typeof id !== 'string' || typeof me !== 'string' || !a) return send(res, 400, { error: 'bad request' });
+      if (a.type === 'create') G[id] = { ver: 1, g: WAT.newTable(id, a.name, a.target, Date.now()) };
+      else if (a.type === 'close') delete G[id];
+      else {
+        const x = G[id]; if (!x) return send(res, 200, { error: 'Tisch gibt es nicht mehr.' });
+        const g = JSON.parse(JSON.stringify(x.g));
+        const err = WAT.act(g, a, me, db.docs.players);
+        if (err) return send(res, 200, { error: err, ver: x.ver, g: WAT.view(x.g, me) });
+        g.updated = Date.now(); x.g = g; x.ver++;
+      }
+      save(); wake();
+      const x = G[id]; send(res, 200, x ? { ok: true, ver: x.ver, g: WAT.view(x.g, me) } : { ok: true });
+    });
+    return;
+  }
+  send(res, 404, { error: 'nicht gefunden' });
+}
 http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname.startsWith('/api/w/')) return watten(u, req, res);
   if (u.pathname === '/api/state') {
     const v = +u.searchParams.get('v');
     return send(res, 200, v === db.v ? { v: db.v, poll: 2500 } : { v: db.v, poll: 2500, docs: db.docs });
