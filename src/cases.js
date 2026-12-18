@@ -135,7 +135,18 @@ const CASE = (() => {
   }
   const full = it => (it.sv ? 'Souvenir ' : '') + (it.st ? 'StatTrak™ ' : '') + it.w + (it.s ? ' | ' + it.s : '') + (it.x ? ' (' + it.x + ')' : '');
   const chance = (cid, ri, kp) => odds(kp, cid)[ri] / (ri === 4 ? CASES[cid].rare.length : CASES[cid].items[ri].length);
+  // Preise vom Steam-Markt in Euro (einmal abgerufen, prices.js). p['Waffe|Skin'] = 5 Zustände normal + 5 StatTrak, Vanilla-Messer [normal, StatTrak]
+  const PR = () => (typeof PRICES !== 'undefined' ? PRICES : require('./prices.js'));
+  function price(it) {
+    const a = PR().p[it.w + '|' + (it.s || '')]; if (!a) return 0;
+    if (a.length === 2) return (it.st && a[1]) || a[0] || 0;
+    const wi = it.f === undefined ? 2 : WEAR.indexOf(wearOf(it.f));
+    const near = o => { for (const d of [0, 1, -1, 2, -2, 3, -3, 4, -4]) { const i = wi + d; if (i >= 0 && i < 5 && a[o + i]) return a[o + i] } return 0 };
+    return it.st ? near(5) || near(0) * 1.6 : near(0) || near(5) / 1.6;
+  }
+  // Kiste + Schlüssel (Souvenir-Pakete brauchen keinen Schlüssel)
+  const cost = cid => { const c = PR().c[cid]; return c ? Math.round((c[0] + c[1]) * 100) / 100 : 0 };
   const count = cid => Object.values(CASES[cid].items).flat().length;
-  return { R, WEAR, ST, CASES, roll, rarity, odds, wearOf, full, chance, rank, tiersOf, count };
+  return { R, WEAR, ST, CASES, roll, rarity, odds, wearOf, full, chance, rank, tiersOf, count, price, cost, PR };
 })();
 if (typeof module !== 'undefined') module.exports = CASE;

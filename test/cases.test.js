@@ -11,3 +11,6 @@ if(bad)process.exit(1)}
 const k=C.roll('chroma2',Math.random,4);console.log(C.full(k),k.f);
 const g=C.roll('brokenfang',Math.random,4);console.log(C.full(g),g.f);if(g.st)process.exit(1);
 const d=C.roll('cobble',Math.random,3);console.log(C.full(d),d.f);if(d.full||d.st||!d.sv)process.exit(1);
+// Preise: jeder Gegenstand hat einen Preis, jede Kiste kostet was
+for(const cid of Object.keys(C.CASES)){if(!(C.cost(cid)>0))process.exit(1);for(let i=0;i<20000;i++){const it=C.roll(cid,Math.random,i%50===0?4:undefined);if(!(C.price(it)>0)){console.log('ohne Preis',C.full(it),it.f);process.exit(1)}}}
+console.log('Preise ok',C.cost('breakout'),C.price({w:'P90',s:'Asiimov',f:.3}),C.price({w:'P90',s:'Asiimov',f:.3,st:true}));
