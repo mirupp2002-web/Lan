@@ -922,7 +922,7 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 .bm-r.p1>b{color:var(--gold)}.bm-r.p1 .pts{color:var(--gold)}.bm-r.p2>b{color:#cfd6e2}.bm-r.p3>b{color:#e0955c}
 .bm-qr{display:flex;align-items:center;gap:1em;flex:none}
 .bm-qr svg{width:9em;height:9em;border-radius:.6em;flex:none;box-shadow:0 0 0 .25em var(--a),0 0 2em -.2em var(--a)}
-.bm-qr p{margin:0 0 .5em;font-size:.95em;line-height:1.35}.bm-qr code{font:700 .85em/1.2 var(--mono);color:var(--a);word-break:break-all}
+.bm-qr p{margin:0 0 .5em;font-size:.95em;line-height:1.35}.bm-qr code{font:700 1.05em/1.2 var(--mono);color:var(--a);word-break:break-all}.bm-qr p.bm-pc{margin:0 0 .2em;font-size:.85em;opacity:.8}
 .bm-th{display:flex;align-items:center;gap:1em;flex:none}
 .bm-th .gl{width:2.8em;height:2.8em;border-radius:.7em;background:var(--g);display:grid;place-items:center;font:900 1.5em/1 var(--hf);color:#fff;flex:none;box-shadow:0 .4em 1.4em -.4em var(--g)}
 .bm-th h2{margin:0;font:900 2em/1.05 var(--hf);letter-spacing:-.01em}.bm-th small{color:var(--mut);font-size:.95em}
@@ -975,6 +975,7 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 .qrp-sub{margin:10px 0 26px;color:#444;font-size:18px}
 .qrp-code{width:min(100%,420px);height:auto;display:block;margin:0 auto}
 .qrp-cta{font:800 22px/1.2 var(--hf);margin:24px 0 8px;color:#111}
+.qrp-pc{margin:0 0 4px;color:#555;font-size:16px}
 .qrp-sheet code{font:700 18px/1.3 var(--mono);color:#333;word-break:break-all}
 @media print{
  @page{margin:12mm}
@@ -1377,12 +1378,12 @@ function vBeamer() {
    <div class="bm-tools"><button type="button" class="ghost" id="bmFs">Vollbild</button><button type="button" class="ghost" data-go="qr">QR drucken</button><button type="button" class="ghost" data-go="start">Schließen</button></div></header>
   <section class="bm-main">${cur ? bmTour(cur[0], cur[1], pick.length) : '<div class="bm-empty">Noch keine Turniere.<br>Gleich geht’s los!</div>'}</section>
   <aside class="bm-side"><div class="bm-card bm-rank"><div class="bm-h">Gesamtwertung</div>${bmRank(E.overall(ts, S.results, S.players))}</div>
-   <div class="bm-card bm-qr">${qrSvg(url)}<div><div class="bm-h">Mitmachen</div><p>Handy-Kamera drauf: Turniere ansehen und Ergebnisse eintragen.</p><code>${esc(shortUrl())}</code></div></div></aside>
+   <div class="bm-card bm-qr">${qrSvg(url)}<div><div class="bm-h">Mitmachen</div><p>Handy-Kamera drauf: Turniere ansehen und Ergebnisse eintragen.</p><p class="bm-pc">Oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div></aside>
   <footer class="bm-foot">${tickerHtml(builds)}</footer></div>`;
 }
 function vQr() {
   return `<div class="qrp"><div class="qrp-tools"><button type="button" class="pri" id="qrPrint">Drucken</button><button type="button" class="ghost" data-go="beamer">Beamer</button><button type="button" class="ghost" data-go="start">Zurück</button></div>
-  <div class="qrp-sheet"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1><p class="qrp-sub">Turnierplan · Ergebnisse · Glücksrad</p>${qrSvg(siteUrl(), 'qrp-code')}<p class="qrp-cta">Mit der Handy-Kamera scannen</p><code>${esc(shortUrl())}</code></div></div>`;
+  <div class="qrp-sheet"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1><p class="qrp-sub">Turnierplan · Ergebnisse · Glücksrad</p>${qrSvg(siteUrl(), 'qrp-code')}<p class="qrp-cta">Mit der Handy-Kamera scannen</p><p class="qrp-pc">oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div>`;
 }
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
