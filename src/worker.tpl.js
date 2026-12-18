@@ -5,6 +5,7 @@ __PUSH__
 const SW = __SW__;
 const ICONS = __ICONS__;
 const MANIFEST = __MANIFEST__;
+const KC3D = __KC3D__;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const COLS = ['players', 'tournaments', 'results', 'config', 'sips', 'spiele', 'polls', 'votes', 'cases'];
 let ready = false;
@@ -26,6 +27,7 @@ export default {
     const u = new URL(req.url);
     if (u.pathname === '/' || u.pathname === '/index.html') return new Response(HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
     if (u.pathname === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' } });
+    if (u.pathname === '/kc3d.js') return new Response(KC3D, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
     if (u.pathname === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-cache' } });
     if (ICONS[u.pathname.slice(1)]) return new Response(Uint8Array.from(atob(ICONS[u.pathname.slice(1)]), c => c.charCodeAt(0)), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
     if (!env.DB) return json({ error: 'Datenbank fehlt: D1-Binding mit Namen DB anlegen' }, 500);

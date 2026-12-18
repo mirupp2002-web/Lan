@@ -306,6 +306,7 @@ http.createServer((req, res) => {
     return;
   }
   if (u.pathname === '/' || u.pathname === '/index.html') return send(res, 200, HTML, 'text/html; charset=utf-8');
+  if (u.pathname === '/kc3d.js') return send(res, 200, fs.readFileSync(path.join(DIR, 'kc3d.js')), 'text/javascript; charset=utf-8');
   send(res, 404, 'nicht gefunden', 'text/plain');
 }).listen(PORT, () => {
   console.log('\nLAN-Turniere läuft! Öffne auf den Handys im WLAN:');
