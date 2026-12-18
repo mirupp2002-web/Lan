@@ -129,7 +129,11 @@ async function watten(u, req, db) {
         if (WAT.tick(g, Date.now(), players)) {
           g.updated = Date.now();
           const w = await db.prepare('UPDATE games SET ver = ver + 1, data = ?, updated = ? WHERE id = ? AND ver = ?').bind(JSON.stringify(g), g.updated, id, r.ver).run();
-          if (w.meta.changes) return json({ ver: r.ver + 1, g: WAT.view(g, me) });
+          if (w.meta.changes) {
+            const lr = WAT.linkResult(g);
+            if (lr) await db.batch([db.prepare("INSERT OR IGNORE INTO docs (col, id, data) VALUES ('results', ?, ?)").bind(lr.id, JSON.stringify(lr.data)), db.prepare("UPDATE meta SET v = v + 1 WHERE k='v'")]);
+            return json({ ver: r.ver + 1, g: WAT.view(g, me) });
+          }
           continue;
         }
       }
@@ -143,7 +147,7 @@ async function watten(u, req, db) {
     const { id, me, a } = b || {};
     if (typeof id !== 'string' || id.length > 40 || typeof me !== 'string' || !a) return json({ error: 'bad request' }, 400);
     if (a.type === 'create') {
-      await db.prepare('INSERT INTO games (id, ver, data, updated) VALUES (?, 1, ?, ?)').bind(id, JSON.stringify(WAT.newTable(id, a.name, a.target, Date.now())), Date.now()).run();
+      await db.prepare('INSERT INTO games (id, ver, data, updated) VALUES (?, 1, ?, ?)').bind(id, JSON.stringify(WAT.newTable(id, a.name, a.target, Date.now(), a)), Date.now()).run();
       return json({ ok: true });
     }
     if (a.type === 'close') { await db.prepare('DELETE FROM games WHERE id = ?').bind(id).run(); return json({ ok: true }) }
@@ -157,7 +161,11 @@ async function watten(u, req, db) {
       if (err) return json({ error: err, ver: r.ver, g: WAT.view(g, me) });
       g.updated = Date.now();
       const w = await db.prepare('UPDATE games SET ver = ver + 1, data = ?, updated = ? WHERE id = ? AND ver = ?').bind(JSON.stringify(g), g.updated, id, r.ver).run();
-      if (w.meta.changes) return json({ ok: true, ver: r.ver + 1, g: WAT.view(g, me) });
+      if (w.meta.changes) {
+        const lr = JSON.parse(r.data).status !== 'over' && WAT.linkResult(g);
+        if (lr) await db.batch([db.prepare("INSERT OR IGNORE INTO docs (col, id, data) VALUES ('results', ?, ?)").bind(lr.id, JSON.stringify(lr.data)), db.prepare("UPDATE meta SET v = v + 1 WHERE k='v'")]);
+        return json({ ok: true, ver: r.ver + 1, g: WAT.view(g, me) });
+      }
     }
     return json({ error: 'Zu viel los, bitte nochmal.' });
   }

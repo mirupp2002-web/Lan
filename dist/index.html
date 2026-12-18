@@ -1000,6 +1000,7 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 :root[data-look] .wt .mid .wcutc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none}
 :root[data-look] .wt .mid .wcutc .kc{width:46px;height:69px;transform:rotate(90deg);opacity:.95}
 :root[data-look] .wt .mid .wcutc em{font-style:normal;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px;border-radius:8px;margin-top:-6px;white-space:nowrap}
+.wtlink{display:grid;gap:6px;border-top:1px solid rgba(127,127,127,.25);padding-top:12px}
 </style>
 </head>
 <body>
@@ -1024,6 +1025,7 @@ const ENG = (() => {
     { key: 'grp-ko', label: 'Gruppen, dann K.o.-Finale', s1: { type: 'rr', groups: 4, rounds: 1 }, fin: { type: 'ko', advance: 2, rounds: 1 } },
     { key: 'race', label: 'Rennen, alle zusammen', s1: { type: 'ffa', groups: 1, rounds: 3 }, fin: null },
     { key: 'lobby', label: 'Rennen in Lobbys, dann Finale', s1: { type: 'ffa', groups: 2, rounds: 2 }, fin: { type: 'ffa', advance: 4, rounds: 3 } },
+    { key: 'watten', label: 'Watten: feste 2er-Teams, Gruppen, dann K.o.', s1: { type: 'rr', groups: 2, rounds: 1 }, fin: { type: 'ko', advance: 2, rounds: 1 }, teamSize: 2 },
     { key: 'custom', label: 'Eigene Einstellung' }
   ];
 
@@ -1392,8 +1394,13 @@ const WAT = (() => {
     return { wi, winner: win.seat, extras: out };
   }
 
-  function newTable(id, name, target, now) {
-    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
+  // opt.seats: 4 Spieler-IDs vorbelegen (Turnierspiel), opt.link: {tid, mid, a, b} Turnierspiel, in das das Ergebnis geht
+  function newTable(id, name, target, now, opt) {
+    const str = x => typeof x === 'string' && x.length > 0 && x.length <= 60;
+    const seats = opt && Array.isArray(opt.seats) && opt.seats.length === 4 ? opt.seats.map(x => str(x) ? x : null) : [null, null, null, null];
+    const l = opt && opt.link;
+    const link = l && ['tid', 'mid', 'a', 'b'].every(k => str(l[k])) ? { tid: l.tid, mid: l.mid, a: l.a, b: l.b, tn: String(l.tn || '').slice(0, 60) } : null;
+    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats, link, status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
   }
 
   function ev(g, e) { g.evn = (g.evn || 0) + 1; g.ev = [...(g.ev || []), { ...e, n: g.evn }].slice(-24) }
@@ -1549,6 +1556,12 @@ const WAT = (() => {
   }
 
   // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte. Die abgehobene Karte sehen alle.
+  // Turnierspiel: Ergebnis-Dokument, sobald der Tisch fertig ist
+  function linkResult(g) {
+    const L = g.link;
+    if (!L || g.status !== 'over') return null;
+    return { id: L.tid + '__' + L.mid, data: { s: { [L.a]: g.score[0], [L.b]: g.score[1] }, by: 'Blindwatten-Tisch', table: g.id, at: Date.now() } };
+  }
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
     const v = { ...g, hand: null };
@@ -1564,7 +1577,7 @@ const WAT = (() => {
     return v;
   }
 
-  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, tick, isBot, botName, view, cutter, vorhand };
+  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, tick, isBot, botName, view, linkResult, cutter, vorhand };
 })();
 
 
@@ -3008,8 +3021,8 @@ function openForm(t) {
   F = t ? {
     id: t.id, name: t.name, game: t.game || '', preset: t.preset || 'custom', s1: { ...t.s1 }, fin: t.fin ? { ...t.fin } : null, teamSize: t.teamSize || 1,
     sel: [...new Set(t.entries.flatMap(e => e.members))], winPts: t.winPts ?? 3, drawPts: t.drawPts ?? 1, racePts: t.racePts || DEF.racePts, placePts: t.placePts || DEF.placePts, overall: t.overall !== false,
-    teamMode: (t.teamSize || 1) > 1 ? 'manual' : 'random', assign: Object.fromEntries(t.entries.flatMap((e, i) => e.members.map(m => [m, i]))), third: t.third !== false, sipsOn: !!t.sips, sips: t.sips || '3,2,1'
-  } : { id: null, name: '', game: '', preset: 'ko', s1: { type: 'ko', groups: 1, rounds: 1 }, fin: null, teamSize: 1, sel: allP, ...DEF, overall: true, teamMode: 'random', assign: {}, third: true, sipsOn: false, sips: '3,2,1' };
+    teamMode: (t.teamSize || 1) > 1 ? 'manual' : 'random', assign: Object.fromEntries(t.entries.flatMap((e, i) => e.members.map(m => [m, i]))), third: t.third !== false, sipsOn: !!t.sips, sips: t.sips || '3,2,1', wTarget: t.wTarget || 11
+  } : { id: null, name: '', game: '', preset: 'ko', s1: { type: 'ko', groups: 1, rounds: 1 }, fin: null, teamSize: 1, sel: allP, ...DEF, overall: true, teamMode: 'random', assign: {}, third: true, sipsOn: false, sips: '3,2,1', wTarget: 11 };
   formOpen = true;
   $('#main').innerHTML = formHtml();
   scrollTo(0, 0);
@@ -3037,6 +3050,7 @@ function formHtml() {
     ${F.fin ? `<div><label for="fAdv">Weiter pro ${F.s1.type === 'ffa' ? 'Lobby' : 'Gruppe'} <span class="hint">(Finale: ${Math.min(n, (F.fin.advance || 1) * grp)})</span></label><input id="fAdv" type="number" min="1" max="16" value="${F.fin.advance || 1}"></div>` : ''}
     ${F.fin && F.fin.type !== 'ko' ? `<div><label for="fFinR">${F.fin.type === 'ffa' ? 'Rennen im Finale' : 'Finale: wie oft gegeneinander'}</label><input id="fFinR" type="number" min="1" max="20" value="${F.fin.rounds || 1}"></div>` : ''}
    </div>
+   ${F.preset === 'watten' ? `<div class="two"><div><label for="fWT">Spiel auf <span class="hint">(für den Blindwatten-Tisch)</span></label><input id="fWT" type="number" min="5" max="50" value="${esc(F.wTarget)}"></div><div class="hint" style="align-self:end">Jedes Spiel kann man normal am Tisch spielen und das Ergebnis eintragen, oder direkt am Blindwatten-Tisch spielen. Dann wird das Ergebnis automatisch übernommen.</div></div>` : ''}
    <label for="fTeam">Teamgröße</label><select id="fTeam">${[1, 2, 3, 4, 5].map(k => opt(k, F.teamSize, k === 1 ? 'Jeder für sich' : `${k} gegen ${k} Teams`)).join('')}</select>
    ${F.teamSize > 1 ? teamsHtml() : ''}
    <label>Wer spielt mit? <span class="hint">${F.sel.length} ausgewählt → ${n} ${F.teamSize > 1 ? 'Teams' : 'Teilnehmer'}${F.teamSize > 1 && F.sel.length % F.teamSize ? ' (ein Team ist kleiner)' : ''}</span></label>
@@ -3072,6 +3086,7 @@ function readForm() {
   const th = document.getElementById('fThird'); if (th) F.third = th.checked;
   const so = document.getElementById('fSipsOn'); if (so) F.sipsOn = so.checked;
   if (v('fSips') !== undefined) F.sips = v('fSips');
+  if (v('fWT') !== undefined) F.wTarget = Math.max(5, Math.min(50, +v('fWT') || 11));
   if (F.s1.type === 'ko') { F.s1.groups = 1; F.fin = null }
 }
 function rerenderForm(noRead) { if (!noRead) readForm(); const y = scrollY; $('#main').innerHTML = formHtml(); scrollTo(0, y) }
@@ -3079,9 +3094,11 @@ function applyPreset(key) {
   F.preset = key;
   const p = E.PRESETS.find(p => p.key === key);
   if (!p.s1) return;
+  if (p.teamSize) { F.teamSize = p.teamSize; F.teamMode = 'manual' }
   const n = numEntries();
   F.s1 = { ...p.s1 }; F.fin = p.fin ? { ...p.fin } : null;
   if (key === 'grp-ko') F.s1.groups = Math.max(2, Math.min(4, Math.round(n / 4)));
+  if (key === 'watten') { F.s1.groups = Math.max(1, Math.min(4, Math.round(n / 4))); if (!F.game.trim()) F.game = 'Watten' }
   if (key === 'lobby') { F.s1.groups = Math.max(2, Math.ceil(n / 8)); F.fin.advance = Math.max(1, Math.floor(8 / F.s1.groups)) }
 }
 function teamsHtml() {
@@ -3107,6 +3124,7 @@ async function saveForm(redraw) {
     winPts: +F.winPts || 0, drawPts: +F.drawPts || 0, racePts: F.racePts, placePts: F.placePts === 'desc' ? '' : F.placePts, overall: F.overall, created: old ? old.created : Date.now()
   };
   t.third = F.third; t.sips = F.sipsOn ? F.sips : '';
+  if (F.preset === 'watten') t.wTarget = F.wTarget || 11;
   // Teams / Teilnehmer
   if (F.teamSize > 1 && F.teamMode === 'manual' && !redraw) {
     const n = numEntries();
@@ -3165,6 +3183,7 @@ function resultDlg(tid, mid) {
       <label for="sB">${eav(t, m.b)}${esc(bb)}</label><input id="sB" type="number" min="0" inputmode="numeric" value="${m.res ? esc(m.res.s[m.b]) : ''}"></div>
       <p class="err" id="rErr"></p>
       <div class="row"><button class="acc" type="submit">Speichern</button><button type="button" class="ghost" id="dClose">Abbrechen</button><span class="sp"></span>${m.res ? '<button type="button" class="del" id="rDel">Löschen</button>' : ''}</div>
+      ${wattOk(t, m) && !m.res && !DEMO ? `<div class="wtlink"><button type="button" class="ghost" id="wMatch">🃏 Am Blindwatten-Tisch spielen</button><span class="hint">Alle vier sitzen schon richtig, das Ergebnis (auf ${t.wTarget || 11}) wird automatisch eingetragen.</span></div>` : ''}
       ${m.res && m.res.by ? `<p class="hint" style="margin:0">Eingetragen von ${esc(m.res.by)}</p>` : ''}</form>`);
   }
 }
@@ -3177,6 +3196,30 @@ function raceDlg() {
     <div class="row"><button type="button" class="acc" id="raceSave" ${rest.length ? 'disabled' : ''}>Speichern</button><button type="button" class="ghost" id="raceReset">Zurücksetzen</button><button type="button" class="ghost" id="dClose">Abbrechen</button>
     ${m.res ? '<span class="sp"></span><button type="button" class="del" id="rDel">Löschen</button>' : ''}</div>
     ${m.res && m.res.by ? `<p class="hint" style="margin:0">Eingetragen von ${esc(m.res.by)}</p>` : ''}</div>`);
+}
+// ---------- Watt-Turnier: Spiel am Blindwatten-Tisch ----------
+const wattOk = (t, m) => t.preset === 'watten' && m.type === 'duel' && [m.a, m.b].every(id => { const e = t.entries.find(x => x.id === id); return e && e.members.length === 2 });
+function wTableId(tid, mid) { let h = 5381; for (const c of tid + '|' + mid) h = (h * 33 + c.charCodeAt(0)) >>> 0; return 'wt' + h.toString(36) + mid.length.toString(36) }
+async function wMatch() {
+  const { t, m } = cur;
+  if (!me()) { closeDlg(); return loginDlg() }
+  const id = wTableId(t.id, m.id);
+  closeDlg();
+  try {
+    const j = await (await fetch(`api/w/get?id=${encodeURIComponent(id)}&me=&v=-9`, { cache: 'no-store' })).json();
+    if (j.gone) {
+      const A = t.entries.find(e => e.id === m.a).members, B = t.entries.find(e => e.id === m.b).members;
+      const r = await wAct({ type: 'create', name: cut(`${t.name}: ${m.label}`, 40), target: t.wTarget || 11, seats: [A[0], B[0], A[1], B[1]], link: { tid: t.id, mid: m.id, a: m.a, b: m.b, tn: t.name } }, id);
+      if (!r.ok) return;
+    }
+    location.hash = 'w-' + id;
+  } catch { toast('Keine Verbindung') }
+}
+const wSaved = new Set();
+function wLinkResult(g) {
+  const L = g.link, t = L && S.tournaments[L.tid], r = L && S.results[L.tid + '__' + L.mid];
+  if (!t || !r || r.table !== g.id || wSaved.has(g.id)) return;
+  wSaved.add(g.id); afterResult(t, L.mid);
 }
 async function saveDuel(sa, sb) {
   const { t, m } = cur;
@@ -3205,6 +3248,7 @@ document.addEventListener('click', async e => {
   if (d.place) { order.push(d.place); return raceDlg() }
   if (d.unplace !== undefined) { order.splice(+d.unplace, 1); return raceDlg() }
   if (el.id === 'raceReset') { order = []; return raceDlg() }
+  if (el.id === 'wMatch') return wMatch();
   if (el.id === 'raceSave') { const { t, m } = cur; closeDlg(); await put('results', t.id + '__' + m.id, { order: [...order], by: pname(me()), at: Date.now() }); toast('Ergebnis gespeichert'); afterResult(t, m.id); return }
   if (el.id === 'rDel') { const { t, m } = cur; closeDlg(); await store.write([{ op: 'del', col: 'results', id: t.id + '__' + m.id }]); toast('Ergebnis gelöscht'); return }
   if (d.give) { sipCur = null; return giveDlg(d.give) }
@@ -3441,7 +3485,7 @@ function vTable() {
   const m = me(), mySeat = g.seats.indexOf(m), base = mySeat >= 0 ? mySeat : 0, h = g.hand;
   const sc = `<span class="wscore">${g.score[0]} : ${g.score[1]}</span>`;
   let o = back + `<div class="wbar" style="margin-top:8px"><h1 style="font-size:28px">${esc(g.name)}</h1><span class="sp"></span>${g.status !== 'wait' ? sc : ''}<span class="hint">auf ${g.target}</span></div>`;
-  o += `<div class="hint">Team A: ${esc(teamNames(g, 0))} · Team B: ${esc(teamNames(g, 1))}</div>`;
+  o += `<div class="hint">${g.link ? `🏆 Turnierspiel in <a href="#t-${esc(g.link.tid)}">${esc(g.link.tn || 'Turnier')}</a> · ` : ''}Team A: ${esc(teamNames(g, 0))} · Team B: ${esc(teamNames(g, 1))}</div>`;
   if (g.status === 'wait') {
     o += '<div class="card wpanel"><h3>Platz nehmen</h3><p class="hint">Gegenüber sitzt dein Partner. Plätze 1+3 sind Team A, 2+4 Team B.</p><div class="picks" style="grid-template-columns:repeat(2,1fr)">' +
       g.seats.map((p, i) => `<div style="display:grid;gap:4px"><button type="button" class="${p === m ? 'pri' : 'ghost'}" data-wsit="${i}" ${p && p !== m ? 'disabled' : ''}>Platz ${i + 1} · Team ${'AB'[i % 2]}<br><small>${p ? esc(WN(g, i)) : 'frei'}</small></button>${!p ? `<button type="button" class="ghost" data-wbot="${i}" style="min-height:36px;font-size:14px">+ Bot</button>` : WAT.isBot(p) ? `<button type="button" class="ghost" data-wunbot="${i}" style="min-height:36px;font-size:14px">Bot entfernen</button>` : ''}</div>`).join('') + '</div>';
@@ -3464,7 +3508,8 @@ function vTable() {
     }
     o += '<div class="card wpanel">' + (WT.busy || WT.q.length ? '<p class="hint">…</p>' : wPanel(g, h, mySeat)) + '</div>';
   }
-  if (g.status === 'over') o += `<div class="card wpanel"><h2 style="margin:0 0 8px">🏆 Team ${'AB'[g.winner]} gewinnt ${g.score[g.winner]}:${g.score[1 - g.winner]}!</h2><p>${esc(teamNames(g, g.winner))}</p><div class="row">${mySeat >= 0 ? '<button type="button" class="acc" data-wa="again">Nochmal spielen</button>' : ''}<a href="#watten">Zurück zu den Tischen</a><span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>`;
+  if (g.status === 'over' && g.link) { wLinkResult(g); o += `<div class="card wpanel"><h2 style="margin:0 0 8px">🏆 Team ${'AB'[g.winner]} gewinnt ${g.score[g.winner]}:${g.score[1 - g.winner]}!</h2><p>${esc(teamNames(g, g.winner))}</p><p class="hint">Turnierspiel: Das Ergebnis wurde automatisch in ${esc(g.link.tn || 'das Turnier')} eingetragen.</p><div class="row"><a href="#t-${esc(g.link.tid)}">→ Zum Turnier</a><span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>` }
+  else if (g.status === 'over') o += `<div class="card wpanel"><h2 style="margin:0 0 8px">🏆 Team ${'AB'[g.winner]} gewinnt ${g.score[g.winner]}:${g.score[1 - g.winner]}!</h2><p>${esc(teamNames(g, g.winner))}</p><div class="row">${mySeat >= 0 ? '<button type="button" class="acc" data-wa="again">Nochmal spielen</button>' : ''}<a href="#watten">Zurück zu den Tischen</a><span class="sp"></span><button type="button" class="del" id="wClose">Tisch schließen</button></div></div>`;
   if (g.status === 'play' && isAdmin()) o += '<div class="row" style="margin-top:12px"><span class="sp"></span><button type="button" class="del" id="wClose">Tisch löschen (Admin)</button></div>';
   o += '<h2>Verlauf</h2><ul class="wlog">' + g.log.slice(-10).reverse().map(l => `<li>${esc(l)}</li>`).join('') + '</ul>';
   return o;
