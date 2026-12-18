@@ -5,7 +5,8 @@ const crd=fs.readFileSync(p.join(S,'cards.js'),'utf8').replace("if (typeof modul
 const cas=fs.readFileSync(p.join(S,'cases.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = CASE;",'');
 const cim=fs.readFileSync(p.join(S,'caseimg.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = CASEIMG;",'');
 const qr=fs.readFileSync(p.join(S,'qr.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = QR;",'');
-const html=fs.readFileSync(p.join(S,'app.html'),'utf8').replace('/*ENGINE*/',()=>eng+'\n'+wat+'\n'+crd+'\n'+cas+'\n'+cim+'\n'+qr);
+const kc=['kcfaces.js','killcam.js'].map(n=>fs.readFileSync(p.join(S,n),'utf8').replace(/if \(typeof module !== 'undefined'\) module\.exports = \w+;/,'')).join('\n');
+const html=fs.readFileSync(p.join(S,'app.html'),'utf8').replace('/*ENGINE*/',()=>eng+'\n'+wat+'\n'+crd+'\n'+cas+'\n'+cim+'\n'+qr+'\n'+kc);
 fs.writeFileSync(p.join(D,'index.html'),html);
 fs.writeFileSync(p.join(D,'server.js'),fs.readFileSync(p.join(S,'server.js'),'utf8').replace('/*WATTEN*/',()=>wat));
 const psh=fs.readFileSync(p.join(S,'push.js'),'utf8').replace("if (typeof module !== 'undefined') module.exports = PUSH;",'');
