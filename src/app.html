@@ -1317,7 +1317,8 @@ function qrSvg(text, cls = '') {
   return `<svg class="${cls}" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR-Code: ${esc(text)}"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
-// Reihenfolge: Cartoon (2D) -> 3D mit Kamerafahrt -> 3D mit Gesichtern, dann wieder von vorn.
+// Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
+const KC_ORDER = [0, 2]; // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
 const KC = { el: null, stop: null, i: 0, force: false, off: false, gen: 0 };
 const kcWanted = () => view === 'beamer' && !KC.off && (KC.force || !bmRunning());
@@ -1325,11 +1326,11 @@ let kc3dP = null;
 const kc3dLoad = () => kc3dP || (kc3dP = window.KC3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/kc3d.js'; s.onload = () => window.KC3D ? res() : rej(); s.onerror = () => { kc3dP = null; rej() }; document.head.appendChild(s) }));
 const hasGL = (() => { let v; return () => v !== undefined ? v : (v = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()) })();
 function kcClip() {
-  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; KC.i = (KC.i + 1) % 3; kcClip() };
-  if (KC.i === 0 || !hasGL()) {
+  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC_ORDER[KC.i % KC_ORDER.length], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; KC.i = (KC.i + 1) % KC_ORDER.length; kcClip() };
+  if (clip === 0 || !hasGL()) {
     KILLCAM.load(KCFACES).then(() => { if (g === KC.gen) KC.stop = KILLCAM.play(cv, { loops: 1, onEnd: next }) });
   } else {
-    kc3dLoad().then(() => { if (g === KC.gen) KC.stop = KC3D.play(cv, KCFACES, { variant: KC.i, loops: 1, onEnd: next }) }, () => { if (g === KC.gen) { KC.i = 2; next() } });
+    kc3dLoad().then(() => { if (g === KC.gen) KC.stop = KC3D.play(cv, KCFACES, { variant: clip, loops: 1, onEnd: next }) }, () => { if (g === KC.gen) next() });
   }
 }
 function kcSync() {
