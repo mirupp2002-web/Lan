@@ -51,3 +51,8 @@ for(let k=0;k<50;k++){
 r=W.trickExtras(T(['G-7','H-9','G-K','E-8']),'8','S');assert.equal(r.winner,2);assert.deepEqual(r.extras,[]);
 r=W.trickExtras(T(['G-7','G-K','H-9','E-8']),'8','S');assert.equal(r.winner,1);assert.deepEqual(r.extras.map(x=>x.type),['krit']);
 console.log('bots ok');
+// Abheben: Karte aussuchen, liegt offen (nicht in einer Hand), alle sehen sie
+{const g=W.newTable('c','c',11,0);const ps={};['a','b','c','d'].forEach((p,i)=>{W.act(g,{type:'sit',seat:i},p,ps)});W.act(g,{type:'start'},'a',ps);
+ const cu=g.seats[W.cutter(g)],pick=g.hand.deck[7];W.act(g,{type:'cut',idx:7},cu,ps);if(g.hand.phase==='keep')W.act(g,{type:'keep',keep:false},cu,ps);
+ if(g.hand.cut!==pick)throw new Error('falsche Karte');if(g.hand.hands.flat().includes(pick))throw new Error('Karte in Hand');
+ if(g.hand.hands.some(x=>x.length!==5))throw new Error('Hand nicht 5');if(W.view(g,g.seats[(W.cutter(g)+1)%4]).hand.cut!==pick)throw new Error('nicht offen');console.log('abheben ok')}

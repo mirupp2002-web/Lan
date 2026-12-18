@@ -990,6 +990,13 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
  .qrp{min-height:0;padding:0}.qrp-sheet{box-shadow:none;max-width:none;padding:10mm 0}
  .qrp-code{width:120mm}
 }
+:root[data-look] .wcut{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:440px;margin:10px auto 0}
+:root[data-look] .wcut button{padding:0;min-height:0;background:none;border:0;border-radius:6px;aspect-ratio:2/3;cursor:pointer;transition:transform .15s}
+:root[data-look] .wcut button:hover:not(:disabled){transform:translateY(-5px)}:root[data-look] .wcut button.pick{transform:translateY(-8px) scale(1.12);outline:3px solid var(--acc,#e9c75a)}
+:root[data-look] .wcut .bk,:root[data-look] .wcut svg{display:block;width:100%;height:100%}
+:root[data-look] .wt .mid .wcutc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none}
+:root[data-look] .wt .mid .wcutc .kc{width:46px;height:69px;transform:rotate(90deg);opacity:.95}
+:root[data-look] .wt .mid .wcutc em{font-style:normal;font-size:11px;background:rgba(0,0,0,.55);color:#fff;padding:1px 6px;border-radius:8px;margin-top:-6px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1396,7 +1403,9 @@ const WAT = (() => {
 
   function deal(g) {
     const h = g.hand, d = h.deck;
-    if (h.kept) { d.splice(d.indexOf(h.cut), 1); h.hands[cutter(g)].push(h.cut); h.known[cutter(g)] = 0 }
+    // Die abgehobene Karte kommt aus dem Stapel: behalten -> in die Hand des Abhebers, sonst bleibt sie offen auf dem Tisch liegen.
+    if (h.cut) d.splice(d.indexOf(h.cut), 1);
+    if (h.kept) { h.hands[cutter(g)].push(h.cut); h.known[cutter(g)] = 0 }
     for (let s = 0; s < 4; s++) { const seat = (g.dealer + 1 + s) % 4; while (h.hands[seat].length < 5) h.hands[seat].push(d.shift()) }
     h.deck = [];
     h.phase = 'schlag';
@@ -1448,16 +1457,17 @@ const WAT = (() => {
     switch (a.type) {
       case 'cut': {
         if (h.phase !== 'cut' || seat !== cutter(g)) return 'Du bist nicht dran mit Abheben.';
-        h.deck = shuffle(h.deck, rnd);
-        h.cut = h.deck[h.deck.length - 1];
+        // Der Abheber sucht sich eine der 32 verdeckten Karten aus (ohne Angabe: zufällig).
+        const i = Number.isInteger(a.idx) && a.idx >= 0 && a.idx < h.deck.length ? a.idx : Math.floor(rnd() * h.deck.length);
+        h.cut = h.deck[i];
         if (isKrit(h.cut)) { h.phase = 'keep'; return null }
-        logIt(g, `${nm(seat)} hat abgehoben.`); deal(g); return null;
+        logIt(g, `${nm(seat)} hat ${cardName(h.cut)} abgehoben.`); ev(g, { t: 'cut', seat, c: h.cut, kept: false }); deal(g); return null;
       }
       case 'keep': {
         if (h.phase !== 'keep' || seat !== cutter(g)) return 'Nicht möglich.';
         h.kept = !!a.keep;
-        logIt(g, h.kept ? `${nm(seat)} hat einen Krit abgehoben und behält ihn!` : `${nm(seat)} hat abgehoben.`);
-        deal(g); return null;
+        logIt(g, h.kept ? `${nm(seat)} hat ${cardName(h.cut)} abgehoben und behält den Krit!` : `${nm(seat)} hat ${cardName(h.cut)} abgehoben und lässt ihn liegen.`);
+        ev(g, { t: 'cut', seat, c: h.cut, kept: h.kept }); deal(g); return null;
       }
       case 'schlag': {
         if (h.phase !== 'schlag' || seat !== vorhand(g)) return 'Du sagst den Schlag nicht an.';
@@ -1516,7 +1526,7 @@ const WAT = (() => {
       const h = g.hand, who = { cut: cutter(g), keep: cutter(g), schlag: vorhand(g), trumpf: g.dealer, play: h.turn }[h.phase];
       if (who === undefined || !isBot(g.seats[who])) return;
       const id = g.seats[who];
-      const a = h.phase === 'cut' ? { type: 'cut' } : h.phase === 'keep' ? { type: 'keep', keep: true }
+      const a = h.phase === 'cut' ? { type: 'cut', idx: Math.floor(rnd() * 32) } : h.phase === 'keep' ? { type: 'keep', keep: true }
         : h.phase === 'schlag' ? { type: 'schlag', rank: RANKS[Math.floor(rnd() * 8)] }
         : h.phase === 'trumpf' ? { type: 'trumpf', suit: SUITS[Math.floor(rnd() * 4)] }
         : { type: 'play', slot: h.hands[who].findIndex(Boolean) };
@@ -1535,7 +1545,7 @@ const WAT = (() => {
     return true;
   }
 
-  // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte und der abgehobenen Karte des Abhebers.
+  // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte. Die abgehobene Karte sehen alle.
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
     const v = { ...g, hand: null };
@@ -1544,7 +1554,7 @@ const WAT = (() => {
       v.hand = {
         phase: h.phase, st: h.st, schlag: h.phase === 'end' ? h.schlag : null, trumpf: h.phase === 'end' ? h.trumpf : null, turn: h.turn, trick: h.trick, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
         slots: h.hands.map((cs, s) => cs.map((c, i) => c ? (s === seat && h.known[s] === i ? c : 1) : 0)),
-        cut: seat === cutter(g) && h.cut ? h.cut : null,
+        cut: h.cut || null, // die abgehobene Karte liegt offen, alle sehen sie
         cutter: cutter(g), vorhand: vorhand(g)
       };
     }
@@ -3326,7 +3336,11 @@ const wBase = () => { const s = WT.g.seats.indexOf(me()); return s >= 0 ? s : 0 
 const wPos = s => (s - wBase() + 4) % 4;
 function wMidHtml() {
   const d = WT.disp;
-  return d.trick.map(x => `<span class="tc${wPos(x.seat)}" data-tseat="${x.seat}">${kcard(x.c, x.seat === d.win ? 'win' : '')}</span>`).join('') + (d.label ? `<div class="wlabel">${esc(d.label)}</div>` : '');
+  const h = WT.g && WT.g.hand;
+  // Abgehobene Karte liegt offen quer in der Mitte (behaltene Krit nur bis zum Ausspielen).
+  const open = h && h.cut && h.phase !== 'cut' && h.phase !== 'keep' && (!h.kept || h.phase === 'schlag' || h.phase === 'trumpf')
+    ? `<span class="wcutc" title="Abgehoben${h.kept ? ', behalten von ' + esc(WN(WT.g, h.cutter)) : ''}">${kcard(h.cut)}<em>${h.kept ? 'behält ' + esc(WN(WT.g, h.cutter)) : 'abgehoben'}</em></span>` : '';
+  return open + d.trick.map(x => `<span class="tc${wPos(x.seat)}" data-tseat="${x.seat}">${kcard(x.c, x.seat === d.win ? 'win' : '')}</span>`).join('') + (d.label ? `<div class="wlabel">${esc(d.label)}</div>` : '');
 }
 function wDelta(el, target) {
   const a = el.getBoundingClientRect(), b = target.getBoundingClientRect();
@@ -3376,6 +3390,7 @@ async function wRun() {
         continue;
       }
       if (e.t === 'extra') { if (!fast) await wPopup(`<div class="pbig">+1</div><p><b>Team ${'AB'[e.team]}</b> (${esc(teamNames(WT.g, e.team))})</p><p>${esc(e.text)}</p>`, 2600); continue }
+      if (e.t === 'cut') { if (!fast) await wPopup(`<p class="hint" style="margin:0">${esc(WN(WT.g, e.seat))} hat abgehoben</p><div style="margin:10px 0">${kcard(e.c)}</div><div class="pbig" style="font-size:22px">${esc(WAT.cardName(e.c))}</div><p class="hint">${e.kept ? 'Krit behalten!' : 'Liegt offen auf dem Tisch.'}</p>`, 2600); continue }
       if (e.t === 'ansage') { await wPopup(`<p class="hint" style="margin:0">${esc(WN(WT.g, e.seat))} sagt an</p><div class="pbig">${esc(e.what)}: ${esc(e.v)}</div><p class="hint">Gut merken, das wird nicht mehr angezeigt!</p>`, 0); continue }
     }
   } finally { WT.busy = false }
@@ -3384,7 +3399,7 @@ async function wRun() {
 
 function vWatten() {
   let h = `<div class="ph"><div class="kick">Kartenspiel · 2 gegen 2</div><h1>Blindwatten</h1>
-  <p>Watten zu viert, 2 gegen 2, aber blind: Deine Karten liegen verdeckt vor dir, du tippst einfach auf eine. Nur die abgehobene Karte darf der Abheber anschauen.</p></div>`;
+  <p>Watten zu viert, 2 gegen 2, aber blind: Deine Karten liegen verdeckt vor dir, du tippst einfach auf eine. Der Abheber sucht sich eine Karte aus, die dann offen für alle auf dem Tisch liegt.</p></div>`;
   if (DEMO) return h + '<p class="empty">Blindwatten geht nur auf der echten Seite (online), nicht in der Vorschau.</p>';
   h += `<h2>Neuer Tisch</h2><form id="fWNew" class="card row"><input id="wName" placeholder="Name, z. B. Tisch 1" style="flex:2" maxlength="40"><label for="wTarget" style="margin:0">Spiel auf</label><input id="wTarget" type="number" min="5" max="50" value="11" style="width:90px;flex:0 0 90px"><button class="acc" type="submit">Tisch aufmachen</button></form>`;
   h += '<h2>Tische</h2>';
@@ -3436,9 +3451,9 @@ function vTable() {
 }
 function wPanel(g, h, my) {
   const W = WAT, nm = s => esc(WN(g, s));
-  const cutInfo = h.cut && h.phase !== 'keep' ? `<p class="hint" style="margin:8px 0 0">Du hast abgehoben: ${W.cardName(h.cut)}${h.kept ? ' (behalten)' : ''}</p>` : '';
+  const cutInfo = h.cut && h.phase !== 'keep' ? `<p class="hint" style="margin:8px 0 0">${my === h.cutter ? 'Du hast' : nm(h.cutter) + ' hat'} abgehoben: ${W.cardName(h.cut)}${h.kept ? ' (behalten)' : ' (liegt offen)'}</p>` : '';
   switch (h.phase) {
-    case 'cut': return my === h.cutter ? '<h3>Du hebst ab</h3><p class="hint">Du darfst die abgehobene Karte anschauen. Ist es ein Krit, darfst du ihn behalten.</p><button type="button" class="acc" data-wa="cut">Abheben</button>' : `<p>${nm(h.cutter)} hebt ab …</p>`;
+    case 'cut': return my === h.cutter ? '<h3>Du hebst ab</h3><p class="hint">Such dir eine der 32 Karten aus. Sie wird aufgedeckt und liegt dann offen für alle auf dem Tisch. Ist es ein Krit, darfst du ihn behalten.</p><div class="wcut">' + Array.from({ length: 32 }, (_, i) => `<button type="button" data-wcut="${i}" aria-label="Karte ${i + 1}"><span class="bk">${CARDS.BACK}</span></button>`).join('') + '</div>' : `<p>${nm(h.cutter)} sucht sich eine Karte zum Abheben aus …</p>`;
     case 'keep': return my === h.cutter ? `<h3>Ein Krit!</h3><div class="row">${kcard(h.cut)}<span>${W.cardName(h.cut)}</span></div><div class="row" style="margin-top:12px"><button type="button" class="acc" data-wkeep="1">Behalten</button><button type="button" class="ghost" data-wkeep="0">Liegen lassen</button></div>` : `<p>${nm(h.cutter)} hat abgehoben und überlegt …</p>`;
     case 'schlag': return (my === h.vorhand ? '<h3>Sag den Schlag an</h3><p class="hint">Blind geraten, viel Glück.</p><div class="picks">' + W.RANKS.map(r => `<button type="button" class="ghost" data-wschlag="${r}">${W.RANK_NAME[r]}</button>`).join('') + '</div>' : `<p>${nm(h.vorhand)} sagt den Schlag an …</p>`) + cutInfo;
     case 'trumpf': return (my === g.dealer ? '<h3>Sag den Trumpf an</h3><div class="picks">' + W.SUITS.map(s => `<button type="button" class="ghost" data-wtrumpf="${s}">${W.SUIT_NAME[s]}</button>`).join('') + '</div>' : `<p>${nm(g.dealer)} sagt den Trumpf an …</p>`) + cutInfo;
@@ -3458,6 +3473,7 @@ document.addEventListener('click', async e => {
   if (d.wa) return wAct({ type: d.wa });
   if (d.wbot) return wAct({ type: 'bot', seat: +d.wbot });
   if (d.wunbot) return wAct({ type: 'unbot', seat: +d.wunbot });
+  if (d.wcut !== undefined) { el.classList.add('pick'); document.querySelectorAll('[data-wcut]').forEach(b => b.disabled = true); return wAct({ type: 'cut', idx: +d.wcut }) }
   if (d.wkeep) return wAct({ type: 'keep', keep: d.wkeep === '1' });
   if (d.wschlag) return wAct({ type: 'schlag', rank: d.wschlag });
   if (d.wtrumpf) return wAct({ type: 'trumpf', suit: d.wtrumpf });
