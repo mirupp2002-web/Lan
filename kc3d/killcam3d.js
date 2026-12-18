@@ -7,18 +7,25 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 
-const D = 20;
 const HW = 1920, HH = 1080;
-// ---------- Ablauf ----------
-const SHOT = [4.0, 5.75, 7.5, 9.25, 10.8];
-const AIM0 = [3.2, 4.25, 6.0, 7.75, 9.6];
-const IMPACT = 12.6;          // Thorsten-Kugel schlägt ein (Bullet-Cam davor)
-const ACE = 13.2, FINAL = 15.0;
+// ---------- Ablauf (Version 1: Kamerafahrt, Version 2: Gesichter in Nahaufnahme) ----------
+const TLS = {
+  1: { v: 1, D: 20, SHOT: [4.0, 5.75, 7.5, 9.25, 10.8], AIM0: [3.2, 4.25, 6.0, 7.75, 9.6], IMPACT: 12.6, ACE: 13.2, FINAL: 15.0, aimDur: .55, fallDur: 1.0 },
+  2: { v: 2, D: 24, SHOT: [3.85, 6.45, 9.05, 11.65, 14.6], AIM0: [3.4, 6.0, 8.6, 11.2, 14.2], IMPACT: 16.6, ACE: 17.2, FINAL: 19.0, aimDur: .25, fallDur: 2.4 },
+};
+let D, SHOT, AIM0, IMPACT, ACE, FINAL, TLc;
+const useTL = v => { TLc = TLS[v] || TLS[1]; ({ D, SHOT, AIM0, IMPACT, ACE, FINAL } = TLc) };
+useTL(1);
+// Version 2: Fenster für Gesichts-Nahaufnahmen (vor dem Schuss) und Treffer-Nahaufnahmen
+const spotWin = i => [AIM0[i] - (i < 4 ? 1.0 : 1.4), AIM0[i]];
+const hitWin = i => [SHOT[i] + .1, SHOT[i] + 1.15];
+const inWin = (t, w, e = .12) => cl((t - w[0]) / e) * (1 - cl((t - w[1]) / e));
 const MICHI = { id: 'michi', name: 'Michi', pos: [0, 0, 0] };
 const VICT = [
   { id: 'xari', name: 'Xari', pos: [5.2, 0, 9.7] },
-  { id: 'loises', name: 'Loises', pos: [-8.3, 0, 15] },
+  { id: 'loises', name: 'Loises', pos: [-6.9, 0, 15] },
   { id: 'lugga', name: 'Lugga', pos: [2.5, 1.2, 18] },
   { id: 'rupp', name: 'Rupp', pos: [10.5, 0, 14] },
   { id: 'thorsten', name: 'Thorsten Reichart', pos: [-1.5, 1.0, 23.5] },
@@ -155,7 +162,8 @@ function gunMesh(ct, mats) {
   add(new THREE.BoxGeometry(.03, .025, .12), dark, 0, .06, .08);
   return g;
 }
-function makeChar(faceTex, team, mats, headScale = 1.3) {
+function makeChar(face, team, mats, headScale = 1.3) {
+  const faceTex = face && face.tex;
   const P = TEAM[team], ct = team === 'ct';
   const m = c => new THREE.MeshStandardMaterial({ color: c, roughness: .9, map: mats.fabric });
   const pants = m(P.pants), jacket = m(P.jacket), vest = m(P.vest), glove = new THREE.MeshStandardMaterial({ color: P.glove, roughness: .7 }), boot = new THREE.MeshStandardMaterial({ color: P.boot, roughness: .6 }), sleeve = m(P.sleeve);
@@ -165,6 +173,8 @@ function makeChar(faceTex, team, mats, headScale = 1.3) {
     const g = new THREE.Group(); g.position.set(x, .92, 0);
     g.add(limb(V3(0, 0, 0), V3(0, -.42, .03), .085, pants), limb(V3(0, -.42, .03), V3(0, -.82, -.02), .075, pants));
     const b = new THREE.Mesh(new THREE.BoxGeometry(.13, .11, .28), boot); b.position.set(0, -.87, .05); b.castShadow = true; g.add(b);
+    const toe = new THREE.Mesh(new THREE.SphereGeometry(.068, 10, 8), boot); toe.scale.set(1, .8, 1); toe.position.set(0, -.86, .17); g.add(toe);
+    const kp = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8), mats.pad); kp.scale.set(1.1, 1.2, .6); kp.position.set(0, -.42, .09); g.add(kp);
     return g;
   };
   parts.legL = leg(.11); parts.legR = leg(-.11); fall.add(parts.legL, parts.legR);
@@ -175,13 +185,25 @@ function makeChar(faceTex, team, mats, headScale = 1.3) {
   const vm = new THREE.Mesh(new THREE.BoxGeometry(.4, .4, .28), vest); vm.position.y = .3; vm.castShadow = true; torso.add(vm);
   for (let i = 0; i < 3; i++) { const p = new THREE.Mesh(new THREE.BoxGeometry(.1, .12, .06), vest); p.position.set(-.12 + i * .12, .2, .16); torso.add(p) }
   if (ct) { const patch = new THREE.Mesh(new THREE.BoxGeometry(.12, .04, .01), new THREE.MeshStandardMaterial({ color: 0x9fb4cc })); patch.position.set(.1, .42, .145); torso.add(patch) }
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.06, .065, .14, 10), mats.skin); neck.position.y = .58; torso.add(neck);
+  const skinMat = new THREE.MeshStandardMaterial({ color: face ? face.skin : 0xc49274, roughness: .7 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: face ? face.hair : 0x2c2219, roughness: .85 });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.06, .068, .16, 14), skinMat); neck.position.y = .57; torso.add(neck);
+  // Gurte, Gürtel, Taschen, Kragen
+  const strapM = new THREE.MeshStandardMaterial({ color: 0x1e1c19, roughness: .8 });
+  for (const x of [-.12, .12]) { const st = new THREE.Mesh(new THREE.BoxGeometry(.045, .42, .02), strapM); st.position.set(x, .32, .145); st.rotation.z = x * .4; torso.add(st) }
+  const belt = new THREE.Mesh(new THREE.BoxGeometry(.4, .06, .27), strapM); belt.position.y = .02; torso.add(belt);
+  const buckle = new THREE.Mesh(new THREE.BoxGeometry(.06, .045, .01), new THREE.MeshStandardMaterial({ color: 0x8a8a80, metalness: .9, roughness: .3 })); buckle.position.set(0, .02, .14); torso.add(buckle);
+  for (const x of [-.15, .15]) { const pch = new THREE.Mesh(new THREE.BoxGeometry(.08, .1, .07), vest); pch.position.set(x, -.02, .13); torso.add(pch) }
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(.085, .03, 8, 16), jacket); collar.rotation.x = Math.PI / 2; collar.position.y = .52; torso.add(collar);
   // Kopf: Hinterkopf + gewölbtes Gesichtsfoto vorne
   const head = new THREE.Group(); head.position.y = .76; head.scale.setScalar(headScale); upper.add(head); parts.head = head;
-  const hb = new THREE.Mesh(new THREE.SphereGeometry(.125, 24, 18), mats.hair); hb.scale.set(1, 1.2, 1.05); hb.castShadow = true; head.add(hb);
-  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: .75, emissive: 0xffffff, emissiveMap: faceTex, emissiveIntensity: .32 });
-  const fg = new THREE.SphereGeometry(.128, 32, 24, Math.PI / 2 - 1.05, 2.1, .22, 2.25);
-  const fm = new THREE.Mesh(fg, faceMat); fm.scale.set(1, 1.2, 1.05); head.add(fm); parts.faceMat = faceMat;
+  const hb = new THREE.Mesh(new THREE.SphereGeometry(.122, 32, 24), skinMat); hb.scale.set(1, 1.2, 1.05); hb.castShadow = true; head.add(hb);
+  const hairTop = new THREE.Mesh(new THREE.SphereGeometry(.126, 32, 16, 0, Math.PI * 2, 0, 1.05), hairMat); hairTop.scale.set(1, 1.2, 1.05); head.add(hairTop);
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(.125, 32, 16, Math.PI - .5, Math.PI + 1.0, 0, 2.05), hairMat); hairBack.scale.set(1, 1.2, 1.05); head.add(hairBack);
+  for (const x of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(.028, 10, 8), skinMat); ear.scale.set(.5, 1, .8); ear.position.set(x * .123, -.01, 0); head.add(ear) }
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, roughness: .6, emissive: 0xffffff, emissiveMap: faceTex, emissiveIntensity: .22, transparent: true, depthWrite: false });
+  const fg = new THREE.SphereGeometry(.13, 40, 32, Math.PI / 2 - 1.15, 2.3, .16, 2.4);
+  const fm = new THREE.Mesh(fg, faceMat); fm.scale.set(1, 1.2, 1.05); fm.renderOrder = 2; head.add(fm); parts.faceMat = faceMat;
   // Arme + Waffe (Zielhaltung)
   const arms = new THREE.Group(); arms.position.y = .45; upper.add(arms); parts.arms = arms;
   const gun = gunMesh(ct, mats); gun.position.set(-.07, -.08, .3); arms.add(gun); parts.gun = gun;
@@ -203,15 +225,14 @@ function makeChar(faceTex, team, mats, headScale = 1.3) {
 
 // ---------- Szene ----------
 function buildWorld(scene, mats) {
-  const stone = new THREE.MeshStandardMaterial({ map: tex(sandstoneTex('#cfae78', 3)), roughness: .95 });
-  const stone2 = new THREE.MeshStandardMaterial({ map: tex(sandstoneTex('#c59f69', 5)), roughness: .95 });
-  const stone3 = new THREE.MeshStandardMaterial({ map: tex(sandstoneTex('#d8bd8d', 6, false)), roughness: .95 });
+  const sm = (base, seed, brick = true) => { const c = sandstoneTex(base, seed, brick); return new THREE.MeshStandardMaterial({ map: tex(c), normalMap: normalTex(c, 3), normalScale: new THREE.Vector2(1.2, 1.2), roughness: .95 }) };
+  const stone = sm('#cfae78', 3), stone2 = sm('#c59f69', 5), stone3 = sm('#d8bd8d', 6, false);
   const trim = new THREE.MeshStandardMaterial({ map: tex(sandstoneTex('#b8935c', 8, false)), roughness: .9 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x241b13, roughness: 1 });
-  const crate = new THREE.MeshStandardMaterial({ map: tex(crateTex()), roughness: .85 });
+  const cc = crateTex(), crate = new THREE.MeshStandardMaterial({ map: tex(cc), normalMap: normalTex(cc, 4), roughness: .85 });
   const plank = new THREE.MeshStandardMaterial({ map: tex(woodTex(11)), roughness: .85 });
-  const gtex = tex(groundTex(), 1); gtex.repeat.set(30, 30);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: gtex, roughness: 1 }));
+  const gc = groundTex(), gtex = tex(gc, 1); gtex.repeat.set(30, 30);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: gtex, normalMap: normalTex(gc, 2, 30), roughness: 1 }));
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   const add = (...ms) => ms.forEach(m => scene.add(m));
   // Linkes Gebäude mit Torbogen (Fassade bei x = -8, schaut zum Spot)
@@ -360,7 +381,8 @@ function drawHud(ctx, t, imgs, cin) {
   const slow = slowAmt(t);
   if (slow > .05) { ctx.globalAlpha = slow; ctx.textAlign = 'center'; ctx.font = `700 30px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText('◀◀  ZEITLUPE  ×0.1', W / 2, H - 150 - cin * 40); ctx.globalAlpha = 1 }
   // Intro-Titel
-  if (t < 3.2) {
+  if (TLc.v === 2) nameCards(ctx, t, imgs);
+  if (t < 3.2 && TLc.v === 1) {
     const a = cl(t / .5) * (1 - cl((t - 2.6) / .5));
     ctx.globalAlpha = a; ctx.textAlign = 'left'; ctx.font = `900 74px ${FONT}`; ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 18;
     ctx.fillText('KILLCAM', 120, H - 230); ctx.font = `700 34px ${FONT}`; ctx.fillStyle = '#e8c15a'; ctx.fillText('A-SPOT  ·  RUNDE 30  ·  1 GEGEN 5', 124, H - 170); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
@@ -395,10 +417,60 @@ function drawHud(ctx, t, imgs, cin) {
   }
   ctx.restore();
 }
-function slowAmt(t) { return cl((t - SHOT[4] + .1) / .2) * (1 - cl((t - IMPACT - 1.8) / .6)) }
+function nameCards(ctx, t, imgs) {
+  const cards = [[-.1, spotWin(0)[0] - .05, MICHI, 'DER SCHÜTZE', '1 GEGEN 5']];
+  VICT.forEach((v, i) => cards.push([spotWin(i)[0] + .1, spotWin(i)[1] - .05, v, i < 4 ? 'GEGNER ' + (i + 1) + ' VON 5' : 'LETZTER GEGNER', i < 4 ? 'CT · IM VISIER' : 'CT · GLEICH VORBEI']));
+  for (const [a, b, p, sub, sub2] of cards) {
+    const k = eOut((t - a) / .3) * (1 - cl((t - b) / .2)); if (k <= 0) continue;
+    ctx.save(); ctx.globalAlpha = k; const x = 110 - (1 - k) * 80, y = HH - 330;
+    ctx.fillStyle = 'rgba(8,8,10,.7)'; rr(ctx, x, y, 720, 170, 12); ctx.fill();
+    ctx.fillStyle = p === MICHI ? '#e8c15a' : '#5a8fd8'; ctx.fillRect(x, y, 10, 170);
+    avatar(ctx, imgs[p.id], x + 95, y + 85, 62, 74);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `700 26px ${FONT}`; ctx.fillStyle = p === MICHI ? '#e8c15a' : '#7fb4ff'; ctx.fillText(sub, x + 185, y + 45);
+    ctx.font = `900 ${p.name.length > 12 ? 46 : 64}px ${FONT}`; ctx.fillStyle = '#fff'; ctx.fillText(p.name.toUpperCase(), x + 183, y + 98);
+    ctx.font = `700 22px ${FONT}`; ctx.fillStyle = '#bbb'; ctx.fillText(sub2, x + 185, y + 145);
+    ctx.restore();
+  }
+}
+function slowAmt(t) {
+  let s = cl((t - SHOT[4] + .1) / .2) * (1 - cl((t - IMPACT - 1.8) / .6));
+  if (TLc.v === 2) for (let i = 0; i < 4; i++) s = Math.max(s, inWin(t, spotWin(i)) * .7, inWin(t, hitWin(i)) * .8);
+  return s;
+}
+function cinAmt(t) {
+  if (TLc.v === 1) return cl(1 - (t - 2.8) / .4) + cl((t - FINAL) / .5);
+  let c = Math.max(cl(1 - (t - spotWin(0)[0] + .1) / .3), cl((t - FINAL) / .5));
+  for (let i = 0; i < 5; i++) c = Math.max(c, inWin(t, spotWin(i), .15));
+  return cl(c);
+}
 
 // ---------- Hauptobjekt ----------
+// Foto -> Textur mit weichem Rand, dazu Haut- und Haarfarbe aus dem Bild
+function prepFace(img) {
+  const w = 256, h = 320, c = mkCanvas(w, h), g = c.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  const avg = (x0, y0, x1, y1) => { const d = g.getImageData(x0 * w, y0 * h, (x1 - x0) * w, (y1 - y0) * h).data; let r = 0, gg = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++ } return new THREE.Color(`rgb(${r / n | 0},${gg / n | 0},${b / n | 0})`) };
+  const skin = avg(.25, .5, .4, .62).lerp(avg(.6, .5, .75, .62), .5), hair = avg(.35, .02, .65, .1);
+  g.globalCompositeOperation = 'destination-in';
+  g.save(); g.translate(w / 2, h / 2); g.scale(1, h / w);
+  const gr = g.createRadialGradient(0, 0, w * .3, 0, 0, w * .5); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.75, 'rgba(0,0,0,.85)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(-w, -w, w * 2, w * 2); g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { tex: t, skin, hair };
+}
+// Höhenbild -> Normal-Map für Relief
+function normalTex(src, strength = 2.5, rep = 1) {
+  const w = src.width, h = src.height, d = src.getContext('2d').getImageData(0, 0, w, h).data, c = mkCanvas(w, h), g = c.getContext('2d'), o = g.createImageData(w, h);
+  const L = (x, y) => { x = (x + w) % w; y = (y + h) % h; const i = (y * w + x) * 4; return (d[i] + d[i + 1] + d[i + 2]) / 765 };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (L(x + 1, y) - L(x - 1, y)) * strength, dy = (L(x, y + 1) - L(x, y - 1)) * strength, n = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    o.data[i] = (-dx * n * .5 + .5) * 255; o.data[i + 1] = (dy * n * .5 + .5) * 255; o.data[i + 2] = (n * .5 + .5) * 255; o.data[i + 3] = 255;
+  }
+  g.putImageData(o, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); return t;
+}
 function create(opts = {}) {
+  const variant = opts.variant || 1; useTL(variant);
   const faces = opts.faces || {}, W = opts.width || HW, H = opts.height || HH;
   const glc = mkCanvas(W, H), out = opts.canvas || mkCanvas(W, H), octx = out.getContext('2d');
   out.width = W; out.height = H;
@@ -410,10 +482,14 @@ function create(opts = {}) {
   const camera = new THREE.PerspectiveCamera(50, W / H, .05, 900);
   const sunDir = V3(-22, 30, -26).normalize();
   buildSky(scene, sunDir);
+  // Umgebungslicht aus dem Himmel (weichere, realistischere Beleuchtung)
+  const skyScene = new THREE.Scene(); buildSky(skyScene, sunDir);
+  const gnd = new THREE.Mesh(new THREE.CircleGeometry(300, 16), new THREE.MeshBasicMaterial({ color: 0x9c7c52 })); gnd.rotation.x = -Math.PI / 2; gnd.position.y = -2; skyScene.add(gnd);
+  const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(skyScene, .04).texture; scene.environmentIntensity = .55; pmrem.dispose();
   const sun = new THREE.DirectionalLight(0xffe2b8, 3.2); sun.position.copy(sunDir).multiplyScalar(60); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -35, right: 35, top: 35, bottom: -35, near: 10, far: 160 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
   sun.target.position.set(2, 0, 12); scene.add(sun, sun.target);
-  scene.add(new THREE.HemisphereLight(0xbcd4f0, 0x9c7a4e, 1.1));
+  scene.add(new THREE.HemisphereLight(0xbcd4f0, 0x9c7a4e, .7));
   const fill = new THREE.PointLight(0xffe0c0, 0, 8, 1.5); scene.add(fill);
   const muzzleLight = new THREE.PointLight(0xffb060, 0, 14, 2); scene.add(muzzleLight);
   const popLight = new THREE.PointLight(0xffe8b0, 0, 25, 1.5); scene.add(popLight);
@@ -421,12 +497,16 @@ function create(opts = {}) {
     fabric: tex(fabricTex(), 2), skin: new THREE.MeshStandardMaterial({ color: 0xc49274, roughness: .8 }),
     hair: new THREE.MeshStandardMaterial({ color: 0x2c2219, roughness: .9 }), wood: new THREE.MeshStandardMaterial({ map: tex(woodTex(3)), roughness: .6 }),
     bag: new THREE.MeshStandardMaterial({ color: 0xa48c64, roughness: 1, map: null }),
+    pad: new THREE.MeshStandardMaterial({ color: 0x1f1f1d, roughness: .6 }),
   };
   buildWorld(scene, mats);
   const faceTex = {}, imgs = {};
-  for (const [k, img] of Object.entries(faces)) { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; faceTex[k] = t; imgs[k] = img }
-  const michi = makeChar(faceTex.michi, 't', mats, 1.18); michi.root.position.set(...MICHI.pos); scene.add(michi.root);
+  for (const [k, img] of Object.entries(faces)) { faceTex[k] = prepFace(img); imgs[k] = img }
+  const michi = makeChar(faceTex.michi, 't', mats, 1.2); michi.root.position.set(...MICHI.pos); scene.add(michi.root);
   const vic = VICT.map(v => { const c = makeChar(faceTex[v.id], 'ct', mats, 1.45); c.root.position.set(...v.pos); scene.add(c.root); return c });
+  // weicher Kontaktschatten unter den Füßen
+  const aoMat = new THREE.MeshBasicMaterial({ map: glowTex('rgba(0,0,0,.55)', 'rgba(0,0,0,.3)'), transparent: true, depthWrite: false });
+  for (const c of [michi, ...vic]) { const ao = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), aoMat); ao.rotation.x = -Math.PI / 2; ao.position.y = .012; c.root.add(ao); c.parts.ao = ao }
   // Effekte
   const add = (tx, color, blend = THREE.AdditiveBlending) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, color, transparent: true, blending: blend, depthWrite: false, fog: false })); s.visible = false; scene.add(s); return s };
   const fTex = flashTex(), gTex = glowTex(), sTex = smokeTex(), rTex = ringTex();
@@ -461,6 +541,7 @@ function create(opts = {}) {
   // Postprocessing
   const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(W, H);
   composer.addPass(new RenderPass(scene, camera));
+  const bokeh = new BokehPass(scene, camera, { focus: 1, aperture: .0008, maxblur: .012 }); bokeh.enabled = false; composer.addPass(bokeh);
   const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .55, .5, .86); composer.addPass(bloom);
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader); grade.uniforms.uAspect.value = W / H; composer.addPass(grade);
@@ -483,13 +564,14 @@ function create(opts = {}) {
   function michiAim(t) {
     let i = 0; while (i < 4 && t > SHOT[i] + .2) i++;
     const prev = i ? AIMS[i - 1] : [AIMS[0][0] - .5, .05], next = AIMS[i];
-    const t0 = i ? SHOT[i - 1] + .2 : 2.6, t1 = AIM0[i] + .55;
+    const t0 = i ? SHOT[i - 1] + .2 : AIM0[0] - .6, t1 = AIM0[i] + TLc.aimDur;
     const k = ease((t - t0) / (t1 - t0));
     let kick = 0; SHOT.forEach(s => { const d = t - s; if (d > 0 && d < .3) kick = Math.max(kick, Math.sin(cl(d / .3) * Math.PI) * .07) });
     return [lerpAng(prev[0], next[0], k), lerpAng(prev[1], next[1], k) - kick, i];
   }
 
-  function camAt(t, pos, look) {
+  function camAt(t, pos, look) { return TLc.v === 2 ? camAt2(t, pos, look) : camAtBase(t, pos, look) }
+  function camAtBase(t, pos, look) {
     let fov = 50, roll = 0;
     if (t < 3.2) {
       // Drohnenflug über die Map bis hinter Michis Schulter
@@ -539,10 +621,59 @@ function create(opts = {}) {
       return { fov, roll };
     }
     // Finale: Orbit um Michi
-    const d = t - FINAL, a = -.55 + ease(d / 5) * 1.3, r = 2.9 - ease(d / 5) * .6;
-    pos.set(Math.sin(a) * r, 1.35 + d * .06, Math.cos(a) * r); look.set(-.15 + Math.cos(a) * .55, 1.45, 0 - Math.sin(a) * .55);
+    const d = t - FINAL, a = -.55 + ease(d / 5) * 1.3, v2 = TLc.v === 2, r = (v2 ? 2.1 : 2.9) - ease(d / 5) * (v2 ? .55 : .6);
+    pos.set(Math.sin(a) * r, (v2 ? 1.55 : 1.35) + d * .04, Math.cos(a) * r); look.set(-.15 + Math.cos(a) * (v2 ? .45 : .55), v2 ? 1.62 : 1.45, 0 - Math.sin(a) * (v2 ? .45 : .55));
     fov = 38; roll = 0;
     return { fov, roll };
+  }
+  // Version 2: Gesichter groß. Liefert zusätzlich die Fokusweite für die Tiefenunschärfe.
+  const cA = new THREE.Vector3(), cB = new THREE.Vector3(), lA = new THREE.Vector3(), lB = new THREE.Vector3();
+  function faceCam(c, k, o, l, dist0 = 1.3, dist1 = .95, sideOff = .32) {
+    const h = headW(c, tmp2).clone(), ry = c.root.rotation.y, f = V3(Math.sin(ry), 0, Math.cos(ry)), sd = V3(f.z, 0, -f.x);
+    o.copy(h).addScaledVector(f, lerp(dist0, dist1, ease(k))).addScaledVector(sd, lerp(sideOff, sideOff * .4, k)).add(V3(0, -.03, 0));
+    l.copy(h).add(V3(0, -.02, 0)); return h;
+  }
+  function camAt2(t, pos, look) {
+    let fov = 50, roll = 0, focus = 0;
+    const [yaw] = michiAim(t);
+    const os = (o, l) => { osPos(yaw, o); const [y2, p2] = michiAim(t); l.set(Math.sin(y2) * 20, 1.38 - Math.tan(p2) * 20, Math.cos(y2) * 20) };
+    // Intro: Michi in Nahaufnahme
+    const s0 = spotWin(0)[0];
+    if (t < s0) {
+      const k = t / s0; faceCam(michi, k, pos, look, 1.25, .8, -.45);
+      fov = 34; focus = pos.distanceTo(look); return { fov, roll, focus };
+    }
+    for (let i = 0; i < 5; i++) {
+      const sw = spotWin(i);
+      if (t >= sw[0] && t < sw[1]) {
+        faceCam(vic[i], (t - sw[0]) / (sw[1] - sw[0]), pos, look, i === 4 ? 1.5 : 1.3, i === 4 ? .85 : .95, i % 2 ? -.32 : .32);
+        fov = i === 4 ? 30 : 33; focus = pos.distanceTo(look); return { fov, roll, focus };
+      }
+      // Reißschwenk zurück über die Schulter
+      if (t >= sw[1] && t < sw[1] + .25) {
+        const k = eIn((t - sw[1]) / .25);
+        faceCam(vic[i], 1, cA, lA, i === 4 ? 1.5 : 1.3, i === 4 ? .85 : .95, i % 2 ? -.32 : .32); os(cB, lB);
+        pos.lerpVectors(cA, cB, k); look.lerpVectors(lA, lB, k); fov = lerp(33, 44, k); roll = Math.sin(k * Math.PI) * .12;
+        return { fov, roll, focus: 0 };
+      }
+      if (i < 4) {
+        const hw = hitWin(i);
+        if (t >= hw[0] && t < hw[1]) {
+          const k = (t - hw[0]) / (hw[1] - hw[0]), vp = vic[i].root.position, f = V3(-vp.x, 0, -vp.z).normalize(), sd = V3(f.z, 0, -f.x).multiplyScalar(i % 2 ? 1 : -1);
+          const h = headW(vic[i], tmp2);
+          pos.set(vp.x, vp.y + 2.3 - k * .3, vp.z).addScaledVector(sd, .35 + k * .2).addScaledVector(f, -1.5 - k * .2);
+          look.copy(h); fov = 40; roll = -.04; focus = pos.distanceTo(h); return { fov, roll, focus };
+        }
+      }
+    }
+    if (t < SHOT[4] + .02) {
+      os(pos, look); const cur = michiAim(t)[2];
+      fov = 44 - 16 * ease((t - AIM0[cur] - .1) / .3) + (t > SHOT[cur] ? 6 * Math.exp(-(t - SHOT[cur]) * 6) : 0);
+      return { fov, roll, focus: 0 };
+    }
+    const r = camAtBase(t, pos, look);
+    if (t >= FINAL) r.focus = pos.distanceTo(look);
+    return r;
   }
   function osPos(yaw, o) { // Über-die-Schulter-Position
     const sx = -1.1, sy = 2.0, sz = -2.7;
@@ -551,7 +682,7 @@ function create(opts = {}) {
 
   const pos = new THREE.Vector3(), look = new THREE.Vector3();
   function render(t) {
-    t = ((t % D) + D) % D;
+    useTL(variant); t = ((t % D) + D) % D;
     // ---- Figuren ----
     const [yaw, pitch, cur] = michiAim(t);
     const fin = t >= FINAL;
@@ -567,15 +698,15 @@ function create(opts = {}) {
       c.fall.rotation.set(0, 0, 0); c.fall.position.set(0, 0, 0);
       for (const k of ['legL', 'legR', 'torso', 'arms', 'head']) { c.parts[k].position.copy(c.parts[k].userData.base); c.parts[k].rotation.set(0, 0, 0) }
       c.parts.head.rotation.set(0, 0, 0);
-      c.parts.faceMat.emissiveIntensity = .32;
+      c.parts.faceMat.emissiveIntensity = .22;
       if (d < 0) {
         // seitliches Peeken
         if (i === 3) c.root.position.x += Math.sin(t * 2.4) * .5;
         if (i === 1) c.root.position.z += Math.sin(t * 1.7) * .25;
         c.parts.upper.rotation.y = Math.sin(t * 1.3 + i) * .06;
       } else if (i < 4) {
-        c.parts.faceMat.emissiveIntensity = .32 + 3 * Math.exp(-d * 14);
-        const k = back(d / 1.0), side = i % 2 ? 1 : -1;
+        c.parts.faceMat.emissiveIntensity = .22 + 3 * Math.exp(-d * 14);
+        const k = back(d / TLc.fallDur), side = i % 2 ? 1 : -1;
         c.fall.rotation.x = -1.42 * k; c.fall.rotation.z = side * .25 * k;
         c.fall.position.z = -.35 * eOut(d / .5);
         c.parts.head.rotation.x = -.6 * eOut(d / .25);
@@ -583,7 +714,7 @@ function create(opts = {}) {
       } else {
         // Thorsten fliegt in Einzelteilen davon (Zeitlupe, kein Blut)
         const tau = d * (d < 1.8 ? .32 : .32 + (d - 1.8) * .3), g = 9.8;
-        c.parts.faceMat.emissiveIntensity = .32 + 3 * Math.exp(-d * 6);
+        c.parts.faceMat.emissiveIntensity = .22 + 3 * Math.exp(-d * 6);
         const VEL = { legL: [.9, 2.2, -1.6, 3, 0, 2], legR: [-1.1, 2.4, -1.2, -2, 1, -3], torso: [.2, 3.6, -2.2, -1.5, .5, .4], arms: [-1.8, 3.2, -.6, 2, 3, 1], head: [.6, 5.2, -2.8, -3.2, 2.2, .7] };
         for (const [k, vv] of Object.entries(VEL)) {
           const p = c.parts[k];
@@ -593,7 +724,8 @@ function create(opts = {}) {
       }
     });
     // ---- Kamera ----
-    const { fov, roll } = camAt(t, pos, look);
+    const { fov, roll, focus } = camAt(t, pos, look);
+    bokeh.enabled = !!focus; if (focus) bokeh.uniforms.focus.value = focus;
     let shake = 0; SHOT.forEach((s, j) => { const d = t - s; if (d > 0 && d < .35 && j < 4) shake = Math.max(shake, (1 - d / .35) * .03) });
     if (t > IMPACT && t < IMPACT + .6) shake = Math.max(shake, (1 - (t - IMPACT) / .6) * .08);
     pos.x += Math.sin(t * 93) * shake; pos.y += Math.cos(t * 71) * shake;
@@ -697,7 +829,7 @@ function create(opts = {}) {
     const slow = slowAmt(t);
     let fl = 0; SHOT.forEach((s, i) => { const d = t - s; if (d > 0 && d < .08 && i < 4) fl = Math.max(fl, .08 * (1 - d / .08)) });
     if (dp > 0 && dp < .25) fl = Math.max(fl, .55 * (1 - dp / .25));
-    const cin = cl(1 - (t - 2.8) / .4) + cl((t - FINAL) / .5) - (t >= FINAL ? 0 : 0);
+    const cin = cinAmt(t);
     grade.uniforms.uSlow.value = slow; grade.uniforms.uFlash.value = fl; grade.uniforms.uTime.value = t;
     grade.uniforms.uCA.value = .004 + slow * .01 + (dp > 0 && dp < .5 ? (.5 - dp) * .04 : 0) + (t < 3.2 ? .004 : 0);
     grade.uniforms.uBars.value = .1 * cl(cin);
@@ -713,7 +845,7 @@ function create(opts = {}) {
   }
   function resize(w, h) { out.width = w; out.height = h; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); grade.uniforms.uAspect.value = w / h; camera.aspect = w / h; camera.updateProjectionMatrix() }
   function dispose() { renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss() }
-  return { canvas: out, render, resize, dispose };
+  return { canvas: out, render, resize, dispose, D: TLc.D };
 }
 function loadFaces(src) {
   return Promise.all(Object.entries(src).map(([k, s]) => new Promise(res => { const i = new Image(); i.onload = () => res([k, i]); i.onerror = () => res([k, null]); i.src = s }))).then(a => Object.fromEntries(a.filter(e => e[1])));
@@ -725,15 +857,16 @@ function play(canvas, facesSrc, opts = {}) {
     if (stop) return;
     const r = canvas.getBoundingClientRect(), w = Math.min(1920, Math.round(r.width * Math.min(devicePixelRatio || 1, 2))) || 1920, h = Math.round(w * 9 / 16);
     canvas.width = w; canvas.height = h;
-    kc = create({ faces, canvas, width: w, height: h });
+    kc = create({ faces, canvas, width: w, height: h, variant: opts.variant });
     const t0 = performance.now();
     const loop = now => {
       if (stop) return; const t = (now - t0) / 1000;
-      if (opts.loops && t >= D * opts.loops) { opts.onEnd && opts.onEnd(); return }
+      if (opts.loops && t >= TLS[opts.variant || 1].D * opts.loops) { opts.onEnd && opts.onEnd(); return }
       kc.render(t); raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
   });
   return () => { stop = true; cancelAnimationFrame(raf); if (kc) kc.dispose() };
 }
-export { D, create, play, loadFaces };
+const durations = { 2: TLS[1].D, 3: TLS[2].D };
+export { create, play, loadFaces, durations };

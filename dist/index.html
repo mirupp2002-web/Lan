@@ -906,8 +906,10 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 .bm-cd span{font:700 .8em/1.3 var(--mono);text-transform:uppercase;letter-spacing:.12em}.bm-cd small{font-size:1em;color:var(--mut)}
 .bm-clk{font:800 2.6em/1 var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums}
 .bm-tools{position:absolute;right:0;top:100%;margin-top:.4em;display:flex;gap:.5em;opacity:0;transition:opacity .3s;z-index:5}
-.kc-ov{position:fixed;inset:0;z-index:90;background:#000;display:grid;place-items:center;cursor:pointer;animation:kcIn .4s ease}
-.kc-ov canvas{display:block;width:min(100vw,177.78vh);height:min(56.25vw,100vh)}
+.bm-main.bm-kc{padding:0;background:#000}
+.kc-slot{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.kc-box{width:min(100cqw,177.78cqh);aspect-ratio:16/9;animation:kcIn .5s ease}
+.kc-box canvas{display:block;width:100%;height:100%}
 @keyframes kcIn{from{opacity:0}}
 .bm-top:hover .bm-tools,.bm-tools:focus-within{opacity:1}
 .bm-main{grid-area:main;min-height:0;display:flex;flex-direction:column;gap:1em;border:1px solid var(--line);border-radius:1.2em;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));padding:1.3em 1.5em;overflow:hidden;position:relative}
@@ -2459,7 +2461,8 @@ function render(force) {
   $('#main').innerHTML = fn();
   if (keep) { const i = document.getElementById(keep[0]); if (i) { i.value = keep[1]; i.focus() } }
   if (!force) scrollTo(0, y);
-  if (bmView()) return;
+  if (bmView()) { kcSync(); return }
+  kcStop();
   if (!m && !$('#dlg').open) loginDlg();
   else if (m && !formOpen && view !== 'w' && !W.fs) sipPopup();
   coWatch();
@@ -2634,47 +2637,41 @@ function qrSvg(text, cls = '') {
   M.forEach((r, y) => r.forEach((c, x) => { if (c) d += `M${x + q} ${y + q}h1v1h-1z` }));
   return `<svg class="${cls}" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges" role="img" aria-label="QR-Code: ${esc(text)}"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
-// Killcam-Clip: läuft im Beamer automatisch, solange gerade kein Turnier läuft
+// Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
+// Reihenfolge: Cartoon (2D) -> 3D mit Kamerafahrt -> 3D mit Gesichtern, dann wieder von vorn.
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
-function kcTick() {
-  if (BM.kStop || view !== 'beamer' || Date.now() < BM.kNext || W.spinning || W.fs || $('#dlg').open) return;
-  if (bmRunning()) { BM.kNext = Date.now() + 30000; return }
-  kcPlay(2);
-}
-function kcPlay(loops) {
-  if (BM.kStop) return;
-  const ov = document.createElement('div'); ov.className = 'kc-ov'; ov.title = 'Klicken zum Schließen';
-  ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
-  ov.addEventListener('click', () => kcStop());
-  BM.kStop = () => ov.remove();
-  const go2d = () => KILLCAM.load(KCFACES).then(() => {
-    if (!ov.isConnected) return;
-    const stop = KILLCAM.play(ov.firstChild, { loops, onEnd: () => kcStop() });
-    BM.kStop = () => { stop(); ov.remove() };
-  });
-  // 3D-Version (WebGL, wird beim ersten Mal nachgeladen); ohne WebGL die einfache 2D-Version
-  const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })();
-  if (!gl) return go2d();
-  kc3dLoad().then(() => {
-    if (!ov.isConnected) return;
-    const stop = KC3D.play(ov.firstChild, KCFACES, { loops, onEnd: () => kcStop() });
-    BM.kStop = () => { stop(); ov.remove() };
-  }, go2d);
-}
+const KC = { el: null, stop: null, i: 0, force: false, off: false, gen: 0 };
+const kcWanted = () => view === 'beamer' && !KC.off && (KC.force || !bmRunning());
 let kc3dP = null;
 const kc3dLoad = () => kc3dP || (kc3dP = window.KC3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/kc3d.js'; s.onload = () => window.KC3D ? res() : rej(); s.onerror = () => { kc3dP = null; rej() }; document.head.appendChild(s) }));
-function kcStop() { if (BM.kStop) { BM.kStop(); BM.kStop = null } BM.kNext = Date.now() + 60000 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && BM.kStop) kcStop() });
+const hasGL = (() => { let v; return () => v !== undefined ? v : (v = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()) })();
+function kcClip() {
+  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; KC.i = (KC.i + 1) % 3; kcClip() };
+  if (KC.i === 0 || !hasGL()) {
+    KILLCAM.load(KCFACES).then(() => { if (g === KC.gen) KC.stop = KILLCAM.play(cv, { loops: 1, onEnd: next }) });
+  } else {
+    kc3dLoad().then(() => { if (g === KC.gen) KC.stop = KC3D.play(cv, KCFACES, { variant: KC.i, loops: 1, onEnd: next }) }, () => { if (g === KC.gen) { KC.i = 2; next() } });
+  }
+}
+function kcSync() {
+  const slot = $('#kcSlot');
+  if (!slot || !kcWanted()) { kcStop(); return }
+  if (!KC.el) {
+    KC.el = document.createElement('div'); KC.el.className = 'kc-box'; KC.el.innerHTML = '<canvas></canvas>';
+    slot.appendChild(KC.el); KC.i = 0; kcClip();
+  } else if (KC.el.parentNode !== slot) slot.appendChild(KC.el);
+}
+function kcStop() { KC.gen++; if (KC.stop) KC.stop(); KC.stop = null; if (KC.el) KC.el.remove(); KC.el = null }
 async function bmLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') BM.wl = await navigator.wakeLock.request('screen') } catch {} }
 function bmSet(on) {
   if (on && !BM.t) {
     BM.t = setInterval(() => { BM.i++; if (view === 'beamer' && !W.spinning && !W.fs && !$('#dlg').open) render(true) }, 20000);
     BM.c = setInterval(() => { const c = $('#bmClock'); if (c) c.textContent = clock() }, 1000);
-    BM.kNext = Date.now() + 15000; BM.k = setInterval(kcTick, 1000);
+    BM.k = setInterval(() => { if (!!$('#kcSlot') !== kcWanted() && view === 'beamer' && !W.spinning && !W.fs && !$('#dlg').open) render(true) }, 3000);
     bmLock();
   }
   if (!on && BM.t) {
-    clearInterval(BM.t); clearInterval(BM.c); clearInterval(BM.k); BM.t = null; kcStop();
+    clearInterval(BM.t); clearInterval(BM.c); clearInterval(BM.k); BM.t = null; KC.force = KC.off = false; kcStop();
     if (BM.wl) BM.wl.release().catch(() => {}); BM.wl = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
@@ -2731,8 +2728,8 @@ function vBeamer() {
   return `<div class="bm">
   <header class="bm-top"><div class="bm-ev"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1></div>
    <div class="bm-cd"><b>${esc(cd.big)}</b><span>${cd.label}</span></div><div class="bm-clk" id="bmClock">${clock()}</div>
-   <div class="bm-tools"><button type="button" class="ghost" id="bmFs">Vollbild</button><button type="button" class="ghost" id="bmKc">Killcam</button><button type="button" class="ghost" data-go="qr">QR drucken</button><button type="button" class="ghost" data-go="start">Schließen</button></div></header>
-  <section class="bm-main">${cur ? bmTour(cur[0], cur[1], pick.length) : '<div class="bm-empty">Noch keine Turniere.<br>Gleich geht’s los!</div>'}</section>
+   <div class="bm-tools"><button type="button" class="ghost" id="bmFs">Vollbild</button><button type="button" class="ghost" id="bmKc">${kcWanted() ? 'Turniere zeigen' : 'Killcam'}</button><button type="button" class="ghost" data-go="qr">QR drucken</button><button type="button" class="ghost" data-go="start">Schließen</button></div></header>
+  <section class="bm-main${kcWanted() ? ' bm-kc' : ''}">${kcWanted() ? '<div id="kcSlot" class="kc-slot"></div>' : cur ? bmTour(cur[0], cur[1], pick.length) : '<div class="bm-empty">Noch keine Turniere.<br>Gleich geht’s los!</div>'}</section>
   <aside class="bm-side"><div class="bm-card bm-rank"><div class="bm-h">Gesamtwertung</div>${bmRank(E.overall(ts, S.results, S.players))}</div>
    <div class="bm-card bm-qr">${qrSvg(url)}<div><div class="bm-h">Mitmachen</div><p>Handy-Kamera drauf: Turniere ansehen und Ergebnisse eintragen.</p><p class="bm-pc">Oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div></aside>
   <footer class="bm-foot">${tickerHtml(builds)}</footer></div>`;
@@ -2744,7 +2741,7 @@ function vQr() {
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
-  if (e.target.closest('#bmKc')) { kcPlay(1); return }
+  if (e.target.closest('#bmKc')) { const on = kcWanted(); KC.off = on; KC.force = !on; render(true); return }
   if (e.target.closest('#bmFs')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}) }
 });
 
