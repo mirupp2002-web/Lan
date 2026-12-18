@@ -78,7 +78,9 @@ const WAT = (() => {
 
   function deal(g) {
     const h = g.hand, d = h.deck;
-    if (h.kept) { d.splice(d.indexOf(h.cut), 1); h.hands[cutter(g)].push(h.cut); h.known[cutter(g)] = 0 }
+    // Die abgehobene Karte kommt aus dem Stapel: behalten -> in die Hand des Abhebers, sonst bleibt sie offen auf dem Tisch liegen.
+    if (h.cut) d.splice(d.indexOf(h.cut), 1);
+    if (h.kept) { h.hands[cutter(g)].push(h.cut); h.known[cutter(g)] = 0 }
     for (let s = 0; s < 4; s++) { const seat = (g.dealer + 1 + s) % 4; while (h.hands[seat].length < 5) h.hands[seat].push(d.shift()) }
     h.deck = [];
     h.phase = 'schlag';
@@ -130,16 +132,17 @@ const WAT = (() => {
     switch (a.type) {
       case 'cut': {
         if (h.phase !== 'cut' || seat !== cutter(g)) return 'Du bist nicht dran mit Abheben.';
-        h.deck = shuffle(h.deck, rnd);
-        h.cut = h.deck[h.deck.length - 1];
+        // Der Abheber sucht sich eine der 32 verdeckten Karten aus (ohne Angabe: zufällig).
+        const i = Number.isInteger(a.idx) && a.idx >= 0 && a.idx < h.deck.length ? a.idx : Math.floor(rnd() * h.deck.length);
+        h.cut = h.deck[i];
         if (isKrit(h.cut)) { h.phase = 'keep'; return null }
-        logIt(g, `${nm(seat)} hat abgehoben.`); deal(g); return null;
+        logIt(g, `${nm(seat)} hat ${cardName(h.cut)} abgehoben.`); ev(g, { t: 'cut', seat, c: h.cut, kept: false }); deal(g); return null;
       }
       case 'keep': {
         if (h.phase !== 'keep' || seat !== cutter(g)) return 'Nicht möglich.';
         h.kept = !!a.keep;
-        logIt(g, h.kept ? `${nm(seat)} hat einen Krit abgehoben und behält ihn!` : `${nm(seat)} hat abgehoben.`);
-        deal(g); return null;
+        logIt(g, h.kept ? `${nm(seat)} hat ${cardName(h.cut)} abgehoben und behält den Krit!` : `${nm(seat)} hat ${cardName(h.cut)} abgehoben und lässt ihn liegen.`);
+        ev(g, { t: 'cut', seat, c: h.cut, kept: h.kept }); deal(g); return null;
       }
       case 'schlag': {
         if (h.phase !== 'schlag' || seat !== vorhand(g)) return 'Du sagst den Schlag nicht an.';
@@ -198,7 +201,7 @@ const WAT = (() => {
       const h = g.hand, who = { cut: cutter(g), keep: cutter(g), schlag: vorhand(g), trumpf: g.dealer, play: h.turn }[h.phase];
       if (who === undefined || !isBot(g.seats[who])) return;
       const id = g.seats[who];
-      const a = h.phase === 'cut' ? { type: 'cut' } : h.phase === 'keep' ? { type: 'keep', keep: true }
+      const a = h.phase === 'cut' ? { type: 'cut', idx: Math.floor(rnd() * 32) } : h.phase === 'keep' ? { type: 'keep', keep: true }
         : h.phase === 'schlag' ? { type: 'schlag', rank: RANKS[Math.floor(rnd() * 8)] }
         : h.phase === 'trumpf' ? { type: 'trumpf', suit: SUITS[Math.floor(rnd() * 4)] }
         : { type: 'play', slot: h.hands[who].findIndex(Boolean) };
@@ -217,7 +220,7 @@ const WAT = (() => {
     return true;
   }
 
-  // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte und der abgehobenen Karte des Abhebers.
+  // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte. Die abgehobene Karte sehen alle.
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
     const v = { ...g, hand: null };
@@ -226,7 +229,7 @@ const WAT = (() => {
       v.hand = {
         phase: h.phase, st: h.st, schlag: h.phase === 'end' ? h.schlag : null, trumpf: h.phase === 'end' ? h.trumpf : null, turn: h.turn, trick: h.trick, tricks: h.tricks, extras: h.extras, won: h.won, kept: h.kept,
         slots: h.hands.map((cs, s) => cs.map((c, i) => c ? (s === seat && h.known[s] === i ? c : 1) : 0)),
-        cut: seat === cutter(g) && h.cut ? h.cut : null,
+        cut: h.cut || null, // die abgehobene Karte liegt offen, alle sehen sie
         cutter: cutter(g), vorhand: vorhand(g)
       };
     }
