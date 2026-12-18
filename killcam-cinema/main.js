@@ -306,26 +306,26 @@ function shotFor(t) {
     if (i === 0) {
       if (t < k.ts) return { ...fpsCam(t) }; // FPS-Anvisieren
       if (t < tHit) { const bp = bulletPos(k, t, muzzleAt(k.ts)); const d = k.hit.clone().sub(bp).normalize(); return { pos: bp.clone().addScaledVector(d, -1.1).add(V3(.12, .2, 0)), tgt: bp.clone().addScaledVector(d, 3), fov: 38, focus: 6, ap: 4e-4, bullet: true, shake: .004 } }
-      if (t < tHit + 1.65) { const u = (t - tHit) / 1.65; const pos = orbit(vEye, lerp(1.25, .75, eOut(u)), lerp(.05, .0, u), .5, -.7, eio(u), Math.atan2(-k.pos[0], -k.pos[2]) + Math.PI); return { pos, tgt: vEye.clone().lerp(vh, .5), fov: 32, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
+      if (t < tHit + 1.65) { const u = (t - tHit) / 1.65; const pos = orbit(vEye, lerp(1.25, .85, eOut(u)), .55, .5, -.7, eio(u), Math.atan2(-k.pos[0], -k.pos[2])); return { pos, tgt: vEye.clone().lerp(vh, .5), fov: 32, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
       { const u = (t - tHit - 1.65) / (tEnd - tHit - 1.65); const pos = V3(lerp(-2.2, -1.2, u), lerp(.45, .7, u), lerp(2.5, 4.2, u)); return { pos, tgt: V3(lerp(3.2, 3.6, u), .5, lerp(8.5, 9.8, u)), fov: 46, focus: 7, ap: 2e-4 } }
     }
     if (i === 1) {
       if (t < k.ts) { const u = (t - k.aim0) / (k.ts - k.aim0); const mh = headWorld(M, V3()); const pos = mh.clone().add(V3(1.15 - u * .1, .02, .55)); return { pos, tgt: mh.clone().add(V3(-.05, -.02, .45)), fov: 28, focus: 1.2, ap: 9e-4, face: true } }
       if (t < tHit) { const bp = bulletPos(k, t, muzzleAt(k.ts)); const d = k.hit.clone().sub(bp).normalize(); const side = V3(0, 1, 0).cross(d).normalize(); return { pos: bp.clone().addScaledVector(side, -1.7).addScaledVector(d, -.4).add(V3(0, .1, 0)), tgt: bp.clone().addScaledVector(d, 1.6), fov: 34, focus: 2, ap: 5e-4, bullet: true } }
-      if (t < tHit + 1.7) { const u = (t - tHit) / 1.7; const pos = orbit(vEye, lerp(1.0, .8, u), -.55, -.9, .5, eio(u), Math.atan2(-k.pos[0], -k.pos[2]) + Math.PI); return { pos, tgt: vEye.clone().lerp(vh, .4).add(V3(0, -.05, 0)), fov: 34, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
+      if (t < tHit + 1.7) { const u = (t - tHit) / 1.7; const pos = orbit(vEye, lerp(1.1, .9, u), .55, -.9, .5, eio(u), Math.atan2(-k.pos[0], -k.pos[2])); return { pos, tgt: vEye.clone().lerp(vh, .4).add(V3(0, -.05, 0)), fov: 34, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
       { const u = (t - tHit - 1.7) / (tEnd - tHit - 1.7); const pos = V3(lerp(1.4, .6, u), lerp(1.7, 1.45, u), lerp(2.2, 3.8, u)); return { pos, tgt: V3(lerp(-1.7, -2.6, u), .6, lerp(11.5, 12.6, u)), fov: 44, focus: 11, ap: 2e-4 } }
     }
     if (i === 2) {
       if (t < k.ts) { const u = (t - k.aim0) / (k.ts - k.aim0); const mh = headWorld(M, V3()); const pos = mh.clone().add(V3(.34, .1 - u * .03, -.55 + u * .1)); return { pos, tgt: mh.clone().add(V3(-.05, -.04, 4)), fov: 38 - u * 6, focus: 3 + u * 10, ap: 5e-4 } }
       if (t < tHit) { const u = (t - k.ts) / (tHit - k.ts); const e = fpsCam(t); return { pos: e.pos, tgt: k.hit.clone().lerp(e.tgt, 0), fov: lerp(30, 7, eio(u)), focus: k.hit.length() * 1.0, ap: 1e-3, fps: true, scope: u } }
-      if (t < tHit + 1.0) { const u = (t - tHit) / 1.0; const pos = orbit(vEye, lerp(.9, .7, u), .02, -.35, .25, u, Math.atan2(-k.pos[0], -k.pos[2]) + Math.PI); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: 30, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
+      if (t < tHit + 1.0) { const u = (t - tHit) / 1.0; const pos = orbit(vEye, lerp(1.0, .8, u), .55, -.35, .25, u, Math.atan2(-k.pos[0], -k.pos[2])); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: 30, focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
       { const u = (t - tHit - 1.0) / (tEnd - tHit - 1.0); const e = eio(u); const pos = V3(lerp(-1.5, -5.5, e), lerp(1.2, 7.0, e), lerp(11.3, 4.0, e)); return { pos, tgt: V3(lerp(1.6, 1.3, e), lerp(.8, .3, e), lerp(14.2, 15, e)), fov: lerp(34, 44, e), focus: pos.distanceTo(V3(1.5, .3, 14.8)), ap: 3e-4 } }
     }
     if (i === 3) {
       const rh = vEye;
       if (t < k.ts) { const u = (t - k.aim0) / (k.ts - k.aim0); const pos = rh.clone().add(V3(lerp(1.6, 1.2, u), .05, lerp(.9, .5, u))); pos.y = rh.y; return { pos, tgt: rh.clone().add(V3(0, -.02, 0)), fov: lerp(30, 26, u), focus: pos.distanceTo(rh), ap: 9e-4, face: true } }
       if (t < tHit) { const bp = bulletPos(k, t, muzzleAt(k.ts)); const d = k.hit.clone().sub(bp).normalize(); const pos = k.hit.clone().addScaledVector(d, -.6).add(V3(0, .0, 0)); return { pos: k.hit.clone().add(V3(.55, .12, .5)), tgt: bp.clone().lerp(k.hit, .1), fov: 36, focus: k.hit.distanceTo(bp), ap: 6e-4, bullet: true } }
-      if (t < tHit + 1.55) { const u = (t - tHit) / 1.55; const base = Math.atan2(-k.pos[0], -k.pos[2]) + Math.PI; const pos = orbit(vEye, lerp(1.6, .7, eOut(u)), .02, -.2, -.9, eio(u), base); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: lerp(24, 38, eOut(u)), focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
+      if (t < tHit + 1.55) { const u = (t - tHit) / 1.55; const base = Math.atan2(-k.pos[0], -k.pos[2]); const pos = orbit(vEye, lerp(1.6, .85, eOut(u)), .55, -.2, -.9, eio(u), base); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: lerp(24, 38, eOut(u)), focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
       { const u = (t - tHit - 1.55) / (tEnd - tHit - 1.55); const pos = V3(lerp(-1.2, -.2, u), lerp(.55, .9, u), lerp(14, 16.5, u)); return { pos, tgt: V3(lerp(-3.6, -3.4, u), .3, 21.4), fov: 42, focus: 6, ap: 2e-4 } }
     }
     if (i === 4) {
@@ -333,7 +333,7 @@ function shotFor(t) {
       if (t < k.ts) { const u = (t - k.aim0 - 1.3) / (k.ts - k.aim0 - 1.3); const mh = headWorld(M, V3()); const pos = mh.clone().add(V3(lerp(-.55, -.32, u), lerp(.14, .06, u), lerp(-.5, -.1, u))); return { pos, tgt: mh.clone().add(V3(.1, -.02, 5)), fov: lerp(34, 18, u), focus: lerp(1, 20, eio(u)), ap: 6e-4, fps: false } }
       if (t < tHit) { const u = (t - k.ts) / (tHit - k.ts); const mz = muzzleAt(k.ts); const bp = mz.clone().lerp(k.hit, eio(u) * .98 + .02 * u); const d = k.hit.clone().sub(mz).normalize(); const side = V3(0, 1, 0).cross(d).normalize();
         const pos = bp.clone().addScaledVector(d, lerp(-2.4, -1.0, u)).addScaledVector(side, lerp(.9, .35, u)).add(V3(0, lerp(.4, .15, u), 0)); return { pos, tgt: bp.clone().addScaledVector(d, 4 + 8 * (1 - u)), fov: 46 - 14 * u, focus: bp.distanceTo(pos) + 3, ap: 4e-4, bullet: true, shake: .006 } }
-      if (t < tHit + 3.0) { const u = (t - tHit) / 3.0; const base = Math.atan2(-k.pos[0], -k.pos[2]) + Math.PI; const pos = orbit(vEye, lerp(1.5, .85, eOut(u * 2)), lerp(.1, -.1, u), .3, -2.9, eio(u), base); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: lerp(30, 34, u), focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
+      if (t < tHit + 3.0) { const u = (t - tHit) / 3.0; const base = Math.atan2(-k.pos[0], -k.pos[2]); const pos = orbit(vEye, lerp(1.5, .95, eOut(u * 2)), .6, .45, -1.3, eio(u), base); return { pos, tgt: vEye.clone().lerp(vh, .4), fov: lerp(30, 34, u), focus: pos.distanceTo(vEye), ap: 7e-4, face: true } }
       { const u = (t - tHit - 3.0) / (tEnd - tHit - 3.0); const pos = V3(lerp(2.5, 1.2, u), lerp(1.0, 1.3, u), lerp(21.5, 19.5, u)); return { pos, tgt: V3(1, .6, 28), fov: 40, focus: 9, ap: 3e-4 } }
     }
   }
@@ -381,10 +381,10 @@ function frame(t) {
     if (τ >= 0 && τ < 2.5) {
       if (!k.fx) k.fx = { spark: burst(k.ts * 100, 70, { speed: 5, size: .035, life: .6, drag: 1.5, g: -9, dir: null, up: 1 }), dust: burst(k.ts * 31, 70, { speed: 2.2, size: .5, life: 1.8, drag: 2.5, g: .3, grow: 3.5 }), flash: burst(1, 1, { speed: 0, size: 1, life: .25, drag: 0, g: 0 }) };
       drawBurst(glowPts, k.fx.spark, k.hit, τ, { alpha: 1, col: [1, .78, .4] });
-      drawBurst(dustPts, k.fx.dust, k.hit.clone().add(V3(0, -.1, 0)), τ * .9, { alpha: .28, col: [.86, .76, .6] });
+      drawBurst(dustPts, k.fx.dust, k.hit.clone().add(V3(0, -.1, 0)), τ * .9, { alpha: .15, col: [.86, .76, .6] });
       if (τ < .1) glowPts.push(k.hit.x, k.hit.y, k.hit.z, .9 * (1 - τ / .1), .8 * (1 - τ / .1), 1, .85, .6);
       // Bodenstaub, wenn die Figur aufschlägt
-      if (τ > .35) { const k2 = k.fx2 || (k.fx2 = burst(k.th * 17, 60, { speed: 1.8, size: .6, life: 2.4, drag: 2, g: .2, grow: 3, up: .3 })); drawBurst(dustPts, k2, k.c.root.position.clone().add(k.dir.clone().multiplyScalar(.9)).add(V3(0, .1, 0)), τ - .35, { alpha: .22, col: [.82, .72, .56] }) }
+      if (τ > .35) { const k2 = k.fx2 || (k.fx2 = burst(k.th * 17, 60, { speed: 1.8, size: .6, life: 2.4, drag: 2, g: .2, grow: 3, up: .3 })); drawBurst(dustPts, k2, k.c.root.position.clone().add(k.dir.clone().multiplyScalar(.9)).add(V3(0, .1, 0)), τ - .35, { alpha: .12, col: [.82, .72, .56] }) }
     }
   }
   // schwebender Staub im Sonnenlicht

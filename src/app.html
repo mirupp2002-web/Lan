@@ -1329,7 +1329,7 @@ function qrSvg(text, cls = '') {
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
 // Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
-const KC_ORDER = [0, 3, 2, 3]; // 3 = Video „Cinema“ (realistisch, /killcam-cinema.mp4)
+const KC_ORDER = [0, 2, 3]; // Cartoon, 3D (Gesichter), Cinema-Video (3, /killcam-cinema.mp4), dann von vorn
 // Reihenfolge-Alt: // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
 const KC = { el: null, stop: null, i: 0, force: false, off: false, gen: 0 };
