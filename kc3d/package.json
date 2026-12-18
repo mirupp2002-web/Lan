@@ -1,0 +1,6 @@
+{
+  "name": "kc3d",
+  "private": true,
+  "description": "3D-Killcam für die Beamer-Ansicht. Bauen: npm i && node build.js",
+  "devDependencies": { "esbuild": "^0.25.0", "three": "^0.187.0" }
+}

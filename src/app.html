@@ -1325,13 +1325,23 @@ function kcPlay(loops) {
   const ov = document.createElement('div'); ov.className = 'kc-ov'; ov.title = 'Klicken zum Schließen';
   ov.innerHTML = '<canvas></canvas>'; document.body.appendChild(ov);
   ov.addEventListener('click', () => kcStop());
-  KILLCAM.load(KCFACES).then(() => {
+  BM.kStop = () => ov.remove();
+  const go2d = () => KILLCAM.load(KCFACES).then(() => {
     if (!ov.isConnected) return;
     const stop = KILLCAM.play(ov.firstChild, { loops, onEnd: () => kcStop() });
     BM.kStop = () => { stop(); ov.remove() };
   });
-  BM.kStop = () => ov.remove();
+  // 3D-Version (WebGL, wird beim ersten Mal nachgeladen); ohne WebGL die einfache 2D-Version
+  const gl = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })();
+  if (!gl) return go2d();
+  kc3dLoad().then(() => {
+    if (!ov.isConnected) return;
+    const stop = KC3D.play(ov.firstChild, KCFACES, { loops, onEnd: () => kcStop() });
+    BM.kStop = () => { stop(); ov.remove() };
+  }, go2d);
 }
+let kc3dP = null;
+const kc3dLoad = () => kc3dP || (kc3dP = window.KC3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/kc3d.js'; s.onload = () => window.KC3D ? res() : rej(); s.onerror = () => { kc3dP = null; rej() }; document.head.appendChild(s) }));
 function kcStop() { if (BM.kStop) { BM.kStop(); BM.kStop = null } BM.kNext = Date.now() + 60000 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && BM.kStop) kcStop() });
 async function bmLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') BM.wl = await navigator.wakeLock.request('screen') } catch {} }
