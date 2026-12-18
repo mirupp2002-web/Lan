@@ -13,7 +13,7 @@ for (const c of COLS) db.docs[c] = db.docs[c] || {};
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { fs.writeFileSync(FILE + '.tmp', JSON.stringify(db)); fs.renameSync(FILE + '.tmp', FILE) }, 200) };
 const send = (res, code, body, type = 'application/json') => { res.writeHead(code, { 'content-type': type, 'cache-control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)) };
-setInterval(() => { let ch = false; for (const x of Object.values(games(db))) { const g = JSON.parse(JSON.stringify(x.g)); if (WAT.tick(g, Date.now(), db.docs.players)) { g.updated = Date.now(); x.g = g; x.ver++; ch = true } } if (ch) { save(); wake() } }, 400);
+setInterval(() => { let ch = false; for (const x of Object.values(games(db))) { const g = JSON.parse(JSON.stringify(x.g)); if (WAT.tick(g, Date.now(), db.docs.players)) { const lr = WAT.linkResult(g); if (lr && !db.docs.results[lr.id]) { db.docs.results[lr.id] = lr.data; db.v++ } g.updated = Date.now(); x.g = g; x.ver++; ch = true } } if (ch) { save(); wake() } }, 400);
 function wake() { for (const w of waiters) w(); waiters.clear() }
 function watten(u, req, res) {
   const G = games(db), p = u.pathname.slice(7);
@@ -33,7 +33,7 @@ function watten(u, req, res) {
       let b; try { b = JSON.parse(body) } catch { return send(res, 400, { error: 'bad request' }) }
       const { id, me, a } = b || {};
       if (typeof id !== 'string' || typeof me !== 'string' || !a) return send(res, 400, { error: 'bad request' });
-      if (a.type === 'create') G[id] = { ver: 1, g: WAT.newTable(id, a.name, a.target, Date.now()) };
+      if (a.type === 'create') G[id] = { ver: 1, g: WAT.newTable(id, a.name, a.target, Date.now(), a) };
       else if (a.type === 'close') delete G[id];
       else {
         const x = G[id]; if (!x) return send(res, 200, { error: 'Tisch gibt es nicht mehr.' });
@@ -41,6 +41,8 @@ function watten(u, req, res) {
         const err = WAT.act(g, a, me, db.docs.players);
         if (!err) WAT.runBots(g, db.docs.players);
         if (err) return send(res, 200, { error: err, ver: x.ver, g: WAT.view(x.g, me) });
+        const lr = x.g.status !== 'over' && WAT.linkResult(g);
+        if (lr && !db.docs.results[lr.id]) { db.docs.results[lr.id] = lr.data; db.v++ }
         g.updated = Date.now(); x.g = g; x.ver++;
       }
       save(); wake();
