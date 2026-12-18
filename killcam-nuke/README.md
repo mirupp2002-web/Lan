@@ -1,0 +1,35 @@
+# Killcam "Nuke · 5 gegen 1" (Beamer-Video 6)
+
+45 s, 1080p, mit Ton. CS2-Optik auf Nuke (Außenbereich): Michi, Loises, Xari, Lugga und Rupp schießen auf
+Thorsten Reichart (Trikot FC Dettenschwang), er weicht aus wie ein Ninja, grätscht alle um, Rote Karte, MVP-Karte.
+Fertige Datei: `public/killcam-nuke.mp4` (läuft als Clip 5 in der Beamer-Schleife, ohne eigenen Button).
+
+## Aufbau
+- `src/` three.js-Szene. `film.js` = Choreografie als Funktion der Weltzeit `s`, `timing.js` = Zeitlupen-Kurve (`s` <-> Filmzeit `t`),
+  `cam.js` = Schnittliste, `hud.js` = CS2-HUD, `fx.js` = Kugeln/Staub, `motion.js`/`anim.js` = Posen und IK, `chars.js`/`body.js` = Figuren.
+- `node build.js main` bündelt nach `dist/bundle.js` (esbuild; `npm i` vorher).
+- **Nicht im Repo** (liegt in `.gitignore`, Fotos von Freunden gehören nie ins Repo): `faces/` (Gesichtstexturen aus den Fotos) und
+  `assets/` (Ready-Player-Me-Avatar, HDRs). Ohne diese Ordner lässt sich das Video nicht neu rendern.
+
+## Bild rendern (CPU, Playwright + SwiftShader)
+```
+node tools/render.js teil.mp4 30 --from 0 --to 6 --w 1920 --h 1080 --msaa 4     # 6-s-Teile, 2,3 bis 6,5 s je Bild
+node tools/render.js --still "4.3;21.5" out.png                                    # Standbilder (out-0.jpg, ...)
+```
+Mehrere Teile parallel rendern (je ein Kern). Teile heißen `c_00.mp4`, `c_06.mp4` ... `c_42.mp4` (zuletzt 42-45).
+
+## Ton (selbst erzeugt, numpy/scipy/soundfile)
+`audio/`: `events.json` (Schüsse, Zischer, Grätschen in Filmzeit, erzeugt mit `node tools/events.js audio/events.json`),
+`timing.py` (Zeitlupen-Kurve wie `timing.js`), `sfx.py` (Klänge), `mix.py` (Mischung), `analyze.py` (Spektrogramm-Bericht).
+```
+cd audio && python mix.py nuke_mix.wav        # ca. 15 s; --table zeigt Pegel je Spur
+```
+Dinge, die physisch langsamer werden (Schüsse, Zischer, Schritte, Grätschen), liegen im "Weltbus" und werden mit der Zeitlupen-Kurve verzerrt,
+Musik/Effekte im "Filmbus". Beat-Raster: die fünf Treffer liegen genau auf Taktanfängen (8 Schläge, ca. 162 BPM).
+Ziel: ca. -16 LUFS, Spitze unter -1 dBFS.
+
+## Zusammenbau
+```
+tools/assemble.sh TEILE_ORDNER audio/nuke_mix.wav public/killcam-nuke.mp4      # 2-Pass, 3300k Video + AAC 128k, ca. 19 MB
+```
+Cloudflare Workers erlauben höchstens 25 MiB je Datei, deshalb nicht über ca. 20 MB gehen.
