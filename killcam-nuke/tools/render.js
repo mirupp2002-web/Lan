@@ -1,0 +1,27 @@
+// Bild-für-Bild-Renderer: node tools/render.js --still "t:x,y,z>x,y,z@fov;..." out.png  |  node tools/render.js out.mp4 [fps]
+const { chromium } = require('playwright'); const srv = require('./serve'); const fs = require('fs'); const { spawn } = require('child_process');
+const args = process.argv.slice(2);
+(async () => {
+  const { server, port } = await srv.start();
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+  const get = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null };
+  const w = +get('--w') || 1920, h = +get('--h') || 1080, msaa = get('--msaa') ?? 4;
+  const p = await b.newPage({ viewport: { width: w, height: h } });
+  p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver/.test(t)) console.log('[page]', t) }); p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto(`http://127.0.0.1:${port}/index.html?w=${w}&h=${h}&msaa=${msaa}${get('--dof') === '0' ? '&dof=0' : ''}${get('--q') ? '&' + get('--q') : ''}`);
+  await p.waitForFunction('window.KCR_READY', null, { timeout: 180000 });
+  if (args.includes('--still')) {
+    const spec = get('--still'), out = args[args.indexOf('--still') + 2]; let n = 0;
+    for (const s of spec.split(';')) { // t|px,py,pz>tx,ty,tz@fov  (Kamera nur ohne Szenenanimation)
+      const [tt, rest0] = s.split('|'); const rel = rest0 && rest0.startsWith('r:'); const rest = rel ? rest0.slice(2) : rest0; if (rest) { const [a, b2] = rest.split('>'); const [tg, fov] = b2.split('@'); await p.evaluate(o => window.KCR_SET(o), { pos: a.split(',').map(Number), tgt: tg.split(',').map(Number), fov: +fov || 40, rel }) }
+      const t0 = Date.now(); const d = await p.evaluate(t => window.KCR_FRAME(t, .93), +tt); console.log('frame', tt, (Date.now() - t0) + 'ms');
+      fs.writeFileSync(out.replace('.png', `-${n++}.jpg`), Buffer.from(d.split(',')[1], 'base64'));
+    }
+    await b.close(); server.close(); return;
+  }
+  const fps = +(args[1]) || 30, dur = await p.evaluate(() => window.KCR_DURATION), t1 = +get('--to') || dur, t0 = +get('--from') || 0;
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', '-threads', '2', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', args[0]], { stdio: ['pipe', 'inherit', 'inherit'] });
+  const N = Math.round((t1 - t0) * fps), T0 = Date.now();
+  for (let i = 0; i < N; i++) { const d = await p.evaluate(t => window.KCR_FRAME(t, .94), t0 + i / fps); if (!ff.stdin.write(Buffer.from(d.split(',')[1], 'base64'))) await new Promise(r => ff.stdin.once('drain', r)); if (i % 30 === 0) console.log(`frame ${i}/${N}  ${((Date.now() - T0) / 1000 / (i + 1)).toFixed(2)}s/frame`) }
+  ff.stdin.end(); await new Promise(r => ff.on('close', r)); await b.close(); server.close();
+})();
