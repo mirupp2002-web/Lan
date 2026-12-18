@@ -1329,16 +1329,16 @@ function qrSvg(text, cls = '') {
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
 // Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
-const KC_ORDER = [0, 4, 2, 3]; // Cartoon, LAN-Wahrheit-Video (4), 3D (Gesichter), Cinema-Video (3), dann von vorn
+const KC_ORDER = [0, 2, 3]; // Cartoon, 3D (Gesichter), Cinema-Video (3), dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party)
 // Reihenfolge-Alt: // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
-const KC = { el: null, stop: null, i: 0, force: false, off: false, gen: 0 };
-const kcWanted = () => view === 'beamer' && !KC.off && (KC.force || !bmRunning());
+const KC = { el: null, stop: null, i: 0, force: false, off: false, party: false, gen: 0 };
+const kcWanted = () => view === 'beamer' && (KC.party || (!KC.off && (KC.force || !bmRunning())));
 let kc3dP = null;
 const kc3dLoad = () => kc3dP || (kc3dP = window.KC3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/kc3d.js'; s.onload = () => window.KC3D ? res() : rej(); s.onerror = () => { kc3dP = null; rej() }; document.head.appendChild(s) }));
 const hasGL = (() => { let v; return () => v !== undefined ? v : (v = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()) })();
 function kcClip() {
-  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC_ORDER[KC.i % KC_ORDER.length], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; KC.i = (KC.i + 1) % KC_ORDER.length; kcClip() };
+  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC.party ? 4 : KC_ORDER[KC.i % KC_ORDER.length], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; if (!KC.party) KC.i = (KC.i + 1) % KC_ORDER.length; kcClip() };
   if (clip === 3 || clip === 4) {
     const v = document.createElement('video'); v.src = clip === 4 ? '/lan-wahrheit.mp4' : '/killcam-cinema.mp4'; v.muted = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#000';
     cv.style.display = 'none'; KC.el.appendChild(v); let done = 0; const fin = () => { if (done) return; done = 1; v.remove(); cv.style.display = ''; next() };
@@ -1367,7 +1367,7 @@ function bmSet(on) {
     bmLock();
   }
   if (!on && BM.t) {
-    clearInterval(BM.t); clearInterval(BM.c); clearInterval(BM.k); BM.t = null; KC.force = KC.off = false; kcStop();
+    clearInterval(BM.t); clearInterval(BM.c); clearInterval(BM.k); BM.t = null; KC.force = KC.off = KC.party = false; kcStop();
     if (BM.wl) BM.wl.release().catch(() => {}); BM.wl = null;
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   }
@@ -1424,7 +1424,7 @@ function vBeamer() {
   return `<div class="bm">
   <header class="bm-top"><div class="bm-ev"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1></div>
    <div class="bm-cd"><b>${esc(cd.big)}</b><span>${cd.label}</span></div><div class="bm-clk" id="bmClock">${clock()}</div>
-   <div class="bm-tools"><button type="button" class="ghost" id="bmFs">Vollbild</button><button type="button" class="ghost" id="bmKc">${kcWanted() ? 'Turniere zeigen' : 'Killcam'}</button><button type="button" class="ghost" data-go="qr">QR drucken</button><button type="button" class="ghost" data-go="start">Schließen</button></div></header>
+   <div class="bm-tools"><button type="button" class="ghost" id="bmFs">Vollbild</button><button type="button" class="${KC.party ? 'pri' : 'ghost'}" id="bmParty">${KC.party ? 'Video aus' : 'LAN-Wahrheit'}</button><button type="button" class="ghost" id="bmKc">${kcWanted() && !KC.party ? 'Turniere zeigen' : 'Killcam'}</button><button type="button" class="ghost" data-go="qr">QR drucken</button><button type="button" class="ghost" data-go="start">Schließen</button></div></header>
   <section class="bm-main${kcWanted() ? ' bm-kc' : ''}">${kcWanted() ? '<div id="kcSlot" class="kc-slot"></div>' : cur ? bmTour(cur[0], cur[1], pick.length) : '<div class="bm-empty">Noch keine Turniere.<br>Gleich geht’s los!</div>'}</section>
   <aside class="bm-side"><div class="bm-card bm-rank"><div class="bm-h">Gesamtwertung</div>${bmRank(E.overall(ts, S.results, S.players))}</div>
    <div class="bm-card bm-qr">${qrSvg(url)}<div><div class="bm-h">Mitmachen</div><p>Handy-Kamera drauf: Turniere ansehen und Ergebnisse eintragen.</p><p class="bm-pc">Oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div></aside>
@@ -1437,7 +1437,8 @@ function vQr() {
 document.addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
-  if (e.target.closest('#bmKc')) { const on = kcWanted(); KC.off = on; KC.force = !on; render(true); return }
+  if (e.target.closest('#bmParty')) { KC.party = !KC.party; kcStop(); render(true); return }
+  if (e.target.closest('#bmKc')) { const on = kcWanted() && !KC.party; KC.party = false; kcStop(); KC.off = on; KC.force = !on; render(true); return }
   if (e.target.closest('#bmFs')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}) }
 });
 
