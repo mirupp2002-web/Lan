@@ -375,7 +375,7 @@
 :root[data-look] .ci .cv{position:relative;font-size:12px;font-weight:800;color:#7ee787;margin-top:3px;font-variant-numeric:tabular-nums}:root[data-look] .cso-res .ci .cv{font-size:18px}
 :root[data-look] .cobal{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}:root[data-look] .cobal div{flex:1 1 140px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:8px 12px}:root[data-look] .cobal small{display:block;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.06em}:root[data-look] .cobal b{font-size:20px;font-variant-numeric:tabular-nums}:root[data-look] .cobal .pos{color:#7ee787}:root[data-look] .cobal .neg{color:#ff7b7b}
 :root[data-look] .coprice{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:2px}:root[data-look] .neg{color:#ff7b7b}:root[data-look] td.pos{color:#3fb950}
-:root[data-look=classic] .ci.mys .cs{color:#ffd76a}:root[data-look=classic] .ci.mys svg{height:58px}
+:root[data-look=classic] .ci.mys .cs{color:#ffd76a}:root[data-look=classic] .ci .gs{color:#ffd24a;font-weight:800;text-shadow:0 0 6px rgba(228,174,57,.7)}:root[data-look=classic] .ci.mys{background:radial-gradient(circle at 50% 38%,rgba(255,215,106,.35),transparent 65%),linear-gradient(180deg,#3a2c0c 0,#1f1808 70%,#5a4210 100%)}:root[data-look=classic] .ci.mys .cw{opacity:1;color:#ffd76a}:root[data-look=classic] .ci svg.gold{filter:drop-shadow(0 0 6px rgba(255,210,74,.6)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}:root[data-look=classic] .corar.gold i{background:none;width:auto;height:auto;border-radius:0;color:#ffd24a;font-style:normal;text-shadow:0 0 8px rgba(228,174,57,.8)}:root[data-look=classic] .ci.mys svg{height:58px}
 :root[data-look=classic] .ci .wr{position:relative;font-size:12px;opacity:.8;margin-top:2px}
 :root[data-look=classic] .coknives{font-size:13px;color:var(--mut);margin-top:8px}
 @media(max-width:640px){:root[data-look=classic] .cohead{flex-direction:column;align-items:flex-start;gap:8px}:root[data-look=classic] .cogrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}:root[data-look=classic] .ci{min-height:112px}:root[data-look=classic] .ci .cs{font-size:14px}}
@@ -833,7 +833,7 @@ html[data-look=arena]{background:var(--bg)}
 :root[data-look=arena] .ci .cs{position:relative;font-family:var(--hf);font-weight:700;font-size:15px;line-height:1.15}
 :root[data-look=arena] .ci .cp{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;opacity:.8}
 :root[data-look=arena] .ci .stt{position:absolute;top:6px;left:8px;font-size:10px;font-weight:800;color:#cf6a32;background:rgba(0,0,0,.4);border-radius:5px;padding:1px 5px;letter-spacing:.04em}
-:root[data-look=arena] .ci.mys .cs{color:#ffd76a}:root[data-look=arena] .ci.mys svg{height:58px}
+:root[data-look=arena] .ci.mys .cs{color:#ffd76a}:root[data-look=arena] .ci .gs{color:#ffd24a;font-weight:800;text-shadow:0 0 6px rgba(228,174,57,.7)}:root[data-look=arena] .ci.mys{background:radial-gradient(circle at 50% 38%,rgba(255,215,106,.35),transparent 65%),linear-gradient(180deg,#3a2c0c 0,#1f1808 70%,#5a4210 100%)}:root[data-look=arena] .ci.mys .cw{opacity:1;color:#ffd76a}:root[data-look=arena] .ci svg.gold{filter:drop-shadow(0 0 6px rgba(255,210,74,.6)) drop-shadow(0 3px 4px rgba(0,0,0,.5))}:root[data-look=arena] .corar.gold i{background:none;width:auto;height:auto;border-radius:0;color:#ffd24a;font-style:normal;text-shadow:0 0 8px rgba(228,174,57,.8)}:root[data-look=arena] .ci.mys svg{height:58px}
 :root[data-look=arena] .ci .wr{position:relative;font-size:12px;opacity:.8;margin-top:2px}
 :root[data-look=arena] .coknives{font-size:13px;color:var(--mut);margin-top:8px}
 @media(max-width:640px){:root[data-look=arena] .cohead{flex-direction:column;align-items:flex-start;gap:8px}:root[data-look=arena] .cogrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}:root[data-look=arena] .ci{min-height:112px}:root[data-look=arena] .ci .cs{font-size:14px}}
@@ -2460,9 +2460,14 @@ const GUN = {
   knife: 'M4 16h26l2-2h4v12h-4l-2-2H4c-2 0-3-1-3-4s1-4 3-4zM36 15h48c8 0 13 2 15 5-4 3-20 6-63 6z'
 };
 let gunN = 0;
+// CS-Gold-Zeichen: goldener Stern für seltene Spezial-Gegenstände (Messer, Handschuhe)
+function goldStar(id) {
+  return `<svg class="gold" viewBox="0 0 100 36" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd24a"/><stop offset=".7" stop-color="#e4ae39"/><stop offset="1" stop-color="#8a5a12"/></linearGradient><radialGradient id="${id}g"><stop offset="0" stop-color="#ffd76a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient></defs><ellipse cx="50" cy="18" rx="34" ry="18" fill="url(#${id}g)"/><path d="M14 18h20M66 18h20" stroke="url(#${id})" stroke-width="1.6" stroke-linecap="round"/><path d="M20 14l10 4-10 4M80 14l-10 4 10 4" fill="none" stroke="#e4ae39" stroke-width="1.2" stroke-linejoin="round"/><path d="M50.0 1.5L54.1 12.8L66.2 13.2L56.7 20.7L60.0 32.3L50.0 25.5L40.0 32.3L43.3 20.7L33.8 13.2L45.9 12.8z" fill="url(#${id})" stroke="#5a3a06" stroke-width="1" stroke-linejoin="round"/><path d="M50.0 7.5L52.6 14.9L60.5 15.1L54.3 19.9L56.5 27.4L50.0 23.0L43.5 27.4L45.7 19.9L39.5 15.1L47.4 14.9z" fill="none" stroke="#fff8d0" stroke-width=".7" opacity=".75" stroke-linejoin="round"/></svg>`;
+}
 function gunSvg(it) {
   const id = 'gg' + (gunN++), h = hcode(it.w + it.s) % 360, h2 = (h + 40 + hcode(it.s) % 120) % 360;
-  const t = it.mys ? 'knife' : it.t;
+  if (it.mys) return goldStar(id);
+  const t = it.t;
   const fill = it.mys ? '#e4ae39' : `url(#${id})`;
   return `<svg viewBox="0 0 100 36" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 75% 62%)"/><stop offset=".55" stop-color="hsl(${h2} 70% 48%)"/><stop offset="1" stop-color="hsl(${h} 60% 30%)"/></linearGradient></defs><path d="${GUN[t]}" fill="${fill}" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"/>${it.mys ? '<text x="62" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#3a2a05">★</text>' : `<path d="${GUN[t]}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".6" stroke-dasharray="3 5"/>`}</svg>`;
 }
@@ -2472,7 +2477,7 @@ const crateImg = cid => CASEIMG.crate[cid] ? CASEIMG.base + CASEIMG.crate[cid] +
 const IMGERR = `onerror="this.parentNode.classList.add('noimg');this.remove()"`;
 function itemCard(it, extra = '') {
   const c = CASE.R[it.r].c, u = skinImg(it);
-  return `<div class="ci${it.mys ? ' mys' : ''}${u ? '' : ' noimg'}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : it.sv ? '<span class="stt sv">Souvenir</span>' : ''}${extra}${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" ${IMGERR}>` : ''}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}${it.showVal ? `<span class="cv">${it.showVal === 2 ? '~ ' : ''}${eur(it.v ?? CASE.price(it))}</span>` : ''}</div>`;
+  return `<div class="ci${it.mys ? ' mys' : ''}${u ? '' : ' noimg'}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : it.sv ? '<span class="stt sv">Souvenir</span>' : ''}${extra}${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" ${IMGERR}>` : ''}${gunSvg(it)}<span class="cw">${esc(it.w).replaceAll('★', '<b class="gs">★</b>')}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}${it.showVal ? `<span class="cv">${it.showVal === 2 ? '~ ' : ''}${eur(it.v ?? CASE.price(it))}</span>` : ''}</div>`;
 }
 let caseN = 0;
 function caseArt(cid) {
@@ -2535,8 +2540,8 @@ function vCases() {
   h += `<div class="sec"><h2>Inhalt</h2><span class="n">Chance pro Skin</span></div>`;
   for (const [r] of [...tiers].reverse()) {
     const R = CASE.R[r];
-    h += `<div class="corar" style="--rc:${R.c}"><i></i>${R.n}<span>${pct(od[r])} gesamt</span></div><div class="cogrid">`;
-    if (r === 4) h += cs.rare.map(([k, s]) => itemCard({ r: 4, w: '★ ' + k, s, t: 'knife', showVal: 2 }, `<span class="cp">${pct(CASE.chance(CO.cid, 4, kp))}</span>`)).join('') + `</div>${(cs.fin || []).some(f => f[2]) ? '<p class="coknives">Doppler gibt es in Phase 1–4, Ruby, Sapphire und Black Pearl.</p>' : ''}`;
+    h += `<div class="corar${r === 4 ? ' gold' : ''}" style="--rc:${R.c}"><i>${r === 4 ? '★' : ''}</i>${R.n}<span>${pct(od[r])} gesamt</span></div><div class="cogrid">`;
+    if (r === 4) h += itemCard({ r: 4, w: '★ Rare Special Item', s: '', mys: true }, `<span class="cp">${pct(od[4])}</span>`) + cs.rare.map(([k, s]) => itemCard({ r: 4, w: '★ ' + k, s, t: 'knife', showVal: 2 }, `<span class="cp">${pct(CASE.chance(CO.cid, 4, kp))}</span>`)).join('') + `</div>${(cs.fin || []).some(f => f[2]) ? '<p class="coknives">Doppler gibt es in Phase 1–4, Ruby, Sapphire und Black Pearl.</p>' : ''}`;
     else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t, sv: cs.souv, showVal: 2 }, `<span class="cp">${pct(CASE.chance(CO.cid, r, kp))}</span>`)).join('') + '</div>';
   }
   return h;
@@ -2552,7 +2557,7 @@ function coOpen() {
   const N = 56, WIN = 48, STEP = 150;
   const strip = fast ? '' : Array.from({ length: N }, (_, i) => {
     const x = i === WIN ? it : CASE.roll(cid, coRnd, undefined, kp);
-    return itemCard(x.r === 4 ? { r: 4, w: '★', s: '', mys: true } : x);
+    return itemCard(x.r === 4 ? { r: 4, w: '★ Rare Special Item', s: '', mys: true } : x);
   }).join('').replaceAll('loading="lazy"', 'loading="eager"');
   const el = document.createElement('div');
   el.className = 'cso'; el.style.setProperty('--cc', cs.c1);
