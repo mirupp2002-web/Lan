@@ -4,7 +4,7 @@ import * as THREE from 'three';
 const rnd = seed => { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 };
 
 const vs = `attribute float size; attribute float alpha; attribute vec3 col; varying float vA; varying vec3 vC; uniform float scale;
-void main(){ vA=alpha; vC=col; vec4 mv=modelViewMatrix*vec4(position,1.); gl_PointSize=size*scale/max(-mv.z,.05); gl_Position=projectionMatrix*mv; }`;
+void main(){ vA=alpha; vC=col; vec4 mv=modelViewMatrix*vec4(position,1.); vA*=smoothstep(.5,2.5,-mv.z); gl_PointSize=size*scale/max(-mv.z,.05); gl_Position=projectionMatrix*mv; }`;
 const fs = `uniform sampler2D map; uniform float fogD; varying float vA; varying vec3 vC;
 void main(){ vec4 t=texture2D(map,gl_PointCoord); gl_FragColor=vec4(vC*t.rgb, t.a*vA); if(gl_FragColor.a<.003) discard; }`;
 
