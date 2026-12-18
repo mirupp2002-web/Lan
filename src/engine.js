@@ -11,6 +11,7 @@ const ENG = (() => {
     { key: 'grp-ko', label: 'Gruppen, dann K.o.-Finale', s1: { type: 'rr', groups: 4, rounds: 1 }, fin: { type: 'ko', advance: 2, rounds: 1 } },
     { key: 'race', label: 'Rennen, alle zusammen', s1: { type: 'ffa', groups: 1, rounds: 3 }, fin: null },
     { key: 'lobby', label: 'Rennen in Lobbys, dann Finale', s1: { type: 'ffa', groups: 2, rounds: 2 }, fin: { type: 'ffa', advance: 4, rounds: 3 } },
+    { key: 'watten', label: 'Watten: feste 2er-Teams, Gruppen, dann K.o.', s1: { type: 'rr', groups: 2, rounds: 1 }, fin: { type: 'ko', advance: 2, rounds: 1 }, teamSize: 2 },
     { key: 'custom', label: 'Eigene Einstellung' }
   ];
 

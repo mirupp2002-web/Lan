@@ -59,8 +59,13 @@ const WAT = (() => {
     return { wi, winner: win.seat, extras: out };
   }
 
-  function newTable(id, name, target, now) {
-    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats: [null, null, null, null], status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
+  // opt.seats: 4 Spieler-IDs vorbelegen (Turnierspiel), opt.link: {tid, mid, a, b} Turnierspiel, in das das Ergebnis geht
+  function newTable(id, name, target, now, opt) {
+    const str = x => typeof x === 'string' && x.length > 0 && x.length <= 60;
+    const seats = opt && Array.isArray(opt.seats) && opt.seats.length === 4 ? opt.seats.map(x => str(x) ? x : null) : [null, null, null, null];
+    const l = opt && opt.link;
+    const link = l && ['tid', 'mid', 'a', 'b'].every(k => str(l[k])) ? { tid: l.tid, mid: l.mid, a: l.a, b: l.b, tn: String(l.tn || '').slice(0, 60) } : null;
+    return { id, name: String(name || 'Tisch').slice(0, 40), target: Math.max(5, Math.min(50, +target || 11)), seats, link, status: 'wait', score: [0, 0], games: 0, dealer: 0, hand: null, log: [], created: now, updated: now };
   }
 
   function ev(g, e) { g.evn = (g.evn || 0) + 1; g.ev = [...(g.ev || []), { ...e, n: g.evn }].slice(-24) }
@@ -216,6 +221,12 @@ const WAT = (() => {
   }
 
   // Was ein Spieler sehen darf: keine Karten in der Hand, außer der behaltenen Krit-Karte. Die abgehobene Karte sehen alle.
+  // Turnierspiel: Ergebnis-Dokument, sobald der Tisch fertig ist
+  function linkResult(g) {
+    const L = g.link;
+    if (!L || g.status !== 'over') return null;
+    return { id: L.tid + '__' + L.mid, data: { s: { [L.a]: g.score[0], [L.b]: g.score[1] }, by: 'Blindwatten-Tisch', table: g.id, at: Date.now() } };
+  }
   function view(g, pid) {
     const seat = g.seats.indexOf(pid);
     const v = { ...g, hand: null };
@@ -231,6 +242,6 @@ const WAT = (() => {
     return v;
   }
 
-  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, tick, isBot, botName, view, cutter, vorhand };
+  return { SUITS, SUIT_NAME, RANKS, RANK_NAME, KRITS, GAME_PTS, suit, rank, cardName, team, isKrit, deck, shuffle, level, beats, trickWinner, trickExtras, newTable, act, runBots, tick, isBot, botName, view, linkResult, cutter, vorhand };
 })();
 if (typeof module !== 'undefined') module.exports = WAT;
