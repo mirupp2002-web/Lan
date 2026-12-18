@@ -371,6 +371,7 @@
 :root[data-look=classic] .ci .cs{position:relative;font-family:var(--hf);font-weight:700;font-size:15px;line-height:1.15}
 :root[data-look=classic] .ci .cp{position:absolute;top:6px;right:8px;font-size:11px;font-weight:700;opacity:.8}
 :root[data-look=classic] .ci .stt{position:absolute;top:6px;left:8px;font-size:10px;font-weight:800;color:#cf6a32;background:rgba(0,0,0,.4);border-radius:5px;padding:1px 5px;letter-spacing:.04em}
+:root[data-look] .ci .stt.sv{color:#ffd700}
 :root[data-look=classic] .ci.mys .cs{color:#ffd76a}:root[data-look=classic] .ci.mys svg{height:58px}
 :root[data-look=classic] .ci .wr{position:relative;font-size:12px;opacity:.8;margin-top:2px}
 :root[data-look=classic] .coknives{font-size:13px;color:var(--mut);margin-top:8px}
@@ -1387,7 +1388,7 @@ function vAdmin() {
   const skb = k => `<button type="button" data-skin="${k.id}" class="${cur === k.id ? 'on' : ''}"><span class="sw">${k.c.map(c => `<i style="background:${c}"></i>`).join('')}</span><b>${esc(k.name)}</b><span class="hint">${esc(k.d)}</span></button>`;
   h += `<div class="card"><h3>Design</h3><p class="hint" style="margin-top:0">Gilt sofort für alle.</p><label>Arena (neu, immer dunkel)</label><div class="skins">${SKINS.filter(k => k.look).map(skb).join('')}</div><label>Klassisch</label><div class="skins">${SKINS.filter(k => !k.look).map(skb).join('')}</div></div>`;
   const kp = coKnife();
-  h += `<div class="card"><h3>CS-Cases</h3><p class="hint" style="margin-top:0">Messer-Chance beim Kisten öffnen. Gilt sofort für alle.</p><div class="chips">${[[0, 'Echt (0,26 %)'], [.1, '10 %'], [.25, '25 %'], [.5, '50 %']].map(([v, l]) => `<button type="button" data-coknife="${v}" class="${kp === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
+  h += `<div class="card"><h3>CS-Cases</h3><p class="hint" style="margin-top:0">Messer-Chance beim Kisten öffnen. Gilt sofort für alle. Bei Broken Fang gilt sie für die Handschuhe, beim Cobblestone-Souvenir für die Dragon Lore.</p><div class="chips">${[[0, 'Echt (0,26 %)'], [.1, '10 %'], [.25, '25 %'], [.5, '50 %']].map(([v, l]) => `<button type="button" data-coknife="${v}" class="${kp === v ? 'on' : ''}">${l}</button>`).join('')}</div></div>`;
   h += vCleanup();
   h += `<div class="card"><h3>Veranstaltung</h3><form id="fEvent"><label for="evN">Name</label><input id="evN" value="${esc(e.name)}"><div class="two"><div><label for="evS">Erster Tag</label><input id="evS" type="date" value="${esc(e.start)}"></div><div><label for="evE">Letzter Tag</label><input id="evE" type="date" value="${esc(e.end)}"></div></div><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
   h += `<div class="card"><h3>${lockIco} Passwort ändern</h3><form id="fSetPw"><label for="pw1">Neues Passwort</label><input id="pw1" type="password" autocomplete="new-password" required><p></p><button class="pri" type="submit">Speichern</button></form></div>`;
@@ -2195,7 +2196,7 @@ const crateImg = cid => CASEIMG.crate[cid] ? CASEIMG.base + CASEIMG.crate[cid] +
 const IMGERR = `onerror="this.parentNode.classList.add('noimg');this.remove()"`;
 function itemCard(it, extra = '') {
   const c = CASE.R[it.r].c, u = skinImg(it);
-  return `<div class="ci${it.mys ? ' mys' : ''}${u ? '' : ' noimg'}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : ''}${extra}${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" ${IMGERR}>` : ''}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}</div>`;
+  return `<div class="ci${it.mys ? ' mys' : ''}${u ? '' : ' noimg'}" style="--rc:${c}">${it.st ? '<span class="stt">ST™</span>' : it.sv ? '<span class="stt sv">Souvenir</span>' : ''}${extra}${u ? `<img src="${u}" alt="" loading="lazy" decoding="async" ${IMGERR}>` : ''}${gunSvg(it)}<span class="cw">${esc(it.w)}</span><span class="cs">${esc(it.s || (it.mys ? 'Seltener Gegenstand' : 'Vanilla'))}${it.x ? ' <small>(' + esc(it.x) + ')</small>' : ''}</span>${it.f !== undefined && it.showWear ? `<span class="wr">${CASE.wearOf(it.f)[1]} · ${it.f.toFixed(4)}</span>` : ''}</div>`;
 }
 let caseN = 0;
 function caseArt(cid) {
@@ -2204,7 +2205,7 @@ function caseArt(cid) {
 }
 function caseDraw(cid) {
   const c = CASE.CASES[cid], id = 'cg' + (caseN++), chroma = cid === 'chroma2';
-  const band = chroma ? `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#c13cff"/><stop offset=".5" stop-color="#3cc8ff"/><stop offset="1" stop-color="#ff3c8a"/></linearGradient>` : `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffb703"/></linearGradient>`;
+  const band = chroma ? `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#c13cff"/><stop offset=".5" stop-color="#3cc8ff"/><stop offset="1" stop-color="#ff3c8a"/></linearGradient>` : `<linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="color-mix(in srgb,${c.c1} 60%,#fff)"/></linearGradient>`;
   const deco = chroma ? '<path d="M100 70l12 20H88z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round" opacity=".9"/><path d="M112 82l22-6M112 84l22 2M112 86l22 10" stroke="#fff" stroke-width="2" opacity=".7"/>'
     : `<g clip-path="url(#${id}c)">${Array.from({ length: 12 }, (_, i) => `<path d="M${14 + i * 16} 92l14-26h8l-14 26z" fill="#1b1512" opacity=".28"/>`).join('')}</g><clipPath id="${id}c"><rect x="20" y="66" width="160" height="26"/></clipPath>`;
   return `<svg viewBox="0 0 200 150" aria-hidden="true"><defs>${band}</defs><ellipse cx="100" cy="138" rx="78" ry="8" fill="rgba(0,0,0,.35)"/>
@@ -2218,36 +2219,39 @@ function caseDraw(cid) {
     <rect x="22" y="42" width="156" height="6" rx="3" fill="#fff" opacity=".1"/></svg>`;
 }
 const coKnife = () => +((S.config.cases && S.config.cases.knife) || 0);
+const coTop = cs => cs.souv ? cs.items[3][0].slice(0, 2).join(' | ') : cs.rareName || 'Messer';
+const coRank = it => CASE.rank(it.r);
 const coDoc = id => S.cases[id] || { n: 0, k: [0, 0, 0, 0, 0], inv: [] };
 const pct = p => (p * 100 >= 1 ? (p * 100).toFixed(2) : (p * 100).toFixed(3)).replace('.', ',') + ' %';
 function vCases() {
-  const cs = CASE.CASES[CO.cid], m = me(), d = m ? coDoc(m) : null, kp = coKnife(), od = CASE.odds(kp);
+  const cs = CASE.CASES[CO.cid], m = me(), d = m ? coDoc(m) : null, kp = coKnife(), od = CASE.odds(kp, CO.cid), tiers = CASE.tiersOf(CO.cid);
+  const tName = r => r === 4 ? cs.rareName || 'Messer' : CASE.R[r].n;
   let h = `<div class="cohead"><div><div class="kick">Counter-Strike</div><h1>Case Opening</h1></div><span class="cofun">Nur zum Spaß · kein Echtgeld · ${coKnife() ? 'Messer-Boost an' : 'echte Chancen'}</span></div>`;
-  h += '<div class="copick">' + Object.entries(CASE.CASES).map(([id, c]) => `<button type="button" data-cocase="${id}" aria-pressed="${id === CO.cid}" style="--cc:${c.c1}">${caseArt(id)}<span><b>${esc(c.name)}</b><small>${c.year} · ${c.items.flat().length} Skins + ${c.knives.length > 1 ? c.knives.length + ' Messer' : esc(c.knives[0])}</small></span></button>`).join('') + '</div>';
-  h += `<div class="costage" style="--cc:${cs.c1};--c3:${cs.c3}"><div class="art">${caseArt(CO.cid)}</div><div><h2>${esc(cs.name)}</h2>${kp ? `<p class="coboost">Messer-Boost aktiv: ${pct(kp)} Messer-Chance</p>` : ''}<p>${CASE.R.map((R, i) => (i === 4 ? 'Messer' : R.n) + ' ' + pct(od[i])).join(' · ')} · StatTrak™ 10 %</p>
+  h += '<div class="copick">' + Object.entries(CASE.CASES).map(([id, c]) => `<button type="button" data-cocase="${id}" aria-pressed="${id === CO.cid}" style="--cc:${c.c1}">${caseArt(id)}<span><b>${esc(c.name)}</b><small>${c.year} · ${CASE.count(id)} Skins${c.souv ? ' · Souvenir-Paket' : c.rareName ? ' + ' + c.rare.length + ' ' + esc(c.rareName) : ' + ' + (c.knives.length > 1 ? c.knives.length + ' Messer' : esc(c.knives[0]))}</small></span></button>`).join('') + '</div>';
+  h += `<div class="costage" style="--cc:${cs.c1};--c3:${cs.c3}"><div class="art">${caseArt(CO.cid)}</div><div><h2>${esc(cs.name)}</h2>${kp ? `<p class="coboost">Boost aktiv: ${pct(kp)} Chance auf ${esc(coTop(cs))}</p>` : ''}<p>${tiers.map(([r]) => tName(r) + ' ' + pct(od[r])).join(' · ')}${cs.souv ? '' : ' · StatTrak™ 10 %'}</p>${cs.souv ? '<p style="font-size:13px;color:#fff;opacity:.7">Souvenir-Paket: Alles kommt als Souvenir, nie StatTrak™, keine Messer. Valve hat für Souvenirs keine Chancen veröffentlicht, die Zahlen sind die übliche Schätzung (jede Stufe 5-mal seltener).</p>' : ''}
     <div class="row"><button type="button" class="acc go" id="coOpen">Kiste öffnen</button></div>
     <label class="tick"><input type="checkbox" id="coFast"${CO.fast ? ' checked' : ''}> Schnell öffnen (ohne Animation)</label>
-    ${d ? `<div class="costats"><span>Geöffnet <b>${d.n}</b></span><span style="color:#ff8b8b">Covert <b>${d.k[3]}</b></span><span style="color:#ffd76a">Messer <b>${d.k[4]}</b></span></div>` : ''}</div></div>`;
+    ${d ? `<div class="costats"><span>Geöffnet <b>${d.n}</b></span><span style="color:#ff8b8b">Covert <b>${d.k[3]}</b></span><span style="color:#ffd76a">Messer/Handschuhe <b>${d.k[4]}</b></span></div>` : ''}</div></div>`;
   // Inventar
   if (d && d.inv.length) {
     h += `<div class="sec"><h2>Dein Inventar</h2><span class="n">letzte ${d.inv.length}</span></div><div class="cogrid">` + d.inv.map(it => itemCard({ ...it, showWear: true })).join('') + '</div>';
   }
   // Rangliste + seltene Drops
-  const rows = Object.entries(S.cases).filter(([id, x]) => S.players[id] && x.n).map(([id, x]) => ({ id, ...x, best: x.inv.reduce((b, it) => !b || it.r > b.r ? it : b, null) }))
+  const rows = Object.entries(S.cases).filter(([id, x]) => S.players[id] && x.n).map(([id, x]) => ({ id, ...x, best: x.inv.reduce((b, it) => !b || coRank(it) > coRank(b) ? it : b, null) }))
     .sort((a, b) => b.k[4] - a.k[4] || b.k[3] - a.k[3] || b.k[2] - a.k[2] || b.n - a.n);
   if (rows.length) {
-    h += '<div class="sec"><h2>Rangliste</h2></div><div class="card tbl"><div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Geöffnet</th><th style="color:#d32ce6">Classified</th><th style="color:#eb4b4b">Covert</th><th style="color:#c99a2e">Messer</th><th class="hide-s">Bester Drop</th></tr></thead><tbody>'
+    h += '<div class="sec"><h2>Rangliste</h2></div><div class="card tbl"><div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Geöffnet</th><th style="color:#d32ce6">Classified</th><th style="color:#eb4b4b">Covert</th><th style="color:#c99a2e">★ Messer/Handsch.</th><th class="hide-s">Bester Drop</th></tr></thead><tbody>'
       + rows.map((r, i) => `<tr class="${r.id === m ? 'me' : ''}"><td>${i + 1}</td><td>${pwho(r.id)}</td><td>${r.n}</td><td>${r.k[2]}</td><td>${r.k[3]}</td><td><b>${r.k[4]}</b></td><td class="hide-s">${r.best ? `<span style="color:${CASE.R[r.best.r].c};font-weight:600">${esc(CASE.full(r.best))}</span>` : ''}</td></tr>`).join('') + '</tbody></table></div></div>';
-    const feed = rows.flatMap(r => r.inv.filter(it => it.r >= 2).map(it => ({ ...it, p: r.id }))).sort((a, b) => b.at - a.at).slice(0, 12);
+    const feed = rows.flatMap(r => r.inv.filter(it => coRank(it) >= 2).map(it => ({ ...it, p: r.id }))).sort((a, b) => b.at - a.at).slice(0, 12);
     if (feed.length) h += '<div class="sec"><h2>Seltene Drops</h2></div><div class="cofeed">' + feed.map(it => `<div class="it" style="--rc:${CASE.R[it.r].c}">${av(it.p)}<span><b style="color:${CASE.R[it.r].c}">${esc(CASE.full(it))}</b><small>${esc(pname(it.p))} · ${esc(CASE.CASES[it.c].short)} · ${it.f !== undefined ? CASE.wearOf(it.f)[0] : 'Vanilla'}</small></span><small>${ftime(it.at)}</small></div>`).join('') + '</div>';
   }
   // Inhalt der Kiste
   h += `<div class="sec"><h2>Inhalt</h2><span class="n">Chance pro Skin</span></div>`;
-  for (let r = 4; r >= 0; r--) {
+  for (const [r] of [...tiers].reverse()) {
     const R = CASE.R[r];
     h += `<div class="corar" style="--rc:${R.c}"><i></i>${R.n}<span>${pct(od[r])} gesamt</span></div><div class="cogrid">`;
-    if (r === 4) h += cs.knives.flatMap(k => cs.fin.map(f => itemCard({ r: 4, w: '★ ' + k, s: f[0], t: 'knife' }, `<span class="cp">${pct(CASE.chance(CO.cid, 4, kp))}</span>`))).join('') + `</div>${cs.fin.some(f => f[2]) ? '<p class="coknives">Doppler gibt es in Phase 1–4, Ruby, Sapphire und Black Pearl.</p>' : ''}`;
-    else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t }, `<span class="cp">${pct(CASE.chance(CO.cid, r, kp))}</span>`)).join('') + '</div>';
+    if (r === 4) h += cs.rare.map(([k, s]) => itemCard({ r: 4, w: '★ ' + k, s, t: 'knife' }, `<span class="cp">${pct(CASE.chance(CO.cid, 4, kp))}</span>`)).join('') + `</div>${(cs.fin || []).some(f => f[2]) ? '<p class="coknives">Doppler gibt es in Phase 1–4, Ruby, Sapphire und Black Pearl.</p>' : ''}`;
+    else h += cs.items[r].map(([w, s, t]) => itemCard({ r, w, s, t, sv: cs.souv }, `<span class="cp">${pct(CASE.chance(CO.cid, r, kp))}</span>`)).join('') + '</div>';
   }
   return h;
 }
@@ -2270,7 +2274,7 @@ function coOpen() {
     <div class="cso-case">${esc(cs.name)}</div>
     ${fast ? '' : `<div class="reel"><div class="mark"></div><div class="strip">${strip}</div></div>`}
     <div class="cso-res" hidden style="--rc:${CASE.R[it.r].c}${fast ? ';margin-top:0' : ''}"><span class="cso-rar">${CASE.R[it.r].n}</span>${itemCard(it)}
-      <div class="cso-wear">${it.st ? '<b style="color:#cf6a32">StatTrak™</b> · ' : ''}${it.f !== undefined ? `${CASE.wearOf(it.f)[0]} · Float ${it.f.toFixed(6).replace('.', ',')}` : 'Vanilla (kein Float)'}${it.x ? ' · ' + esc(it.x) : ''}</div>
+      <div class="cso-wear">${it.st ? '<b style="color:#cf6a32">StatTrak™</b> · ' : it.sv ? '<b style="color:#ffd700">Souvenir</b> · ' : ''}${it.f !== undefined ? `${CASE.wearOf(it.f)[0]} · Float ${it.f.toFixed(6).replace('.', ',')}` : 'Vanilla (kein Float)'}${it.x ? ' · ' + esc(it.x) : ''}</div>
       <div class="row"><button type="button" class="ghost" id="coClose">Schließen</button><button type="button" class="acc" id="coAgain">Nochmal öffnen</button></div></div>
     <div class="cfw" aria-hidden="true"></div></div>`;
   document.body.appendChild(el);
@@ -2281,11 +2285,11 @@ function coOpen() {
     el.querySelector('.cso-res').hidden = false;
     el.querySelector('#coAgain').focus();
     CO.busy = false;
-    if (it.r >= 3) {
+    if (coRank(it) >= 3) {
       el.querySelector('.cfw').innerHTML = Array.from({ length: it.r === 4 ? 90 : 40 }, () => `<i style="--x:${rnd(100)}vw;--d:${(1.6 + rnd(160) / 100).toFixed(2)}s;--w:${(rnd(60) / 100).toFixed(2)}s;--r:${rnd(720) - 360}deg;--c:${it.r === 4 ? ['#e4ae39', '#ffd76a', '#fff'][rnd(3)] : ['#eb4b4b', '#ff8b8b', '#fff'][rnd(3)]}"></i>`).join('');
       fanfare(); try { navigator.vibrate && navigator.vibrate([80, 60, 160]) } catch {}
-    } else beep([520, 620, 740][it.r], .25, .07, 'sine');
-    const d = coDoc(m), k = [...d.k]; k[it.r]++;
+    } else beep([440, 480, 520, 620, 740][coRank(it) + 2], .25, .07, 'sine');
+    const d = coDoc(m), k = [...d.k]; k[it.r] = (k[it.r] || 0) + 1;
     store.write([{ op: 'put', col: 'cases', id: m, data: { n: d.n + 1, k, inv: [it, ...d.inv].slice(0, 40), at: it.at } }]);
   };
   el.skip = () => { if (el.anim) { el.anim.stop = true; const s = el.querySelector('.strip'); if (s) s.style.transform = `translateX(${el.anim.end}px)` } done() };
@@ -2318,7 +2322,7 @@ function coWatch() {
   const m = me(); let top = null, mx = CO.seen;
   for (const [id, d] of Object.entries(S.cases)) for (const it of d.inv || []) {
     if (it.at > mx) mx = it.at;
-    if (it.at > CO.seen && id !== m && it.r >= 3 && (!top || it.r > top.r)) top = { ...it, p: id };
+    if (it.at > CO.seen && id !== m && coRank(it) >= 3 && (!top || coRank(it) > coRank(top))) top = { ...it, p: id };
   }
   if (mx > CO.seen) { CO.seen = mx; ls.set('lan-case-seen', mx) }
   if (!top || Date.now() - top.at > 10 * 60e3) return;

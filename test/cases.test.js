@@ -1,6 +1,13 @@
-const C=require('../src/cases.js');const N=500000;
-for(const cid of Object.keys(C.CASES)){const cnt=[0,0,0,0,0];let st=0,fn=0,bad=0;const names=new Set();
-for(let i=0;i<N;i++){const it=C.roll(cid);cnt[it.r]++;if(it.st)st++;if(it.f!==undefined&&C.wearOf(it.f)[1]==='FN')fn++;if(it.f!==undefined&&(it.f<0||it.f>=1))bad++;names.add(C.full({...it,st:false,x:undefined}))}
-console.log(cid,cnt.map((c,i)=>(c/N*100).toFixed(2)+'% (soll '+(C.R[i].p*100).toFixed(2)+')').join(' | '),'ST',(st/N*100).toFixed(1)+'%','FN',(fn/N*100).toFixed(1)+'%','bad',bad,'verschiedene',names.size);
+const C=require('../src/cases.js');const I=require('../src/caseimg.js');const N=500000;
+for(const cid of Object.keys(C.CASES)){const cnt=[],od=C.odds(0,cid);let st=0,fn=0,bad=0;const names=new Set();
+for(let i=0;i<N;i++){const it=C.roll(cid);cnt[it.r]=(cnt[it.r]||0)+1;if(it.st)st++;if(it.f!==undefined&&C.wearOf(it.f)[1]==='FN')fn++;if(it.f!==undefined&&(it.f<0||it.f>=1))bad++;names.add(C.full({...it,st:false,x:undefined}))}
+console.log(cid,C.tiersOf(cid).map(([r])=>C.R[r].n+' '+((cnt[r]||0)/N*100).toFixed(2)+'% (soll '+(od[r]*100).toFixed(2)+')').join(' | '),'ST',(st/N*100).toFixed(1)+'%','FN',(fn/N*100).toFixed(1)+'%','bad',bad,'verschiedene',names.size);
+const cs=C.CASES[cid],all=[...Object.values(cs.items).flat().map(([w,s])=>w+'|'+s),...cs.rare.map(([k,s])=>'★ '+k+'|'+s)];
+const noimg=all.filter(k=>!I.img[k]&&!I.img[k+'|Phase 1']);if(noimg.length){console.log('ohne Bild',noimg);bad++}
+const nofl=all.filter(k=>!k.endsWith('|')&&!I.fl[k]);if(nofl.length){console.log('ohne Float',nofl);bad++}
+if(Math.abs(od.reduce((a,b)=>a+(b||0),0)-1)>1e-9)bad++;
+const b=C.odds(.25,cid),top=C.tiersOf(cid).at(-1)[0];if(Math.abs(b[top]-.25)>1e-12||Math.abs(b.reduce((a,x)=>a+(x||0),0)-1)>1e-9)bad++;
 if(bad)process.exit(1)}
 const k=C.roll('chroma2',Math.random,4);console.log(C.full(k),k.f);
+const g=C.roll('brokenfang',Math.random,4);console.log(C.full(g),g.f);if(g.st)process.exit(1);
+const d=C.roll('cobble',Math.random,3);console.log(C.full(d),d.f);if(d.full||d.st||!d.sv)process.exit(1);
