@@ -995,7 +995,7 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 }
 :root[data-look] .wcut{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:440px;margin:10px auto 0}
 :root[data-look] .wcut button{padding:0;min-height:0;background:none;border:0;border-radius:6px;aspect-ratio:2/3;cursor:pointer;transition:transform .15s}
-:root[data-look] .wcut button:hover:not(:disabled){transform:translateY(-5px)}:root[data-look] .wcut button.pick{transform:translateY(-8px) scale(1.12);outline:3px solid var(--acc,#e9c75a)}
+:root[data-look] .wcut button:hover:not(:disabled){transform:translateY(-5px)}:root[data-look] .wcut button:disabled,:root[data-look] .wcut button:focus{opacity:1;transform:none;outline:0;box-shadow:none}
 :root[data-look] .wcut .bk,:root[data-look] .wcut svg{display:block;width:100%;height:100%}
 :root[data-look] .wt .mid .wcutc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none}
 :root[data-look] .wt .mid .wcutc .kc{width:46px;height:69px;transform:rotate(90deg);opacity:.95}
@@ -2191,7 +2191,7 @@ document.addEventListener('click', async e => {
   if (d.wa) return wAct({ type: d.wa });
   if (d.wbot) return wAct({ type: 'bot', seat: +d.wbot });
   if (d.wunbot) return wAct({ type: 'unbot', seat: +d.wunbot });
-  if (d.wcut !== undefined) { el.classList.add('pick'); document.querySelectorAll('[data-wcut]').forEach(b => b.disabled = true); return wAct({ type: 'cut', idx: +d.wcut }) }
+  if (d.wcut !== undefined) { el.blur(); document.querySelectorAll('[data-wcut]').forEach(b => b.disabled = true); return wAct({ type: 'cut', idx: +d.wcut }) }
   if (d.wkeep) return wAct({ type: 'keep', keep: d.wkeep === '1' });
   if (d.wschlag) return wAct({ type: 'schlag', rank: d.wschlag });
   if (d.wtrumpf) return wAct({ type: 'trumpf', suit: d.wtrumpf });
