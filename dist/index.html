@@ -2792,6 +2792,7 @@ function vQr() {
 }
 document.addEventListener('click', e => {
   if (e.target.closest('#dlCod')) { location.href = '/downloads/CoD4_LAN_OpenWarfare.zip'; return }
+  if (e.target.closest('#dlWc3')) { location.href = '/downloads/Warcraft3_4GB_Patch.zip'; return }
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
   if (e.target.closest('#bmParty')) { KC.party = !KC.party; kcStop(); render(true); return }
@@ -3736,6 +3737,16 @@ function vDownloads() {
     </ol>
     <div class="row"><button type="button" class="pri" id="dlCod">Mod herunterladen (4,3 MB)</button></div>
     <div class="hint">Alles Weitere (auch Server hosten) steht in der ANLEITUNG.txt in der Zip.</div>
+  </div>
+<div class="card" style="margin-top:16px"><h3>Warcraft 3: 4-GB-Patch</h3>
+    <p class="hint" style="margin-top:0">Damit darf Warcraft 3 bis zu 4 GB statt nur 2 GB Arbeitsspeicher nutzen. Das soll Abstürze bei großen Karten und langen Partien verhindern. Am Spiel selbst ändert sich nichts.</p>
+    <ol style="margin:8px 0 12px;padding-left:20px;line-height:1.6">
+      <li>Du brauchst The Frozen Throne in <b>Version 1.24b</b> (wie im LAN-Ordner) und ein 64-Bit-Windows.</li>
+      <li>Zip öffnen und <code>war3_4GB.exe</code> in den Warcraft-III-Ordner kopieren, neben die <code>war3.exe</code>. Nichts ersetzen.</li>
+      <li>Zum Spielen immer <b>war3_4GB.exe</b> starten, nicht „Frozen Throne.exe“.</li>
+      <li>Falls Windows warnt: „Weitere Informationen“ › „Trotzdem ausführen“. Die Datei ist nicht signiert.</li>
+    </ol>
+    <div class="row"><button type="button" class="pri" id="dlWc3">Patch herunterladen (190 KB)</button></div>
   </div>`;
 }
 function vSpiele() {
