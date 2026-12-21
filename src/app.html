@@ -1435,6 +1435,7 @@ function vQr() {
   <div class="qrp-sheet"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1><p class="qrp-sub">Turnierplan · Ergebnisse · Glücksrad</p>${qrSvg(siteUrl(), 'qrp-code')}<p class="qrp-cta">Mit der Handy-Kamera scannen</p><p class="qrp-pc">oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div>`;
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('#dlCod')) { location.href = '/downloads/CoD4_LAN_OpenWarfare.zip'; return }
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
   if (e.target.closest('#bmParty')) { KC.party = !KC.party; kcStop(); render(true); return }
@@ -2378,6 +2379,18 @@ function vSpiele() {
     <form id="fGame" class="row" style="margin-top:12px"><input id="gName" placeholder="Spiel hinzufügen" maxlength="40" style="flex:1"><button class="pri" type="submit">Dazu</button></form>
     ${tlist().some(t => t.game && !gs.some(g => g.name.toLowerCase() === t.game.trim().toLowerCase())) ? '<button type="button" class="ghost" id="gFromT" style="margin-top:8px;width:100%">Spiele aus den Turnieren übernehmen</button>' : ''}
   </div></div>`;
+  h += `<div class="card" style="margin-top:16px"><h3>CoD 4 Mod: OpenWarfare (Capture the Flag)</h3>
+    <p class="hint" style="margin-top:0">Bitte <b>vor</b> der LAN installieren. Alle brauchen exakt dieselben Dateien, sonst klappt das Beitreten nicht.</p>
+    <ol style="margin:8px 0 12px;padding-left:20px;line-height:1.6">
+      <li>CoD 4 Multiplayer muss auf <b>Version 1.7</b> sein (Steam ist das automatisch).</li>
+      <li>Zip in den CoD-4-Ordner entpacken, wo die <code>iw3mp.exe</code> liegt (Steam: Rechtsklick auf CoD 4 › Verwalten › Lokale Dateien durchsuchen).</li>
+      <li>Ergebnis: <code>…\\Mods\\openwarfare\\mod.ff</code>, nicht doppelt <code>openwarfare\\openwarfare</code>. Alten openwarfare-Ordner vorher löschen.</li>
+      <li>Spielen: Multiplayer › Mods › <b>openwarfare</b> › Launch, dann Join Game › LAN › „LAN CTF“.</li>
+      <li>Tipp: Fenstermodus nutzen, im Vollbild stürzt es mit Mod gern ab.</li>
+    </ol>
+    <div class="row"><button type="button" class="pri" id="dlCod">Mod herunterladen (4,3 MB)</button></div>
+    <div class="hint">Alles Weitere (auch Server hosten) steht in der ANLEITUNG.txt in der Zip.</div>
+  </div>`;
   const ps = Object.values(S.polls).sort((a, b) => (!!a.closed - !!b.closed) || b.created - a.created);
   h += `<div class="sec"><h2>Abstimmung</h2><span class="sp"></span><button type="button" class="pri" id="pNew">Neue Abstimmung</button></div>`;
   h += ps.length ? '<div class="grid">' + ps.map(pollCard).join('') + '</div>' : '<div class="card hint">Noch keine Abstimmung. Starte eine: Alle bekommen ein Pop-up und können am Handy mitmachen.</div>';
