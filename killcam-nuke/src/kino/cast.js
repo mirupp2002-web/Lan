@@ -1,7 +1,7 @@
 // Gemeinsame Besetzung und Handgriffe der Videoserie "Thorsten und Michi" (auch Sonnenuntergang)
 import * as THREE from 'three';
-import { V3 } from '../util.js';
-import { makeChar, setWorldQuat } from '../chars.js';
+import { V3, rng } from '../util.js';
+import { makeChar, setWorldQuat, addFace } from '../chars.js';
 import { NOISE } from '../sonne/glsl.js';
 
 // Kleidung: feine Webstruktur, Falten, warmer Lichtsaum
@@ -50,4 +50,20 @@ export function tuxDecal(flower = '#c2182b') {
   P('#f2efe8', [[395, 40], [645, 40], [520, 760]]); for (let i = 0; i < 5; i++) { x.strokeStyle = 'rgba(120,115,110,.35)'; x.lineWidth = 3; x.beginPath(); x.moveTo(480 + i * 20, 210); x.lineTo(500 + i * 10, 640); x.stroke() } P('#2c2d33', [[395, 40], [330, 60], [300, 330], [360, 350], [335, 390], [520, 770]]); P('#2c2d33', [[645, 40], [710, 60], [740, 330], [680, 350], [705, 390], [520, 770]]);
   x.fillStyle = '#17171a'; for (const y of [330, 430, 530]) { x.beginPath(); x.arc(520, y, 11, 0, 7); x.fill() } P('#0c0c0e', [[520, 190], [420, 135], [420, 245]]); P('#0c0c0e', [[520, 190], [620, 135], [620, 245]]); x.fillRect(498, 165, 44, 50);
   x.fillStyle = '#2d6b2a'; x.beginPath(); x.ellipse(735, 420, 16, 40, .4, 0, 7); x.fill(); x.fillStyle = flower; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(728 + Math.cos(i * 1.05) * 24, 380 + Math.sin(i * 1.05) * 24, 24, 0, 7); x.fill() } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+// ---------- Zwei erfundene Kinder (gemalte Gesichter, keine echten Vorbilder) mit geerbtem Schnauzer ----------
+const KID = { kidA: { skin: [226, 170, 142], hair: [122, 82, 44], lips: '#c0675c', eye: '#5b3c22' }, kidB: { skin: [214, 156, 126], hair: [48, 32, 22], lips: '#b35c50', eye: '#2c1c12' } };
+function kidFace(id) {
+  const k = KID[id], rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  addFace(id, { skin: k.skin, hair: k.hair, beard: k.hair.map(v => v * .8), draw(x, W, H) {
+    x.fillStyle = rgb(k.skin); x.fillRect(0, 0, W, H); x.fillStyle = rgb(k.hair); x.fillRect(0, 0, W, H * .26); const G = (u, v, r, c) => { const g = x.createRadialGradient(u * W, v * H, 0, u * W, v * H, r * W); g.addColorStop(0, c); g.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.fillRect(0, 0, W, H) };
+    G(.35, .57, .10, 'rgba(236,96,84,.55)'); G(.65, .57, .10, 'rgba(236,96,84,.55)'); G(.5, .555, .05, 'rgba(232,110,92,.40)'); for (const u of [.395, .605]) G(u, .435, .065, 'rgba(120,60,45,.38)'); const r = rng(id === 'kidA' ? 5 : 9); x.fillStyle = 'rgba(150,84,50,.45)'; if (id === 'kidA') for (let i = 0; i < 46; i++) { x.beginPath(); x.arc((.5 + (r() - .5) * .36) * W, (.52 + r() * .055) * H, 1.2 + r() * 1.8, 0, 7); x.fill() }
+    x.lineCap = 'round'; for (const s of [-1, 1]) { x.strokeStyle = rgb(k.hair.map(v => v * .75), .9); x.lineWidth = 11; x.beginPath(); x.moveTo((.5 + s * .055) * W, .396 * H); x.quadraticCurveTo((.5 + s * .115) * W, .366 * H, (.5 + s * .170) * W, .398 * H); x.stroke(); x.strokeStyle = 'rgba(60,30,20,.8)'; x.lineWidth = 5; x.beginPath(); x.moveTo((.5 + s * .068) * W, .447 * H); x.quadraticCurveTo((.5 + s * .108) * W, .420 * H, (.5 + s * .150) * W, .444 * H); x.stroke() }
+    x.fillStyle = k.lips; x.beginPath(); x.ellipse(.5 * W, .636 * H, .066 * W, .013 * H, 0, 0, 7); x.fill(); x.strokeStyle = 'rgba(110,40,36,.8)'; x.lineWidth = 3; x.beginPath(); x.moveTo(.43 * W, .634 * H); x.quadraticCurveTo(.5 * W, .643 * H, .57 * W, .634 * H); x.stroke(); x.fillStyle = rgb(k.hair.map(v => v * .7), .55); x.beginPath(); x.ellipse(.5 * W, .606 * H, .085 * W, .014 * H, 0, 0, 7); x.fill();
+  }, mask(x, W, H) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.fillStyle = '#f00'; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(.5 * W, .588 * H); x.bezierCurveTo((.5 + s * .06) * W, .580 * H, (.5 + s * .10) * W, .600 * H, (.5 + s * .145) * W, .592 * H); x.bezierCurveTo((.5 + s * .12) * W, .640 * H, (.5 + s * .05) * W, .628 * H, .5 * W, .620 * H); x.fill() } x.fillStyle = '#00f'; x.fillRect(0, 0, W, H * .30); x.beginPath(); for (let i = 0; i <= 12; i++) { const u = .2 + .6 * i / 12; x.lineTo(u * W, (.30 + .035 * (i % 2) + (id === 'kidA' ? .03 * Math.sin(i * .6) : 0)) * H) } x.lineTo(.8 * W, 0); x.lineTo(.2 * W, 0); x.fill() } });
+}
+// Kind = verkleinerte Figur mit etwas größerem Kopf; pose() rechnet in Kind-Metern, danach wird die Gruppe gesetzt
+export function makeKid(scene, id, sun, o, size = .62) {
+  kidFace(id); const ch = makeChar(id, { outfit: 'natur', shoe: 0xd8d2c4, hair: { len: .040, rep: 12, thin: .85 }, beard: { len: .020, rep: 18, layers: 8 }, ...o, body: { bulk: .98, ...(o.body || {}) } }); dress(ch, sun); const G = new THREE.Group(); G.add(ch.root); scene.add(G); smile(ch, .9);
+  return { ch, G, size, toLocal(w) { return w.clone().sub(G.position).divideScalar(size) }, pose(P, fn) { const p = G.position.clone(); G.position.set(0, 0, 0); G.scale.setScalar(1); G.updateMatrixWorld(true); fn(ch, P); ch.b.Head.scale.setScalar(1.24); G.position.copy(p); G.scale.setScalar(size); G.updateMatrixWorld(true) } };
 }

@@ -29,3 +29,14 @@ export function handInHand(o) {
 }
 // Neigt den Oberkörper so weit, bis der Mund bei x = s * gap liegt; build(lean) liefert die Pose, apply wendet sie an und gibt den Mundpunkt zurück
 export function leanTo(s, gap, apply, max = 1.2) { let a = 0, b = max; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (apply(m).x * s > gap) a = m; else b = m } }
+// Im Gras sitzen, Beine angestellt, Blick nach yaw; pos = Bodenpunkt
+export function sitGround(o) {
+  const { pos, yaw, t } = o, f = fwdOf(yaw), r = rightOf(yaw), at = (x, y, z) => pos.clone().addScaledVector(r, -x).addScaledVector(f, z).add(V3(0, y, 0)), g = (x, z) => { const p = at(x, 0, z); p.y = (o.ground ? o.ground(p.x, p.z) : pos.y) + ANK; return p }, lean = o.lean || 0, br = Math.sin(t * 1.5 + (o.seed || 0) * 3);
+  return { hip: at(0, .165, -.12), q: quatYPR(yaw, -.20, lean * .5), spine: [.36 + (o.bend || 0) + br * .008, 0, lean], neck: [-.02, 0, lean * .5], head: [-.06, 0, lean * .5], footL: g(.10, .56), footR: g(-.10, .60), toeL: f.clone().add(V3(0, -.3, 0)).addScaledVector(r, -.14), toeR: f.clone().add(V3(0, -.3, 0)).addScaledVector(r, .14), kneeL: at(.22, 1.4, .5), kneeR: at(-.22, 1.4, .5),
+    handL: at(.135, .50, .33), handR: at(-.135, .50, .33), elbowL: at(.55, .05, -.1), elbowR: at(-.55, .05, -.1), curlL: .5, curlR: .5, at, f, r };
+}
+// Auf der Bank sitzen, Blick +z; x/z = Sitzplatz, gy = Boden, lean > 0 kippt nach -x
+export function benchPose(o) {
+  const { x, z, gy, t } = o, lean = o.lean || 0, br = Math.sin(t * 1.3 + (o.seed || 0) * 3), at = (a, y, b) => V3(x + a, gy + y, z + b);
+  return { hip: at(-lean * .05, .545, 0), q: quatYPR(0, -.10, lean * .35), spine: [.22 + (o.bend || 0) + br * .010, 0, lean * .55], neck: [.02, 0, lean * .5], head: [-.06, 0, lean * .5], footL: at(.13, ANK, .46), footR: at(-.13, ANK, .42), toeL: V3(.12, -.3, 1), toeR: V3(-.12, -.3, 1), kneeL: at(.18, .9, 1), kneeR: at(-.18, .9, 1), handL: at(.13, .70, .34), handR: at(-.13, .70, .34), elbowL: at(.55, .55, -.15), elbowR: at(-.55, .55, -.15), curlL: .5, curlR: .5, at, f: V3(0, 0, 1), r: V3(-1, 0, 0) };
+}

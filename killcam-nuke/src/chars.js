@@ -37,6 +37,8 @@ export async function loadAssets() {
   }));
   return BASE;
 }
+// Erfundenes, gemaltes Gesicht anmelden: Farben [r, g, b], draw(ctx, W, H) malt die Haut, mask(ctx, W, H) malt Bart (rot) und Haar (blau)
+export function addFace(id, o) { const W = 600, H = 720, mk = f => { const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); f(x, W, H); return c }, c = mk(o.draw), t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; FACES[id] = { tex: t, mask: mk(o.mask).getContext('2d').getImageData(0, 0, W, H), info: { skin: o.skin, hair: o.hair, beard: o.beard || o.hair }, neck: o.skin } }
 // Maske an UV abfragen (0..1), Kanäle R=Bart, G=gültig, B=Haar
 function maskAt(m, u, v, ch) { const x = Math.min(m.width - 1, Math.max(0, Math.round(u * (m.width - 1)))), y = Math.min(m.height - 1, Math.max(0, Math.round(v * (m.height - 1)))); return m.data[(y * m.width + x) * 4 + ch] / 255 }
 const col3 = c => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
@@ -255,7 +257,7 @@ export function makeChar(id, o = {}) {
   const natur = kind === 'natur'; bcol.decal = o.decal; const bg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long });
   const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial(bcol, natur ? (o.long ? 3 : 2) : kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
   // Haare, Bart
-  if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id]) ch.beard = shellSet(id, head, 'beard', { ...BEARDSTYLE[id], ...(o.beard || {}) }) }
+  if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id] || o.beard) ch.beard = shellSet(id, head, 'beard', { ...(BEARDSTYLE[id] || {}), ...(o.beard || {}) }) }
   else if (o.hairColor) { FACES.ref = FACES.ref || { ...FACES.lugga, info: { ...FACES.lugga.info, hair: o.hairColor } }; ch.hair = shellSet('ref', head, 'hair', HAIRSTYLE.ref) }
   // Zubehör
   const hb = ch.b.Head, sp = ch.b.Spine2;

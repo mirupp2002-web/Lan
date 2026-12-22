@@ -9,6 +9,11 @@ from sonne_mix import pluck, piano
 hz = lambda m: 440.0 * 2 ** ((m - 69) / 12)
 
 
+# Motiv der Serie (aus "Sonnenuntergang"): vier Akkorde und Melodie als (Takt, Achtel, Ton)
+THEME = [[38, 57, 62, 66, 69], [37, 57, 61, 64, 69], [35, 57, 62, 66, 69], [43, 59, 62, 66, 71]]
+TUNE = [(1, 0, 78), (1, 4, 76), (1, 6, 74), (2, 0, 73), (2, 3, 74), (2, 5, 76), (2, 6, 78), (3, 0, 79), (3, 3, 78), (3, 5, 74), (3, 6, 76), (4, 0, 78), (4, 3, 81), (4, 6, 86)]
+
+
 class Mix:
     def __init__(self, dur=15.0):
         self.dur, self.n = dur, int(dur * SR)
@@ -96,6 +101,28 @@ class Mix:
             x = dsp.bp(src, f1 * .85, f1 * 1.15, 1) + .6 * dsp.bp(src, f2 * .88, f2 * 1.12, 1) + .08 * dsp.bp(dsp.pink(n), 1500, 4000, 1)
             a = r.uniform(.04, .12)
             add_at(self.room, x * np.minimum(1, t / a) * np.clip((d - t) / (.35 * d), 0, 1), t0 + r.uniform(0, .22), gain * r.uniform(.6, 1), r.uniform(-.8, .8))
+
+    def chip(self, m, t, d=.10, gain=.05, pan=0.0):
+        """Pulswelle wie aus einem alten Spielgerät"""
+        n = int(d * SR)
+        x = dsp.square_soft(hz(m), n) * np.minimum(1, np.arange(n) / 60) * np.clip((n - np.arange(n)) / (.25 * n), 0, 1)
+        add_at(self.room, x, t, gain, pan)
+
+    def claps(self, t0, t1, rate, gain, seed=0):
+        r = np.random.default_rng(seed)
+        t = t0
+        while t < t1:
+            add_at(self.room, sfx.clap(.6), t, gain * r.uniform(.5, 1), r.uniform(-.7, .7))
+            t += r.exponential(1 / rate)
+
+    def grass_steps(self, t0, t1, step, gain=.04, pan=0.0):
+        r = np.random.default_rng(int(t0 * 100) + 7)
+        while t0 < t1:
+            n = int(.22 * SR)
+            u = np.arange(n) / n
+            x = dsp.bp(dsp.pink(n), 700, 5200, 2) * np.sin(np.pi * u ** .6) ** 2 * (.7 + .3 * r.random(n)) + dsp.lp(dsp.pink(n), 160, 2) * np.exp(-u * 9) * .7
+            add_at(self.dry, x, t0, gain * r.uniform(.8, 1.15), pan + r.uniform(-.1, .1))
+            t0 += step
 
     def write(self, out, music=.105, a=1.0, e=14.0, rt=2.4, room_rt=1.3, room_wet=.28, fade_in=.5, duck=None):
         m = dsp.reverb(self.gtr * .78 + self.pno * .72, rt60=rt, predelay=.03, damp=4200, wet=.42, seed=4, tail_energy=.8) + dsp.reverb(self.pad, rt60=3.0, wet=.5, seed=8)
