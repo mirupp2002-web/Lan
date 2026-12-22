@@ -3,3 +3,4 @@ assets
 faces
 out
 dist
+__pycache__
