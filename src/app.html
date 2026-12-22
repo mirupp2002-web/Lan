@@ -1337,11 +1337,11 @@ function qrSvg(text, cls = '') {
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
 // Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
-const KC_ORDER = [0, 3, 2, 5, 6, 8, 9, 7, 10, 11]; // dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party). 8, 9, 7 und ab 10 sind die Folgen der Liebesgeschichte
+const KC_ORDER = [0, 3, 2, 5, 6, 8, 9, 7, 10, 11, 12]; // dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party). 8, 9, 7 und ab 10 sind die Folgen der Liebesgeschichte
 const KC_ALL = [...KC_ORDER, 4]; // mit den Pfeilen erreichbar: die Schleife plus LAN-Wahrheit
-const KC_NAME = { 0: 'Cartoon', 2: '3D-Killcam', 3: 'Cinema', 4: 'LAN-Wahrheit', 5: 'Nuke 5 gegen 1', 6: 'Stangen-Party', 8: 'Folge 1: Kennenlernen', 9: 'Folge 2: Spaghetti', 7: 'Folge 3: Sonnenuntergang', 10: 'Folge 4: Hochzeit', 11: 'Folge 5: Kinder' };
+const KC_NAME = { 0: 'Cartoon', 2: '3D-Killcam', 3: 'Cinema', 4: 'LAN-Wahrheit', 5: 'Nuke 5 gegen 1', 6: 'Stangen-Party', 8: 'Folge 1: Kennenlernen', 9: 'Folge 2: Spaghetti', 7: 'Folge 3: Sonnenuntergang', 10: 'Folge 4: Hochzeit', 11: 'Folge 5: Kinder', 12: 'Folge 6: Zusammen alt' };
 // Videodateien; ab Clip 5 mit Ton (Stangen-Party in der Sonnet-Fassung liegt noch unter /killcam-stange.mp4)
-const KC_FILE = { 3: '/killcam-cinema.mp4', 4: '/lan-wahrheit.mp4', 5: '/killcam-nuke.mp4', 6: '/killcam-party-opus.mp4', 7: '/killcam-sonnenuntergang.mp4', 8: '/liebe-1-kennenlernen.mp4', 9: '/liebe-2-spaghetti.mp4', 10: '/liebe-4-hochzeit.mp4', 11: '/liebe-5-kinder.mp4' };
+const KC_FILE = { 3: '/killcam-cinema.mp4', 4: '/lan-wahrheit.mp4', 5: '/killcam-nuke.mp4', 6: '/killcam-party-opus.mp4', 7: '/killcam-sonnenuntergang.mp4', 8: '/liebe-1-kennenlernen.mp4', 9: '/liebe-2-spaghetti.mp4', 10: '/liebe-4-hochzeit.mp4', 11: '/liebe-5-kinder.mp4', 12: '/liebe-6-alt.mp4' };
 // Reihenfolge-Alt: // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
 const KC = { el: null, stop: null, i: 0, force: false, off: false, party: false, gen: 0 };
