@@ -33,3 +33,16 @@ Ziel: ca. -16 LUFS, Spitze unter -1 dBFS.
 tools/assemble.sh TEILE_ORDNER audio/nuke_mix.wav public/killcam-nuke.mp4      # 2-Pass, 3300k Video + AAC 128k, ca. 19 MB
 ```
 Cloudflare Workers erlauben höchstens 25 MiB je Datei, deshalb nicht über ca. 20 MB gehen.
+
+# Killcam "Stange" (Beamer-Video 7)
+
+45 s, 1080p, mit Ton: LAN-Deathmatch, Thorstens Magazin ist leer, eine Stange fährt aus, alle feiern.
+Fertige Datei: `public/killcam-stange.mp4` (Clip 6 in der Beamer-Schleife). Quelle: `src/stange/` (nutzt Figuren, Posen und Waffen von oben;
+braucht dieselben `faces/` und `assets/`). Zeitleiste in `src/stange/time.js`.
+```
+node build.js stange
+node tools/render.js teil.mp4 30 --page stange.html --from 0 --to 6 --msaa 4      # Teile c_00 ... c_42
+node tools/render.js --page stange.html --still "13.4;34.2" out.png                # Standbilder
+node tools/events.js audio/stange_events.json stange.html && cd audio && python stange_mix.py stange_mix.wav
+tools/assemble.sh TEILE_ORDNER audio/stange_mix.wav ../public/killcam-stange.mp4
+```

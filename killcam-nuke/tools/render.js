@@ -8,7 +8,7 @@ const args = process.argv.slice(2);
   const w = +get('--w') || 1920, h = +get('--h') || 1080, msaa = get('--msaa') ?? 4;
   const p = await b.newPage({ viewport: { width: w, height: h } });
   p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver/.test(t)) console.log('[page]', t) }); p.on('pageerror', e => console.log('ERR', e.message));
-  await p.goto(`http://127.0.0.1:${port}/index.html?w=${w}&h=${h}&msaa=${msaa}${get('--dof') === '0' ? '&dof=0' : ''}${get('--q') ? '&' + get('--q') : ''}`);
+  await p.goto(`http://127.0.0.1:${port}/${get('--page') || 'index.html'}?w=${w}&h=${h}&msaa=${msaa}${get('--dof') === '0' ? '&dof=0' : ''}${get('--q') ? '&' + get('--q') : ''}`);
   await p.waitForFunction('window.KCR_READY', null, { timeout: 180000 });
   if (args.includes('--still')) {
     const spec = get('--still'), out = args[args.indexOf('--still') + 2]; let n = 0;
