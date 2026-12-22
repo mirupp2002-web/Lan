@@ -60,3 +60,26 @@ node tools/render.js --page sonne.html --msaa 0 --q "sub=4" --still "5.4;14" out
 cd audio && python sonne_mix.py sonne_mix.wav
 tools/assemble.sh TEILE_ORDNER audio/sonne_mix.wav ../public/killcam-sonnenuntergang.mp4 8000k 14000k 20000k
 ```
+
+# Liebesgeschichte "Thorsten & Michi" (Folgen zu je 15 s)
+
+Look wie "Sonnenuntergang", 1080p, mit Ton. Fertige Dateien: `public/liebe-N-*.mp4`; Folge 3 ist `killcam-sonnenuntergang.mp4`.
+
+| Folge | Inhalt | Bühne |
+|---|---|---|
+| 1 | Kennenlernen: beide greifen auf der LAN nach der letzten Steckdose | `stage.js` + `folge1/hall.js` |
+| 2 | Spaghetti-Date im Innenhof, eine lange Nudel, Kuss | `stage.js` + `folge2/hof.js` |
+| 4 | Hochzeit unterm Blütenbaum mit Netzwerkkabel | `wiese.js` |
+| 5 | Zwei (erfundene) Kinder, Schwingen, Zocken | `wiese.js` |
+| 6 | Alt und grau auf der Bank | `wiese.js` + `bank.js` |
+| 7 | Leere Bank, Stein mit "GG", zwei Schmetterlinge | `wiese.js` + `bank.js` |
+
+`src/kino/`: `stage.js` (Innenräume: Lichtschächte, Tiefenschärfe, Bloom), `wiese.js` (Landschaft aus "Sonnenuntergang" mit austauschbarer Handlung),
+`cast.js` (Figuren, Kleidung, Mimik), `moves.js` (Gehen, Sitzen, Anlehnen), `sets.js` (Requisiten). Je Folge `src/folgeN/time.js` (Zeitleiste) und `main.js`.
+```
+node build.js folge2
+node tools/render.js --page folge2.html --msaa 0 --q "sub=1" --still "5.4;14" out.png             # Standbilder
+node tools/render.js TEILE_ORDNER 30 --page folge2.html --msaa 0 --q "sub=4" --part 0/4           # Stücke zu 1 s; 0/4 bis 3/4 parallel, fertige werden übersprungen
+cd audio && python folge2_mix.py ../out/folge2.wav                                               # Baukasten: audio/liebe.py
+tools/assemble.sh TEILE_ORDNER out/folge2.wav ../public/liebe-2-spaghetti.mp4 8000k 14000k 20000k
+```
