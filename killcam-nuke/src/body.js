@@ -94,12 +94,14 @@ export function buildBody(rest, skeleton, P = {}) {
   for (let t = 0; t < tris.length; t += 3) { const a = tris[t], b = tris[t + 1], c = tris[t + 2]; const ux = pos[b * 3] - pos[a * 3], uy = pos[b * 3 + 1] - pos[a * 3 + 1], uz = pos[b * 3 + 2] - pos[a * 3 + 2], vx = pos[c * 3] - pos[a * 3], vy = pos[c * 3 + 1] - pos[a * 3 + 1], vz = pos[c * 3 + 2] - pos[a * 3 + 2]; const nxv = uy * vz - uz * vy, nyv = uz * vx - ux * vz, nzv = ux * vy - uy * vx; if (nxv * nor[a * 3] + nyv * nor[a * 3 + 1] + nzv * nor[a * 3 + 2] < 0) { tris[t + 1] = c; tris[t + 2] = b } }
   // Haut-Gewichte: nächste Segmente, invers-distanz
   const FO = P.natur ? .075 : .045, bi = {}; skeleton.bones.forEach((b, i) => bi[b.name] = i);
-  const segs = SEG.map(([a, b]) => ({ a: W(a), b: W(b), ia: bi[a] })).filter(s => s.ia !== undefined);
+  // 'natur': Abstand zur Oberfläche statt zur Knochenachse, sonst hängen die Rumpfseiten am Oberarm und das Shirt flattert beim Armheben
+  const RAD = n => !P.natur ? 0 : /^(Hips|Spine)/.test(n) ? .125 : /ForeArm/.test(n) ? .036 : /Arm/.test(n) ? .048 : /Shoulder/.test(n) ? .046 : /Neck|Head/.test(n) ? .056 : /UpLeg/.test(n) ? .075 : .045, SO = P.natur ? .05 : .02;
+  const segs = SEG.map(([a, b]) => ({ a: W(a), b: W(b), ia: bi[a], r: RAD(a) })).filter(s => s.ia !== undefined);
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let v = 0; v < n; v++) {
-    const p = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], ds = segs.map((s, k) => [segDist(p, s.a, s.b), k]).sort((u, w) => u[0] - w[0]);
+    const p = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], ds = segs.map((s, k) => [P.natur ? Math.max(segDist(p, s.a, s.b) - s.r, 0) : segDist(p, s.a, s.b), k]).sort((u, w) => u[0] - w[0]);
     const m = ds[0][0]; let tot = 0; const sel = [];
-    for (let q = 0; q < 4; q++) { const [d, k] = ds[q]; if (d > m + FO) break; const w = Math.pow(Math.max(.002, 1 - (d - m) / FO), 2) / Math.pow(d + .02, 2); sel.push([segs[k].ia, w]); tot += w }
+    for (let q = 0; q < 4; q++) { const [d, k] = ds[q]; if (d > m + FO) break; const w = Math.pow(Math.max(.002, 1 - (d - m) / FO), 2) / Math.pow(d + SO, 2); sel.push([segs[k].ia, w]); tot += w }
     // Gleiche Knochen zusammenfassen
     const acc = {}; for (const [ix, w] of sel) acc[ix] = (acc[ix] || 0) + w; const ent = Object.entries(acc);
     ent.forEach(([ix, w], q) => { si[v * 4 + q] = +ix; sw[v * 4 + q] = w / tot });
