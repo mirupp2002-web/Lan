@@ -105,6 +105,13 @@ void region(vec3 p, out int id, out float off){
   if (uMode < .5) {            // Taktik: Langarmshirt + Hose
     if (y > .985) { float rn = length(vec2(p.x, p.z + .02)); if (ax < .438 && (y < 1.582 || (rn > .083 && y < 1.64))) { id = 1; off = .010; } }
     else if (y > .115) { id = 2; off = .013; }
+  } else if (uMode > 1.5) {    // Natur (Sonnenuntergang): lockeres T-Shirt, kurze (2) oder lange (3) Hose
+    bool arm = ax > .185 + max(0., 1.42 - y) * .4; float sl = dot(vec2(ax - .166, y - 1.503), vec2(.507, -.862));
+    if (arm) { if (sl < .186) id = 1; }
+    else if (y > .889) { if (y < 1.555) id = 1; }
+    else if (uMode > 2.5) { if (y > .05) { id = 2; off = .004; } }
+    else if (y > .579) id = 2;
+    else if (y > .05 && y < .50) { id = 3; off = .005; }
   } else {                      // Trikot/Schiri: kurze Ärmel, Shorts, Stutzen
     if (y > .985) { float rn = length(vec2(p.x, p.z + .02)); if (ax < .275 && (y < 1.582 || (rn > .083 && y < 1.64))) { id = 1; off = .007; } }
     else if (y > .66) { id = 2; off = .016 + (.985 - y) * .03; }
@@ -114,15 +121,19 @@ void region(vec3 p, out int id, out float off){
 function bodyMaterial(c, mode) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6, metalness: 0, envMapIntensity: .8 });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMode: { value: mode }, uSkin: { value: c.skin }, uTop: { value: c.top }, uPants: { value: c.pants }, uSock: { value: c.sock }, uTrim: { value: c.trim } });
+    Object.assign(sh.uniforms, { uMode: { value: mode }, uSkin: { value: c.skin }, uTop: { value: c.top }, uPants: { value: c.pants }, uSock: { value: c.sock }, uTrim: { value: c.trim }, uDecal: { value: c.decal || null } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;' + REGION).replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; { int id; float off; region(position, id, off); transformed += normalize(normal) * off; }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform vec3 uSkin, uTop, uPants, uSock, uTrim;' + REGION + `
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform vec3 uSkin, uTop, uPants, uSock, uTrim; uniform sampler2D uDecal;' + REGION + `
       float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int rid; float roff; region(vOP, rid, roff); float ax = abs(vOP.x), yy = vOP.y;
       vec3 col = uSkin; float cloth = 0.;
       if (rid == 1) { col = uTop; cloth = 1.; } else if (rid == 2) { col = uPants; cloth = 1.; } else if (rid == 3) { col = uSock; cloth = 1.; }
-      if (uMode > .5) {
+      if (uMode > 1.5) { // Natur: Bündchen und Aufdruck (Vorderseite linke, Rückseite rechte Texturhälfte)
+        if (rid == 1) { float rn3 = length(vec2(vOP.x, vOP.z + .03)); float co = smoothstep(1.528, 1.532, yy) * step(ax, .12); float sl = dot(vec2(ax - .166, yy - 1.503), vec2(.507, -.862)); co = max(co, smoothstep(.160, .164, sl) * step(.19, ax)); col = mix(col, uTrim, co);
+          vec2 du = vec2((vOP.x * (vOP.z > -.02 ? 1. : -1.) + .16) / .32, (yy - 1.12) / .40); if (abs(du.x - .5) < .5 && abs(du.y - .5) < .5) { vec4 dc = texture2D(uDecal, vec2(du.x * .5 + (vOP.z > -.02 ? 0. : .5), du.y)); col = mix(col, dc.rgb, dc.a); } }
+        if (rid == 3) col = mix(col, uTrim * 0. + .8, smoothstep(.455, .46, yy) * (1. - smoothstep(.48, .485, yy)));
+      } else if (uMode > .5) {
         if (rid == 1) { // Trikot: Kragen, Schulterblende, Ärmelbündchen
           float rn2 = length(vec2(vOP.x, vOP.z + .02)); float coll = smoothstep(1.558, 1.568, yy) * (1. - smoothstep(.115, .13, rn2)); col = mix(col, uTrim, coll);
           float cuff = smoothstep(.245, .252, ax); col = mix(col, uTrim, cuff);
@@ -234,12 +245,15 @@ export function makeChar(id, o = {}) {
   const kind = o.outfit || 'cs';
   // Hände (Rest des RPM-Körpers): Handschuhe oder Haut
   const hands = nm('Wolf3D_Body'); hands.material = new THREE.MeshStandardMaterial({ color: o.gloves ?? skin.clone().multiplyScalar(.9), roughness: o.gloves !== undefined ? .85 : .6, metalness: 0 });
+  if (kind === 'natur') { // vom Grundkörper nur die Hände behalten, sonst stechen die Knöchel durch die Kleidung
+    const hg = hands.geometry = hands.geometry.clone(), hp = hg.attributes.position, hi = hg.index, keep = []; const wy = i => V3().fromBufferAttribute(hp, i).applyMatrix4(hands.matrixWorld); hands.updateWorldMatrix(true, false);
+    for (let i = 0; i < hi.count; i += 3) if (Math.abs(wy(hi.getX(i)).x) > .3) keep.push(hi.getX(i), hi.getX(i + 1), hi.getX(i + 2)); hg.setIndex(keep) }
   nm('EyeLeft').material = nm('EyeLeft').material.clone(); nm('EyeRight').material = nm('EyeRight').material.clone();
   const shoe = nm('Wolf3D_Outfit_Footwear'); shoe.material = shoe.material.clone(); shoe.material.map = null; shoe.material.normalMap = null; shoe.material.color.set(o.shoe ?? 0x16140f); shoe.material.roughness = .55; shoe.material.metalness = 0;
   // Körper
   const bcol = { skin: skin.clone().multiplyScalar(.97), top: new THREE.Color(o.top ?? 0x2b3340), pants: new THREE.Color(o.pants ?? 0x23262c), sock: new THREE.Color(o.sock ?? 0xdedad2), trim: new THREE.Color(o.trim ?? 0x050505) };
-  const bg = buildBody(BASE.rest, head.skeleton, o.body || {});
-  const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial(bcol, kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
+  const natur = kind === 'natur'; bcol.decal = o.decal; const bg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long });
+  const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial(bcol, natur ? (o.long ? 3 : 2) : kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
   // Haare, Bart
   if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id]) ch.beard = shellSet(id, head, 'beard', BEARDSTYLE[id]) }
   else if (o.hairColor) { FACES.ref = FACES.ref || { ...FACES.lugga, info: { ...FACES.lugga.info, hair: o.hairColor } }; ch.hair = shellSet('ref', head, 'hair', HAIRSTYLE.ref) }

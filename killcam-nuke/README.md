@@ -46,3 +46,17 @@ node tools/render.js --page stange.html --still "13.4;34.2" out.png             
 node tools/events.js audio/stange_events.json stange.html && cd audio && python stange_mix.py stange_mix.wav
 tools/assemble.sh TEILE_ORDNER audio/stange_mix.wav ../public/killcam-stange.mp4
 ```
+
+# "Sonnenuntergang" (Beamer-Video 8)
+
+15 s, 1080p, mit Ton: Michi und Thorsten gehen Hand in Hand über die Wiese, setzen sich und sehen sich den Sonnenuntergang an.
+Fertige Datei: `public/killcam-sonnenuntergang.mp4` (Clip 7 in der Beamer-Schleife). Quelle: `src/sonne/` (Figuren über `outfit: 'natur'`,
+braucht dieselben `faces/` und `assets/`): `land.js` Tal/Burg/See/Himmel, `meadow.js` Gras/Blumen/Bäume, `film.js` Bewegung,
+`main.js` Kamera und Bildaufbau (4 Teilbilder je Frame, Nebel-Raymarching, Lichtstrahlen, Tiefenschärfe, Bloom), `time.js` Zeitleiste.
+```
+node build.js sonne
+node tools/render.js c_00.mp4 30 --page sonne.html --msaa 0 --q "sub=4" --from 0 --to 3.8     # 4 Teile parallel, ca. 12 s je Bild
+node tools/render.js --page sonne.html --msaa 0 --q "sub=4" --still "5.4;14" out.png          # Standbilder
+cd audio && python sonne_mix.py sonne_mix.wav
+tools/assemble.sh TEILE_ORDNER audio/sonne_mix.wav ../public/killcam-sonnenuntergang.mp4 8000k 14000k 20000k
+```
