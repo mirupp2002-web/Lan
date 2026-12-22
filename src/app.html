@@ -1330,7 +1330,7 @@ function qrSvg(text, cls = '') {
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
 // Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
-const KC_ORDER = [0, 3, 2, 5, 6]; // Cartoon, Cinema-Video (3), 3D (Gesichter), Nuke-Video 5 gegen 1 (5, mit Ton), Stangen-Party (6, mit Ton), dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party)
+const KC_ORDER = [0, 3, 2, 5, 6]; // Cartoon, Cinema-Video (3), 3D (Gesichter), Nuke-Video 5 gegen 1 (5, mit Ton), Stangen-Party (6, mit Ton, Opus-Fassung; Sonnet-Fassung: /killcam-stange.mp4), dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party)
 // Reihenfolge-Alt: // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
 const KC = { el: null, stop: null, i: 0, force: false, off: false, party: false, gen: 0 };
@@ -1341,7 +1341,7 @@ const hasGL = (() => { let v; return () => v !== undefined ? v : (v = (() => { t
 function kcClip() {
   const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC.party ? 4 : KC_ORDER[KC.i % KC_ORDER.length], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; if (!KC.party) KC.i = (KC.i + 1) % KC_ORDER.length; kcClip() };
   if (clip >= 3) {
-    const v = document.createElement('video'); v.src = clip === 4 ? '/lan-wahrheit.mp4' : clip === 5 ? '/killcam-nuke.mp4' : clip === 6 ? '/killcam-stange.mp4' : '/killcam-cinema.mp4'; v.muted = clip < 5; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#000';
+    const v = document.createElement('video'); v.src = clip === 4 ? '/lan-wahrheit.mp4' : clip === 5 ? '/killcam-nuke.mp4' : clip === 6 ? '/killcam-party-opus.mp4' : '/killcam-cinema.mp4'; v.muted = clip < 5; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#000';
     cv.style.display = 'none'; KC.el.appendChild(v); let done = 0; const fin = () => { if (done) return; done = 1; v.remove(); cv.style.display = ''; next() };
     v.onended = fin; v.onerror = fin; v.play().catch(() => { if (!v.muted) { v.muted = true; v.play().catch(fin) } else fin() }); KC.stop = () => { done = 1; v.pause(); v.remove(); cv.style.display = '' };
   } else if (clip === 0 || !hasGL()) {
