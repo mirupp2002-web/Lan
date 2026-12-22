@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { V3, cl, sm } from '../util.js';
+import { tickAll } from './hd.js';
 import { U, NOISE, SKY, shared } from '../sonne/glsl.js';
 
 export function makeStage(o) {
@@ -44,7 +45,7 @@ export function makeStage(o) {
   function frame(t) {
     const c0 = window.CAM || o.cam(t); renderer.setRenderTarget(rtA); renderer.setClearColor(0, 0); renderer.clear();
     for (let k = 0; k < SUB; k++) {
-      const tk = Math.min(t + (k + .5) / SUB * .5 / 30, cutEnd(t)), c = window.CAM || o.cam(tk); U.uT.value = tk; o.update(tk, camera, stage);
+      const tk = Math.min(t + (k + .5) / SUB * .5 / 30, cutEnd(t)), c = window.CAM || o.cam(tk); U.uT.value = tk; o.update(tk, camera, stage); tickAll(tk);
       const a = k * 2.4, r = Math.sqrt((k + .5) / SUB), ls = U.uSun.value; sun.position.copy(ctr).addScaledVector(ls, 28).add(V3(Math.cos(a) * r * .16, Math.sin(a) * r * .16, 0)); sun.target.position.copy(ctr); sun.color.copy(U.uSunCol.value).multiplyScalar(1 / 5); sun.intensity = 5 * 2.2;
       sunCam.position.copy(ctr).addScaledVector(ls, 28); sunCam.lookAt(ctr); sunCam.updateMatrixWorld(true); U.uShMat.value.multiplyMatrices(sunCam.projectionMatrix, sunCam.matrixWorldInverse);
       camera.position.copy(c.pos); camera.fov = c.fov; const [jx, jy] = HAL[k % 8]; camera.setViewOffset(W, HH, jx - .5, jy - .5, W, HH); camera.updateProjectionMatrix(); camera.lookAt(c.tgt); if (c.roll) camera.rotateZ(c.roll); camera.updateMatrixWorld(true);

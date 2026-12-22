@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { V3, cl, lerp, sm, eio } from '../util.js';
 import { quatYPR, fwdOf, rightOf } from '../anim.js';
+import { foldAt } from './cast.js';
 export const ANK = .1, CYC = 1.22;
 // Schritt für Schritt: pos = Bodenpunkt der Hüfte, yaw = Blickrichtung, dist = zurückgelegter Weg (m), amp 0..1 (0 = steht)
 export function gait(o) {
@@ -25,7 +26,7 @@ export function deskPose(o) {
 export function handInHand(o) {
   const { s, z, dirZ, dist, amp, t, ground } = o, x0 = o.x || 0, x = x0 + s * (o.half ?? .315), yaw = dirZ > 0 ? 0 : Math.PI, gy = ground(x, z), P = gait({ pos: V3(x, gy, z), yaw, dist, amp, t, ph: s < 0 ? .06 : .56, ground });
   const left = s * dirZ > 0, inn = left ? 'R' : 'L', out = left ? 'L' : 'R', js = Math.cos(2 * Math.PI * (dist / CYC + .06)) * amp, J = V3(x0, ground(x0, z) + (o.hy ?? .945) + Math.abs(js) * .02, z + dirZ * (.07 + js * .11));
-  P['hand' + inn] = J.clone().add(V3(s * .030, 0, 0)); P['elbow' + inn] = V3(x0 + s * .16, gy + 1.05, z - dirZ * .7); P['curl' + inn] = .52; return { P, inn: inn === 'L' ? 'Left' : 'Right', out: out === 'L' ? 'Left' : 'Right', yaw };
+  P['hand' + inn] = foldAt(J, s, V3(0, -.97, dirZ * .24), dirZ); P['elbow' + inn] = V3(x0 + s * .16, gy + 1.05, z - dirZ * .7); P['curl' + inn] = .52; return { P, inn: inn === 'L' ? 'Left' : 'Right', out: out === 'L' ? 'Left' : 'Right', yaw };
 }
 // Neigt den Oberkörper so weit, bis der Mund bei x = s * gap liegt; build(lean) liefert die Pose, apply wendet sie an und gibt den Mundpunkt zurück
 export function leanTo(s, gap, apply, max = 1.2) { let a = 0, b = max; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (apply(m).x * s > gap) a = m; else b = m } }

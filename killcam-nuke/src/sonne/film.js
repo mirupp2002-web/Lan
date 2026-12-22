@@ -1,7 +1,7 @@
 // Choreografie: Hand in Hand gehen, hinsetzen, Sonnenuntergang ansehen
 import * as THREE from 'three';
 import { V3, cl, lerp, sm, eio, sstep } from '../util.js';
-import { makeCouple, grip } from '../kino/cast.js';
+import { makeCouple, grip, fold, foldAt } from '../kino/cast.js';
 import { applyPose, quatYPR } from '../anim.js';
 import { blendP, loc } from '../motion.js';
 import { TL, SPEED, ZEND, walkZ } from './time.js';
@@ -23,7 +23,7 @@ export function buildFilm(scene) {
     const sw = -c * o.s; // Schwung der äußeren Hand gegenläufig zum äußeren Bein
     const outer = V3(x + o.s * (.30 - Math.abs(sw) * .02), gy + .80 + Math.max(0, sw) * .06, z + .05 + sw * .20 * amp), oE = V3(x + o.s * .55, gy + 1.05, z - .6);
     const js = Math.cos(2 * Math.PI * (dist / CYC + .06)) * amp, J = V3(0, gy + .945 + Math.abs(js) * .02, z + .07 + js * .11); // gemeinsame Handhaltung
-    const inner = J.clone().add(V3(o.s * .030, 0, 0)), iE = V3(o.s * .16, gy + 1.05, z - .7);
+    const inner = foldAt(J, o.s, V3(0, -.97, .24)), iE = V3(o.s * .16, gy + 1.05, z - .7);
     if (o.s < 0) { P.handL = inner; P.elbowL = iE; P.handR = outer; P.elbowR = oE; P.curlL = .52; P.curlR = .42 } else { P.handR = inner; P.elbowR = iE; P.handL = outer; P.elbowL = oE; P.curlR = .52; P.curlL = .42 }
     return P;
   }
@@ -33,12 +33,13 @@ export function buildFilm(scene) {
     const P = { hip, q, spine: [.36 + br * .008, 0, lean * .20 - tilt * .03], neck: [-.02, 0, lean * .18 - tilt * .12], head: [-.06, 0, lean * .24 - tilt * .16] };
     const fz = ZEND + .56, a = V3(x + .10, 0, fz), b = V3(x - .10, 0, fz + (o.s > 0 ? .12 : .03)); a.y = H(a.x, a.z) + A; b.y = H(b.x, b.z) + A; P.footL = a; P.footR = b; P.toeL = V3(.14, -.30, 1); P.toeR = V3(-.14, -.30, 1); P.kneeL = V3(x + .22, gy + 1.4, ZEND + .5); P.kneeR = V3(x - .22, gy + 1.4, ZEND + .5);
     const knee = V3(x + o.s * .135, gy + .50, ZEND + .33), kE = V3(x + o.s * .55, gy + .05, ZEND - .1);
-    const J = V3(0, gy + .27, ZEND + .16), inner = J.clone().add(V3(o.s * .032, 0, 0)), iE = V3(o.s * .12, gy + .1, ZEND - .5);
+    const J = V3(0, gy + .27, ZEND + .16), inner = foldAt(J, o.s, V3(0, -.35, .93)), iE = V3(o.s * .12, gy + .1, ZEND - .5);
     if (o.s < 0) { P.handL = inner; P.elbowL = iE; P.handR = knee; P.elbowR = kE; P.curlL = .52; P.curlR = .5 } else { P.handR = inner; P.elbowR = iE; P.handL = knee; P.elbowL = kE; P.curlR = .52; P.curlL = .5 }
     return P;
   }
   const v = V3();
   return { michi, thor, update(t) {
+    for (const o of S) o.ch.tick && o.ch.tick(t); // Blinzeln, Wind in Haar und Stoff (hd.js)
     for (const o of S) {
       const d = o.s > 0 ? .12 : 0, w = sm((t - TL.sit0 - d) / (TL.sit1 - TL.sit0 - .12)); let P = walk(o, t);
       if (w > 0) { const B = sit(o, t); P = blendP(P, B, w); const m = Math.sin(Math.PI * w); // erst Hüfte zurück und Oberkörper vor, dann absetzen
@@ -51,7 +52,7 @@ export function buildFilm(scene) {
       applyPose(o.ch, P);
       // Hände: Finger zeigen nach unten vorn, Handflächen zueinander
       const inn = o.s < 0 ? 'Left' : 'Right', out = o.s < 0 ? 'Right' : 'Left';
-      grip(o.ch, inn, V3(-o.s * .10, -.86, .50).lerp(V3(-o.s * .1, -.35, .93), w), V3(-o.s, 0, 0), .80, .55);
+      fold(o.ch, inn, o.s, V3(0, -.97, .24).lerp(V3(0, -.35, .93), w));
       grip(o.ch, out, V3(0, -.95, .30).lerp(V3(-o.s * .25, -.62, .74), w), V3(-o.s, 0, 0).lerp(V3(0, -1, -.2), w), lerp(.34, .42, w), .25);
     }
   }, headTop(ch, out = v) { ch.b.Head.updateWorldMatrix(true, false); return ch.b.Head.localToWorld(out.set(0, .194, .045)) } };
