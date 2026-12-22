@@ -26,7 +26,22 @@ export function buildBody(rest, skeleton, P = {}) {
   const hips = W('Hips'), sp = W('Spine'), sp1 = W('Spine1'), sp2 = W('Spine2'), neck = W('Neck'), head = W('Head');
   const Larm = W('LeftArm'), Lfa = W('LeftForeArm'), Lh = W('LeftHand'), Lul = W('LeftUpLeg'), Lll = W('LeftLeg'), Lf = W('LeftFoot'), Ltb = W('LeftToeBase');
   const prims = [];
-  const add = (f) => prims.push(f);
+  const add = (f, k) => { if (k) f.k = k; prims.push(f) };
+  if (P.natur) { // natürlichere Proportionen mit locker fallendem T-Shirt (Sonnenuntergang)
+    const ew = (p, y0, y1, ax0, az0, ax1, az1, cz) => { const u = Math.max(0, Math.min(1, (p[1] - y0) / (y1 - y0))), ax = ax0 + (ax1 - ax0) * u, az = az0 + (az1 - az0) * u; const k = Math.hypot(p[0] / ax, (p[2] - cz) / az), d = (k - 1) * Math.min(ax, az) * (k > 1 ? 1.15 : 1), dy = Math.max(y0 - p[1], p[1] - y1); return dy > 0 ? Math.hypot(Math.max(d, 0), dy) : Math.max(d, dy) };
+    add(p => ew(p, .895, 1.30, .163 * bulk + belly * .012, .118 + belly * .018, .168 * bulk, .112, -.012 + belly * .012), .07);
+    add(p => ellipsoid(p, [0, 1.36, -.022], [.176 * bulk, .165, .112]), .09);
+    if (belly) add(p => ellipsoid(p, [0, 1.09, .035], [.145, .15, .085 + belly * .05]), .09);
+    add(p => ellipsoid(p, [0, .93, -.01], [.150 * bulk, .10, .108])); add(p => ellipsoid(p, [.062, .93, -.052], [.085, .085, .068])); add(p => ellipsoid(p, [-.062, .93, -.052], [.085, .085, .068]));
+    add(p => roundCone(p, [0, 1.46, -.032], [0, 1.64, -.004], .062, .056));
+    for (const s of [1, -1]) { const f = a => s === 1 ? a : mir(a);
+      add(p => roundCone(p, f([.02, 1.520, -.034]), f([.140, 1.482, -.036]), .048, .046));
+      add(p => roundCone(p, f([.156, 1.474, -.037]), f(Lfa), .050, .040)); add(p => roundCone(p, f(Lfa), f(lerpv(Lfa, Lh, .97)), .041, .032)); add(p => ellipsoid(p, f(lerpv(Lfa, Lh, .28)), [.041, .075, .041]));
+      { const A0 = f([.166, 1.503, -.037]), D = f([.480, -.816, -.073]), nL = Math.hypot(...D), Dn = D.map(v => v / nL); add(p => { const q = sub(p, A0), l = dot(q, Dn), rr = .034 + Math.sqrt(Math.max(0, Math.min(1, l / .178))) * .036, rad = Math.hypot(q[0] - Dn[0] * l, q[1] - Dn[1] * l, q[2] - Dn[2] * l) - rr, dy = Math.max(-l, l - .178); return dy > 0 ? Math.hypot(Math.max(rad, 0), dy) : Math.max(rad, dy) }, .03) }
+      if (!P.long) add(p => { const c = [s * .098, 0, -.004], u = (.90 - p[1]) / .315, rr = .094 + Math.max(0, Math.min(1, u)) * .004, rad = Math.hypot(p[0] - c[0] - s * u * .012, p[2] - c[2]) - rr, dy = Math.max(.585 - p[1], p[1] - .92); return dy > 0 ? Math.hypot(Math.max(rad, 0), dy) : Math.max(rad, dy) }, .015);
+      if (P.long) { add(p => roundCone(p, f([.088, .92, 0]), f(Lll), .086 * leg, .067 * leg)); add(p => roundCone(p, f(Lll), f([Lf[0], Lf[1] - .01, Lf[2] + .008]), .066 * leg, .054)) }
+      else { add(p => roundCone(p, f([.088, .92, 0]), f(Lll), .084 * leg, .054 * leg)); add(p => roundCone(p, f(Lll), f([Lf[0], Lf[1] - .015, Lf[2]]), .052 * leg, .036)); add(p => ellipsoid(p, f([Lll[0], Lll[1] - .13, Lll[2] - .022]), [.052, .095, .055])) } }
+  } else {
   // Rumpf
   add(p => ellipsoid(p, [0, 1.0, -.005], [.160 * bulk, .125, .104 * bulk]));                       // Becken
   add(p => ellipsoid(p, [0, 1.15, .0 + belly * .02], [.162 * bulk + belly * .02, .13, .102 + belly * .03]));  // Bauch
@@ -51,9 +66,10 @@ export function buildBody(rest, skeleton, P = {}) {
     add(p => roundCone(p, f(Lll), [f(Lf)[0], f(Lf)[1] + .035, f(Lf)[2] + .0], .062 * leg, .038));
     add(p => ellipsoid(p, [f(Lll)[0] + s * .002, f(Lll)[1] - .13, f(Lll)[2] - .02], [.06, .09, .066]));   // Wade
   }
-  const field = p => { let d = 1e9; for (const f of prims) d = d === 1e9 ? f(p) : smin(d, f(p), .035); return d };
+  }
+  const field = p => { let d = 1e9; for (const f of prims) d = d === 1e9 ? f(p) : smin(d, f(p), f.k || (P.natur ? .028 : .035)); return d };
   // Gitter
-  const h = .0125, x0 = -.60, x1 = .60, y0 = .05, y1 = 1.66, z0 = -.17, z1 = .19;
+  const h = P.natur ? .0105 : .0125, x0 = -.60, x1 = .60, y0 = .05, y1 = 1.66, z0 = P.natur ? -.21 : -.17, z1 = .19;
   const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, nz = Math.ceil((z1 - z0) / h) + 1;
   const val = new Float32Array(nx * ny * nz); const id = (i, j, k) => (k * ny + j) * nx + i;
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) val[id(i, j, k)] = field([x0 + i * h, y0 + j * h, z0 + k * h]);
@@ -77,13 +93,15 @@ export function buildBody(rest, skeleton, P = {}) {
   // Wicklung nach Gradient ausrichten
   for (let t = 0; t < tris.length; t += 3) { const a = tris[t], b = tris[t + 1], c = tris[t + 2]; const ux = pos[b * 3] - pos[a * 3], uy = pos[b * 3 + 1] - pos[a * 3 + 1], uz = pos[b * 3 + 2] - pos[a * 3 + 2], vx = pos[c * 3] - pos[a * 3], vy = pos[c * 3 + 1] - pos[a * 3 + 1], vz = pos[c * 3 + 2] - pos[a * 3 + 2]; const nxv = uy * vz - uz * vy, nyv = uz * vx - ux * vz, nzv = ux * vy - uy * vx; if (nxv * nor[a * 3] + nyv * nor[a * 3 + 1] + nzv * nor[a * 3 + 2] < 0) { tris[t + 1] = c; tris[t + 2] = b } }
   // Haut-Gewichte: nächste Segmente, invers-distanz
-  const bi = {}; skeleton.bones.forEach((b, i) => bi[b.name] = i);
-  const segs = SEG.map(([a, b]) => ({ a: W(a), b: W(b), ia: bi[a] })).filter(s => s.ia !== undefined);
+  const FO = P.natur ? .075 : .045, bi = {}; skeleton.bones.forEach((b, i) => bi[b.name] = i);
+  // 'natur': Abstand zur Oberfläche statt zur Knochenachse, sonst hängen die Rumpfseiten am Oberarm und das Shirt flattert beim Armheben
+  const RAD = n => !P.natur ? 0 : /^(Hips|Spine)/.test(n) ? .125 : /ForeArm/.test(n) ? .036 : /Arm/.test(n) ? .048 : /Shoulder/.test(n) ? .046 : /Neck|Head/.test(n) ? .056 : /UpLeg/.test(n) ? .075 : .045, SO = P.natur ? .05 : .02;
+  const segs = SEG.map(([a, b]) => ({ a: W(a), b: W(b), ia: bi[a], r: RAD(a) })).filter(s => s.ia !== undefined);
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
   for (let v = 0; v < n; v++) {
-    const p = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], ds = segs.map((s, k) => [segDist(p, s.a, s.b), k]).sort((u, w) => u[0] - w[0]);
+    const p = [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], ds = segs.map((s, k) => [P.natur ? Math.max(segDist(p, s.a, s.b) - s.r, 0) : segDist(p, s.a, s.b), k]).sort((u, w) => u[0] - w[0]);
     const m = ds[0][0]; let tot = 0; const sel = [];
-    for (let q = 0; q < 4; q++) { const [d, k] = ds[q]; if (d > m + .045) break; const w = Math.pow(Math.max(.002, 1 - (d - m) / .045), 2) / Math.pow(d + .02, 2); sel.push([segs[k].ia, w]); tot += w }
+    for (let q = 0; q < 4; q++) { const [d, k] = ds[q]; if (d > m + FO) break; const w = Math.pow(Math.max(.002, 1 - (d - m) / FO), 2) / Math.pow(d + SO, 2); sel.push([segs[k].ia, w]); tot += w }
     // Gleiche Knochen zusammenfassen
     const acc = {}; for (const [ix, w] of sel) acc[ix] = (acc[ix] || 0) + w; const ent = Object.entries(acc);
     ent.forEach(([ix, w], q) => { si[v * 4 + q] = +ix; sw[v * 4 + q] = w / tot });

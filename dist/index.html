@@ -913,9 +913,16 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 .bm-tools{position:absolute;right:0;top:100%;margin-top:.4em;display:flex;gap:.5em;opacity:0;transition:opacity .3s;z-index:5}
 .bm-main.bm-kc{padding:0;background:#000}
 .kc-slot{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
-.kc-box{width:min(100cqw,177.78cqh);aspect-ratio:16/9;animation:kcIn .5s ease}
+.kc-box{position:relative;width:min(100cqw,177.78cqh);aspect-ratio:16/9;animation:kcIn .5s ease}
 .kc-box canvas{display:block;width:100%;height:100%}
 @keyframes kcIn{from{opacity:0}}
+.kc-box .kc-nav{position:absolute;z-index:2;top:50%;width:2.6em;height:2.6em;margin-top:-1.3em;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:1.3em;cursor:pointer;opacity:0;transition:opacity .3s}
+.kc-nav.prev{left:.6em}.kc-nav.next{right:.6em}
+.kc-nav svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.kc-box:hover .kc-nav,.kc-box .kc-nav:focus-visible{opacity:1}
+@media(hover:none){.kc-box .kc-nav{opacity:.7}}
+.kc-name{position:absolute;z-index:2;left:50%;bottom:1em;transform:translateX(-50%);padding:.4em .9em;border-radius:99px;background:rgba(0,0,0,.7);color:#fff;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s}
+.kc-name.on{opacity:1}
 .bm-top:hover .bm-tools,.bm-tools:focus-within{opacity:1}
 .bm-main{grid-area:main;min-height:0;display:flex;flex-direction:column;gap:1em;border:1px solid var(--line);border-radius:1.2em;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));padding:1.3em 1.5em;overflow:hidden;position:relative}
 .bm-side{grid-area:side;min-height:0;display:flex;flex-direction:column;gap:1.2em}
@@ -2685,7 +2692,11 @@ function qrSvg(text, cls = '') {
 }
 // Killcam-Clips: laufen im Beamer im großen Feld (QR-Code und Tabelle bleiben sichtbar), solange kein Turnier läuft.
 // Reihenfolge: Cartoon (2D) -> 3D mit Gesichtern, dann wieder von vorn (jeder Clip einmal pro Runde).
-const KC_ORDER = [0, 3, 2, 5]; // Cartoon, Cinema-Video (3), 3D (Gesichter), Nuke-Video 5 gegen 1 (5, mit Ton), dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party)
+const KC_ORDER = [0, 3, 2, 5, 6, 8, 9, 7, 10, 11, 12, 13]; // dann von vorn. LAN-Wahrheit (4) nur per Button (KC.party). 8, 9, 7 und ab 10 sind die Folgen der Liebesgeschichte
+const KC_ALL = [...KC_ORDER, 4]; // mit den Pfeilen erreichbar: die Schleife plus LAN-Wahrheit
+const KC_NAME = { 0: 'Cartoon', 2: '3D-Killcam', 3: 'Cinema', 4: 'LAN-Wahrheit', 5: 'Nuke 5 gegen 1', 6: 'Stangen-Party', 8: 'Folge 1: Kennenlernen', 9: 'Folge 2: Spaghetti', 7: 'Folge 3: Sonnenuntergang', 10: 'Folge 4: Hochzeit', 11: 'Folge 5: Kinder', 12: 'Folge 6: Zusammen alt', 13: 'Folge 7: Abschied' };
+// Videodateien; ab Clip 5 mit Ton (Stangen-Party in der Sonnet-Fassung liegt noch unter /killcam-stange.mp4)
+const KC_FILE = { 3: '/killcam-cinema.mp4', 4: '/lan-wahrheit.mp4', 5: '/killcam-nuke.mp4', 6: '/killcam-party-opus.mp4', 7: '/killcam-sonnenuntergang.mp4', 8: '/liebe-1-kennenlernen.mp4', 9: '/liebe-2-spaghetti.mp4', 10: '/liebe-4-hochzeit.mp4', 11: '/liebe-5-kinder.mp4', 12: '/liebe-6-alt.mp4', 13: '/liebe-7-abschied.mp4' };
 // Reihenfolge-Alt: // 0 = Cartoon, 1 = 3D Kamerafahrt (derzeit nicht in der Schleife), 2 = 3D Gesichter
 const bmRunning = () => tlist().some(t => { const b = E.build(t, S.results); return b.done && !b.complete });
 const KC = { el: null, stop: null, i: 0, force: false, off: false, party: false, gen: 0 };
@@ -2693,26 +2704,45 @@ const kcWanted = () => view === 'beamer' && (KC.party || (!KC.off && (KC.force |
 let kc3dP = null;
 const kc3dLoad = () => kc3dP || (kc3dP = window.KC3D ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/kc3d.js'; s.onload = () => window.KC3D ? res() : rej(); s.onerror = () => { kc3dP = null; rej() }; document.head.appendChild(s) }));
 const hasGL = (() => { let v; return () => v !== undefined ? v : (v = (() => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } })()) })();
-function kcClip() {
-  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC.party ? 4 : KC_ORDER[KC.i % KC_ORDER.length], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; if (!KC.party) KC.i = (KC.i + 1) % KC_ORDER.length; kcClip() };
-  if (clip === 3 || clip === 4 || clip === 5) {
-    const v = document.createElement('video'); v.src = clip === 4 ? '/lan-wahrheit.mp4' : clip === 5 ? '/killcam-nuke.mp4' : '/killcam-cinema.mp4'; v.muted = clip !== 5; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#000';
+function kcClip(back) {
+  const g = ++KC.gen, cv = KC.el.querySelector('canvas'), clip = KC.party ? 4 : KC_ALL[KC.i], next = () => { if (g !== KC.gen) return; if (KC.stop) KC.stop(); KC.stop = null; if (!KC.party) KC.i = KC.i + 1 < KC_ORDER.length ? KC.i + 1 : 0; kcClip() };
+  if (clip >= 3) {
+    const v = document.createElement('video'); v.src = KC_FILE[clip]; v.muted = clip < 5; v.playsInline = true; v.autoplay = true; v.preload = 'auto'; v.style.cssText = 'display:block;width:100%;height:100%;object-fit:contain;background:#000';
     cv.style.display = 'none'; KC.el.appendChild(v); let done = 0; const fin = () => { if (done) return; done = 1; v.remove(); cv.style.display = ''; next() };
     v.onended = fin; v.onerror = fin; v.play().catch(() => { if (!v.muted) { v.muted = true; v.play().catch(fin) } else fin() }); KC.stop = () => { done = 1; v.pause(); v.remove(); cv.style.display = '' };
   } else if (clip === 0 || !hasGL()) {
     KILLCAM.load(KCFACES).then(() => { if (g === KC.gen) KC.stop = KILLCAM.play(cv, { loops: 1, onEnd: next }) });
   } else {
-    kc3dLoad().then(() => { if (g === KC.gen) KC.stop = KC3D.play(cv, KCFACES, { variant: clip, loops: 1, onEnd: next }) }, () => { if (g === KC.gen) next() });
+    kc3dLoad().then(() => { if (g === KC.gen) KC.stop = KC3D.play(cv, KCFACES, { variant: clip, loops: 1, onEnd: next }) }, () => { if (g === KC.gen) back ? kcSkip(-1) : next() }); // nicht ladbar: in Blätterrichtung weiter
   }
 }
 function kcSync() {
   const slot = $('#kcSlot');
   if (!slot || !kcWanted()) { kcStop(); return }
   if (!KC.el) {
-    KC.el = document.createElement('div'); KC.el.className = 'kc-box'; KC.el.innerHTML = '<canvas></canvas>';
+    KC.el = document.createElement('div'); KC.el.className = 'kc-box'; KC.el.innerHTML = '<canvas></canvas>'
+      + [[-1, 'prev', 'Voriges Video', 'M15 5l-7 7 7 7'], [1, 'next', 'Nächstes Video', 'M9 5l7 7-7 7']].map(([d, c, l, p]) => `<button type="button" class="kc-nav ${c}" data-kc="${d}" aria-label="${l}" title="${l} (Pfeiltaste)"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></button>`).join('')
+      + '<div class="kc-name" aria-live="polite"></div>';
     slot.appendChild(KC.el); KC.i = 0; kcClip();
   } else if (KC.el.parentNode !== slot) slot.appendChild(KC.el);
 }
+// Von Hand weiterschalten (Pfeiltasten oder Buttons am Video)
+function kcSkip(d) {
+  if (!KC.el || !kcWanted()) return;
+  const was = KC.party;
+  if (was) { KC.party = false; KC.i = KC_ALL.indexOf(4); if (bmRunning()) KC.force = true }
+  KC.gen++; if (KC.stop) KC.stop(); KC.stop = null;
+  KC.i = (KC.i + d + KC_ALL.length) % KC_ALL.length;
+  if (was) render(true); // Beschriftung der Beamer-Buttons
+  kcClip(d < 0);
+  const n = KC.el.querySelector('.kc-name'); n.textContent = `${KC.i + 1}/${KC_ALL.length} ${KC_NAME[KC_ALL[KC.i]]}`; n.classList.add('on');
+  clearTimeout(KC.nt); KC.nt = setTimeout(() => n.classList.remove('on'), 2000);
+}
+addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+  if (view !== 'beamer' || !KC.el || W.fs || $('#dlg').open || e.target.closest?.('input,textarea,select')) return;
+  e.preventDefault(); kcSkip(e.key === 'ArrowLeft' ? -1 : 1);
+});
 function kcStop() { KC.gen++; if (KC.stop) KC.stop(); KC.stop = null; if (KC.el) KC.el.remove(); KC.el = null }
 async function bmLock() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') BM.wl = await navigator.wakeLock.request('screen') } catch {} }
 function bmSet(on) {
@@ -2796,8 +2826,10 @@ document.addEventListener('click', e => {
   if (e.target.closest('#hhPlay')) { hhOpen(); return }
   if (e.target.closest('#hhBack')) { hhClose(); return }
   if (e.target.closest('#dlCod')) { location.href = '/downloads/CoD4_LAN_OpenWarfare.zip'; return }
+  if (e.target.closest('#dlWc3')) { location.href = '/downloads/Warcraft3_4GB_Patch.zip'; return }
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
+  const kn = e.target.closest('[data-kc]'); if (kn) { kcSkip(+kn.dataset.kc); return }
   if (e.target.closest('#bmParty')) { KC.party = !KC.party; kcStop(); render(true); return }
   if (e.target.closest('#bmKc')) { const on = kcWanted() && !KC.party; KC.party = false; kcStop(); KC.off = on; KC.force = !on; render(true); return }
   if (e.target.closest('#bmFs')) { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}) }
@@ -3760,6 +3792,16 @@ function vDownloads() {
     </ol>
     <div class="row"><button type="button" class="pri" id="dlCod">Mod herunterladen (4,3 MB)</button></div>
     <div class="hint">Alles Weitere (auch Server hosten) steht in der ANLEITUNG.txt in der Zip.</div>
+  </div>
+<div class="card" style="margin-top:16px"><h3>Warcraft 3: 4-GB-Patch</h3>
+    <p class="hint" style="margin-top:0">Damit darf Warcraft 3 bis zu 4 GB statt nur 2 GB Arbeitsspeicher nutzen. Das soll Abstürze bei großen Karten und langen Partien verhindern. Am Spiel selbst ändert sich nichts.</p>
+    <ol style="margin:8px 0 12px;padding-left:20px;line-height:1.6">
+      <li>Du brauchst The Frozen Throne in <b>Version 1.24b</b> (wie im LAN-Ordner) und ein 64-Bit-Windows.</li>
+      <li>Zip öffnen und <code>war3_4GB.exe</code> in den Warcraft-III-Ordner kopieren, neben die <code>war3.exe</code>. Nichts ersetzen.</li>
+      <li>Zum Spielen immer <b>war3_4GB.exe</b> starten, nicht „Frozen Throne.exe“.</li>
+      <li>Falls Windows warnt: „Weitere Informationen“ › „Trotzdem ausführen“. Die Datei ist nicht signiert.</li>
+    </ol>
+    <div class="row"><button type="button" class="pri" id="dlWc3">Patch herunterladen (190 KB)</button></div>
   </div>`;
 }
 function vSpiele() {
