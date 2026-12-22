@@ -10,6 +10,7 @@ const Q = () => new THREE.Quaternion();
 export const FACE_IDS = ['michi', 'loises', 'xari', 'lugga', 'rupp', 'thorsten'];
 export let BASE = null;
 export const FACES = {};
+export const HOOKS = { uT: { value: 0 } }; // Aufrüstung (hd.js) lädt ihre eigenen Gesichter mit
 
 async function imgData(url) {
   const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url });
@@ -35,6 +36,7 @@ export async function loadAssets() {
     const W_ = im.width, H_ = im.height, d = cx.getImageData(Math.round(W_ * .40), Math.round(H_ * .80), Math.round(W_ * .2), Math.round(H_ * .08)).data; let r = 0, g = 0, b = 0, n = 0; for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++ }
     FACES[id] = { tex: t, mask: m, info: info[id], neck: [r / n, g / n, b / n] };
   }));
+  if (HOOKS.load) await HOOKS.load();
   return BASE;
 }
 // Erfundenes, gemaltes Gesicht anmelden: Farben [r, g, b], draw(ctx, W, H) malt die Haut, mask(ctx, W, H) malt Bart (rot) und Haar (blau)
@@ -100,7 +102,7 @@ const PATTERNS = {
 };
 
 // ---------- Körper-Shader: Kleidung nach Bind-Pose-Position ----------
-const REGION = `
+const REGION = hd => `
 uniform float uMode;
 void region(vec3 p, out int id, out float off){
   float ax = abs(p.x), y = p.y; id = 0; off = 0.;
@@ -110,7 +112,7 @@ void region(vec3 p, out int id, out float off){
   } else if (uMode > 1.5) {    // Natur (Sonnenuntergang): lockeres T-Shirt, kurze (2) oder lange (3) Hose
     bool arm = ax > .185 + max(0., 1.42 - y) * .4; float sl = dot(vec2(ax - .166, y - 1.503), vec2(.507, -.862));
     if (arm) { if (sl < .186) id = 1; }
-    else if (y > .889) { if (y < 1.555) id = 1; }
+    else if (y > .889) { ${hd ? 'if (y < 1.555 - .030 * smoothstep(-.02, .035, p.z)) { id = 1; off = .009 * smoothstep(.99, .895, y); }' : 'if (y < 1.555) id = 1;'} }
     else if (uMode > 2.5) { if (y > .05) { id = 2; off = .004; } }
     else if (y > .579) id = 2;
     else if (y > .05 && y < .50) { id = 3; off = .005; }
@@ -121,18 +123,24 @@ void region(vec3 p, out int id, out float off){
   }
 }`;
 function bodyMaterial(c, mode) {
-  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6, metalness: 0, envMapIntensity: .8 });
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .6, metalness: 0, envMapIntensity: .8, side: c.hd ? THREE.DoubleSide : THREE.FrontSide });
   m.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { uMode: { value: mode }, uSkin: { value: c.skin }, uTop: { value: c.top }, uPants: { value: c.pants }, uSock: { value: c.sock }, uTrim: { value: c.trim }, uDecal: { value: c.decal || null } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP;' + REGION).replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; { int id; float off; region(position, id, off); transformed += normalize(normal) * off; }');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform vec3 uSkin, uTop, uPants, uSock, uTrim; uniform sampler2D uDecal;' + REGION + `
+    Object.assign(sh.uniforms, { uT: HOOKS.uT, uMode: { value: mode }, uSkin: { value: c.skin }, uTop: { value: c.top }, uPants: { value: c.pants }, uSock: { value: c.sock }, uTrim: { value: c.trim }, uDecal: { value: c.decal || null } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform float uT;' + REGION(c.hd)).replace('#include <begin_vertex>', '#include <begin_vertex>\nvOP = position; { int id; float off; region(position, id, off); transformed += normalize(normal) * off; ' + (c.hd ? 'if (id == 1) { float k = smoothstep(1.25, .90, position.y) + smoothstep(.20, .28, abs(position.x)) * .6; transformed += normalize(normal) * k * .0035 * (sin(uT * 2.6 + position.x * 21. + position.y * 13.) + .5 * sin(uT * 4.3 + position.z * 30. - position.y * 24.)); }' : '') + ' }');
+    // Hose unter dem Shirt: nur die Tiefe 7 cm nach hinten, damit sie beim Gehen nie durch den Stoff drückt
+    if (c.part === 'koerper') sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{ float k = smoothstep(.74, .84, position.y) * (1. - step(.185 + max(0., 1.42 - position.y) * .4, abs(position.x))); vec4 q = projectionMatrix * (mvPosition - vec4(0., 0., .07 * k, 0.)); gl_Position.z = q.z / q.w * gl_Position.w; }');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOP; uniform vec3 uSkin, uTop, uPants, uSock, uTrim; uniform sampler2D uDecal;' + REGION(c.hd) + `
       float hsh(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,37.719)))*43758.5453); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       int rid; float roff; region(vOP, rid, roff); float ax = abs(vOP.x), yy = vOP.y;
       vec3 col = uSkin; float cloth = 0.;
+      ${c.hd ? 'if (rid == 0 && yy > 1.50 && ax < .12) discard;' : ''}
+      ${c.part ? 'bool ar = ax > .185 + max(0., 1.42 - yy) * .4; float slx = dot(vec2(ax - .166, yy - 1.503), vec2(.507, -.862));' : ''}
+      ${c.part === 'koerper' ? 'if (ar) { if (slx < .05) discard; rid = 0; } else if (yy > (vOP.z > -.07 ? .905 : 1.02)) discard; else if (yy > .85) rid = 2;' : ''}
+      ${c.part === 'shirt' ? `if (yy < .912 + .004 * sin(vOP.x * 34.) + .003 * sin(vOP.z * 47.) || (slx > .1745 && yy > 1.27 && ax > ${c.gut ? '.248' : '.210'}) || (rid != 1 && yy > 1.5)) discard; rid = 1;` : ''}
       if (rid == 1) { col = uTop; cloth = 1.; } else if (rid == 2) { col = uPants; cloth = 1.; } else if (rid == 3) { col = uSock; cloth = 1.; }
       if (uMode > 1.5) { // Natur: Bündchen und Aufdruck (Vorderseite linke, Rückseite rechte Texturhälfte)
-        if (rid == 1) { float rn3 = length(vec2(vOP.x, vOP.z + .03)); float co = smoothstep(1.528, 1.532, yy) * step(ax, .12); float sl = dot(vec2(ax - .166, yy - 1.503), vec2(.507, -.862)); co = max(co, smoothstep(.160, .164, sl) * step(.19, ax)); col = mix(col, uTrim, co);
+        if (rid == 1) { float rn3 = length(vec2(vOP.x, vOP.z + .03)); float co = ${c.hd ? 'smoothstep(.0225, .0205, 1.555 - .030 * smoothstep(-.02, .035, vOP.z) - yy) * (1. - smoothstep(' + (c.gut ? '.096, .098' : '.076, .078') + ', length(vec2(vOP.x, vOP.z + .024))))' : 'smoothstep(1.528, 1.532, yy) * step(ax, .12)'}; float sl = dot(vec2(ax - .166, yy - 1.503), vec2(.507, -.862)); co = max(co, smoothstep(.160, .164, sl) * step(.19, ax)${c.hd ? ' * step(.185 + max(0., 1.42 - yy) * .4, ax)' : ''}); col = mix(col, uTrim, co);
           vec2 du = vec2((vOP.x * (vOP.z > -.02 ? 1. : -1.) + .16) / .32, (yy - 1.12) / .40); if (abs(du.x - .5) < .5 && abs(du.y - .5) < .5) { vec4 dc = texture2D(uDecal, vec2(du.x * .5 + (vOP.z > -.02 ? 0. : .5), du.y)); col = mix(col, dc.rgb, dc.a); } }
         if (rid == 3) col = mix(col, uTrim * 0. + .8, smoothstep(.455, .46, yy) * (1. - smoothstep(.48, .485, yy)));
       } else if (uMode > .5) {
@@ -146,11 +154,11 @@ function bodyMaterial(c, mode) {
       } else {
         if (rid == 1) { float seam = smoothstep(.0, .01, abs(yy - 1.2) - .004); }
       }
-      float nz = hsh(floor(vOP * 220.)); col *= mix(1., .9 + .16 * nz, cloth);
+      ${c.hd ? 'if (!gl_FrontFacing) col *= .30; vec2 wv = vec2(vOP.x + vOP.z * .6, vOP.y) * 5200.; float nz = .5 + .28 * sin(wv.x) * sin(wv.y) * (1. - smoothstep(.6, 1.6, length(vViewPosition))) + .3 * (hsh(floor(vOP * 1600.)) - .5);' : 'float nz = hsh(floor(vOP * 220.));'} col *= mix(1., .9 + .16 * nz, cloth);
       diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.62, .92, cloth);');
   };
-  m.customProgramCacheKey = () => 'body' + mode;
+  m.customProgramCacheKey = () => 'body' + mode + (c.hd ? 'hd' : '') + (c.part || '') + (c.gut ? 'g' : '');
   return m;
 }
 
@@ -243,7 +251,7 @@ export function makeChar(id, o = {}) {
   for (const n of ['Wolf3D_Beard', 'Wolf3D_Headwear', 'Wolf3D_Outfit_Top', 'Wolf3D_Outfit_Bottom']) nm(n).visible = false;
   const head = nm('Wolf3D_Head'); head.geometry = head.geometry.clone(); head.geometry.setAttribute('uv', new THREE.BufferAttribute(BASE.headUV, 2));
   if (FACES[id]) head.material = faceMaterial(id);
-  const skin = FACES[id] ? col3(FACES[id].neck || FACES[id].info.skin) : new THREE.Color(0xc89078);
+  const fid = o.face && FACES[o.face] ? o.face : id, skin = FACES[fid] ? col3(FACES[fid].neck || FACES[fid].info.skin) : new THREE.Color(0xc89078);
   const kind = o.outfit || 'cs';
   // Hände (Rest des RPM-Körpers): Handschuhe oder Haut
   const hands = nm('Wolf3D_Body'); hands.material = new THREE.MeshStandardMaterial({ color: o.gloves ?? skin.clone().multiplyScalar(.9), roughness: o.gloves !== undefined ? .85 : .6, metalness: 0 });
@@ -254,10 +262,13 @@ export function makeChar(id, o = {}) {
   const shoe = nm('Wolf3D_Outfit_Footwear'); shoe.material = shoe.material.clone(); shoe.material.map = null; shoe.material.normalMap = null; shoe.material.color.set(o.shoe ?? 0x16140f); shoe.material.roughness = .55; shoe.material.metalness = 0;
   // Körper
   const bcol = { skin: skin.clone().multiplyScalar(.97), top: new THREE.Color(o.top ?? 0x2b3340), pants: new THREE.Color(o.pants ?? 0x23262c), sock: new THREE.Color(o.sock ?? 0xdedad2), trim: new THREE.Color(o.trim ?? 0x050505) };
-  const natur = kind === 'natur'; bcol.decal = o.decal; const bg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long });
-  const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial(bcol, natur ? (o.long ? 3 : 2) : kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
+  const natur = kind === 'natur'; bcol.decal = o.decal; const bg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long, hd: !!o.face, part: o.face && natur ? 'koerper' : '' });
+  const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial({ ...bcol, hd: !!o.face, part: o.face && natur ? 'koerper' : '' }, natur ? (o.long ? 3 : 2) : kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
+  if (o.face && natur) { // HD: Shirt als eigenes, unten offenes Kleidungsstück
+    const sg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long, hd: true, part: 'shirt' }), sm = new THREE.SkinnedMesh(sg, bodyMaterial({ ...bcol, hd: true, part: 'shirt', gut: o.body && o.body.gut }, o.long ? 3 : 2)); sm.bind(head.skeleton, head.bindMatrix); sm.castShadow = sm.receiveShadow = true; sm.frustumCulled = false; head.parent.add(sm); ch.shirt = sm }
   // Haare, Bart
-  if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id] || o.beard) ch.beard = shellSet(id, head, 'beard', { ...(BEARDSTYLE[id] || {}), ...(o.beard || {}) }) }
+  if (o.face) { /* Strähnen kommen aus hd.js */ }
+  else if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id] || o.beard) ch.beard = shellSet(id, head, 'beard', { ...(BEARDSTYLE[id] || {}), ...(o.beard || {}) }) }
   else if (o.hairColor) { FACES.ref = FACES.ref || { ...FACES.lugga, info: { ...FACES.lugga.info, hair: o.hairColor } }; ch.hair = shellSet('ref', head, 'hair', HAIRSTYLE.ref) }
   // Zubehör
   const hb = ch.b.Head, sp = ch.b.Spine2;
@@ -274,7 +285,7 @@ export function makeChar(id, o = {}) {
 
 // ---------- Pose-Hilfen (Weltraum) ----------
 const _q = Q(), _q2 = Q(), _v = V3(), _v2 = V3();
-export function resetPose(ch) { for (const n of BONES) { ch.b[n].quaternion.copy(BASE.rest[n].q); ch.b[n].position.copy(BASE.rest[n].p) } for (const k in ch.fingers) for (const b of ch.fingers[k]) b.quaternion.copy(BASE.rest[b.name]?.q || b.quaternion) }
+export function resetPose(ch) { for (const n of BONES) { ch.b[n].quaternion.copy(BASE.rest[n].q); ch.b[n].position.copy(BASE.rest[n].p) } if (ch.o && ch.o.body && ch.o.body.kurz) ch.b.Head.position.y -= ch.o.body.kurz; for (const k in ch.fingers) for (const b of ch.fingers[k]) b.quaternion.copy(BASE.rest[b.name]?.q || b.quaternion) }
 export function setWorldQuat(bone, wq) { bone.parent.getWorldQuaternion(_q2); bone.quaternion.copy(_q2.invert().multiply(wq)); bone.updateMatrixWorld(true) }
 export function pointBone(bone, child, dir) {
   bone.updateWorldMatrix(true, true);
@@ -299,6 +310,7 @@ export function rotBone(ch, name, rx = 0, ry = 0, rz = 0) {
   const b = ch.b[name], r = BASE.rest[name]; const d = new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ'));
   const wq = r.wq; const local = wq.clone().invert().multiply(d).multiply(wq); b.quaternion.copy(r.q).multiply(local); b.updateMatrixWorld(true);
 }
+export function restFingers(ch, side) { for (const f of FINGERS) ch.fingers[side + f].forEach(b => { const r = BASE.rest[b.name]; if (r) b.quaternion.copy(r.q) }) }
 export function curlHand(ch, side, amt, thumb = amt) {
   for (const f of FINGERS) { const bones = ch.fingers[side + f], k = f === 'Thumb' ? thumb : amt; bones.forEach((b, i) => { const r = BASE.rest[b.name]; if (!r) return; const wq = r.wq; const ax = V3(1, 0, 0); const ang = (f === 'Thumb' ? .5 : 1.0) * k * (i === 0 ? .8 : 1.1) * (side === 'Left' ? 1 : 1); const d = new THREE.Quaternion().setFromAxisAngle(ax, ang); b.quaternion.copy(r.q).multiply(wq.clone().invert().multiply(d).multiply(wq)) }) }
 }

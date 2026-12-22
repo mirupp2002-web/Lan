@@ -5,14 +5,14 @@ import { loadAssets, makeChar } from '../chars.js';
 import { applyPose, fwdOf } from '../anim.js';
 import { blendP } from '../motion.js';
 import { makeStage, caption } from '../kino/stage.js';
-import { makeCouple, dress, grip } from '../kino/cast.js';
+import { makeCouple, dress, grip, hold, holdAt, place, pinchAt } from '../kino/cast.js';
 import { gait, deskPose } from '../kino/moves.js';
 import { buildHall, SEATS, CZ } from './hall.js';
 import { TL, CUTS, power } from './time.js';
 
 const SUN = V3(-.35, .27, -1).normalize();
 let hall, cast, mates, fx, plugs;
-const FX = .50;                                   // Standplatz links/rechts vom Fass
+let FX = .50;                                   // Standplatz links/rechts vom Fass
 function cam(t) {
   if (t < TL.hands) { const u = t / TL.hands, e = sm(u); return { pos: V3(lerp(-1.5, .15, e), lerp(2.3, 1.55, e), lerp(6.3, 4.1, e)), tgt: V3(lerp(-.2, 0, e), lerp(1.35, 1.12, e), -1), fov: 38, foc: lerp(6.0, 4.1, e), ap: 7, exp: 1.05 } }
   if (t < TL.faces) { const u = (t - TL.hands) / (TL.faces - TL.hands), sh = t > TL.touch ? Math.exp(-(t - TL.touch) * 3) * .006 : 0; return { pos: V3(lerp(.10, -.03, u) + Math.sin(t * 90) * sh, lerp(1.17, 1.12, u) + Math.sin(t * 77) * sh, lerp(.72, .58, u)), tgt: V3(0, lerp(.925, .945, u), .03), fov: 34, foc: lerp(.70, .56, u), ap: 9, exp: 1.0 } }
@@ -23,22 +23,22 @@ function cam(t) {
 // Lage der Hand an der Dose: s = -1 Michi (kommt von links), +1 Thorsten
 function reachT(t, s) { return sm((t - (s < 0 ? 2.95 : 3.05)) / 1.55) }
 function person(o, t) {
-  const s = o.s, yaw = -s * Math.PI / 2, arr = s < 0 ? 3.0 : 3.15, u = arr - t, d = u <= 0 ? 0 : 1.12 * (u < .8 ? u * u / 1.6 : u - .4), amp = cl(u / .7);
+  FX = t < TL.faces ? .50 : .40; const s = o.s, yaw = -s * Math.PI / 2, arr = s < 0 ? 3.0 : 3.15, u = arr - t, d = u <= 0 ? 0 : 1.12 * (u < .8 ? u * u / 1.6 : u - .4), amp = cl(u / .7);
   const pos = V3(s * (FX + d), 0, .02 + d * .06), P = gait({ pos, yaw, dist: -d, amp, ph: s < 0 ? .1 : .45, t });
   const k = reachT(t, s), near = s < 0 ? 'R' : 'L', far = s < 0 ? 'L' : 'R', back = t > TL.touch ? Math.exp(-(t - TL.touch) * 5) * Math.sin((t - TL.touch) * 40) * .012 : 0;
   // Greifen, Zucken beim Funken, danach halten sich die Hände
-  const hold = sm((t - TL.fuse - .3) / .9), hy = lerp(1.03, 1.0, k) + .03 * (1 - k), goal = V3(s * lerp(lerp(.16, .088, sm((t - 4.0) / .55)), .040, hold) + back * s, lerp(1.035, 1.06, hold) + (s > 0 ? .012 * (1 - hold) : 0), .04 + (s > 0 ? .012 : -.004));
-  P['hand' + near] = P['hand' + near].clone().lerp(V3(s * .42, 1.12, .12), sm(k * 1.6) * (1 - k)).lerp(goal, k); P['elbow' + near] = P['elbow' + near].clone().lerp(V3(s * .62, .75, .42), k);
+  const link = t < TL.faces ? 0 : 1, hy = lerp(1.03, 1.0, k) + .03 * (1 - k), goal = V3(s * lerp(lerp(.16, .088, sm((t - 4.0) / .55)), .040, 0) + back * s, 1.035 + (s > 0 ? .012 : 0), .04 + (s > 0 ? .012 : -.004));
+  const J = V3(0, 1.06 + Math.sin(t * 1.5) * .004, .06); P['hand' + near] = link ? holdAt(J, s) : P['hand' + near].clone().lerp(V3(s * .42, 1.12, .12), sm(k * 1.6) * (1 - k)).lerp(goal, k); P['elbow' + near] = P['elbow' + near].clone().lerp(V3(s * .62, .75, .42), k);
   const plugIn = t < TL.hands + .3; P['curl' + near] = .5;
-  P.spine = [P.spine[0] + k * lerp(.26, .12, hold), P.spine[1] + s * k * -.22 * (1 - hold * .6), 0];
+  P.spine = [P.spine[0] + k * lerp(.26, .22, link), P.spine[1] + s * k * -.22 * (1 - link), 0];
   P['hand' + far] = P['hand' + far].clone().lerp(V3(s * .50, .88, -.22), k * .8);
   // Blick: erst auf die Dose, dann langsam zueinander hoch
   const look = sm((t - TL.faces - (s < 0 ? .35 : .75)) / 1.3), other = V3(-s * .5, s < 0 ? 1.66 : 1.63, .04), low = V3(0, .95, .04), shock = sm((t - TL.touch) / .1) * (1 - sm((t - TL.touch - .5) / .5));
   P.lookAt = low.lerp(other, look); P.lookMax = lerp(.25, .75, Math.max(k, 0)); if (k < .02) P.lookAt = null; P.neck = [P.neck[0] - shock * .12, P.neck[1], look * s * .05];
   const tilt = sm((t - 7.6) / 1.2) * .10; P.head = [P.head[0], P.head[1], s * tilt];
-  applyPose(o.ch, P);
-  const palm = V3(-s * .62, -.78, -.05), dir = V3(-s * .74, -.62, .10);
-  grip(o.ch, near === 'R' ? 'Right' : 'Left', V3(0, -.9, .2).addScaledVector(fwdOf(yaw), .3).lerp(dir.lerp(V3(-s * .92, -.18, .18), hold), k), V3(0, 0, near === 'R' === (s < 0) ? -1 : 1).lerp(palm.lerp(V3(0, s > 0 ? -1 : 1, 0), hold), k), lerp(1.0, .55, hold), lerp(.7, .4, hold));
+  const NS = near === 'R' ? 'Right' : 'Left', PL = V3(-s * .35, -1, 0).normalize();
+  const pose = () => { applyPose(o.ch, P); if (link) hold(o.ch, NS, s); else grip(o.ch, NS, V3(0, -.9, .2).addScaledVector(fwdOf(yaw), .3).lerp(V3(-s * .55, -.80, -.22), k), V3(0, 0, -1).lerp(V3(-s * .80, -.55, .10), k), [.55, .85, .55], .95, -.02) };
+  if (link || k < .02) pose(); else { const at = V3(s * lerp(lerp(.16, .052, sm((t - 4.0) / .55)), .052, 0) + back * s, 1.050 + .10 * (1 - sm((t - 4.0) / .55)), .06); pose(); const p0 = pinchAt(o.ch, NS); place(o.ch, NS, P, p0.lerp(at, k), pose) }
   grip(o.ch, far === 'R' ? 'Right' : 'Left', V3(0, -.95, .0).addScaledVector(fwdOf(yaw), .3), V3(0, 0, 1), .34, .25);
 }
 const smile = (ch, v) => ch.root.traverse(m => { if (m.morphTargetDictionary && 'mouthSmile' in m.morphTargetDictionary) m.morphTargetInfluences[m.morphTargetDictionary.mouthSmile] = v });
@@ -47,7 +47,7 @@ const smile = (ch, v) => ch.root.traverse(m => { if (m.morphTargetDictionary && 
 function makeCord(mat) { const m = new THREE.Mesh(new THREE.BufferGeometry(), mat); m.castShadow = true; m.frustumCulled = false; return m }
 const _q = new THREE.Quaternion();
 function cords(t) {
-  [cast.michi, cast.thor].forEach((ch, i) => { const s = i ? 1 : -1, sd = s < 0 ? 'Right' : 'Left', h = ch.b[sd + 'Hand'].getWorldPosition(V3()), m1 = ch.fingers[sd + 'Middle'][0].getWorldPosition(V3()), m2 = ch.fingers[sd + 'Middle'][2].getWorldPosition(V3()), p = m1.clone().lerp(m2, .5).lerp(h, .08), k = reachT(t, s), pl = plugs[i];
+  [cast.michi, cast.thor].forEach((ch, i) => { const s = i ? 1 : -1, sd = s < 0 ? 'Right' : 'Left', h = ch.b[sd + 'Hand'].getWorldPosition(V3()), p = pinchAt(ch, sd).addScaledVector(V3(-s * .35, -1, 0).normalize(), -.030), k = reachT(t, s), pl = plugs[i];
     const vis = t < TL.faces; pl.g.visible = pl.c.visible = vis; if (!vis) return; const tip = V3(-s * .35, -1, 0).normalize(); pl.g.position.copy(p).addScaledVector(tip, .064); pl.g.quaternion.setFromUnitVectors(V3(0, -1, 0), tip);
     const top = p.clone().addScaledVector(tip, -.03); pl.c.geometry.dispose(); pl.c.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([top, top.clone().add(V3(s * .05, .05, .01)), top.clone().add(V3(s * .16, .0, .05)), top.clone().add(V3(s * .24, -.30, .10)), V3(top.x + s * .30, .25, top.z + .14), V3(top.x + s * .55, .012, top.z + .2), V3(s * 2.6, .01, .5), V3(s * 5, .01, -.4)], false, 'centripetal'), 300, .0045, 8) });
 }

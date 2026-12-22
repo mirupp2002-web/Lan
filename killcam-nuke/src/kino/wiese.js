@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { V3, cl, lerp } from '../util.js';
+import { tickAll } from './hd.js';
 import { loadAssets } from '../chars.js';
 import { U, NOISE, SKY, shared } from '../sonne/glsl.js';
 import { buildLand, H } from '../sonne/land.js';
@@ -76,7 +77,7 @@ function frame(t) {
   const c0 = window.CAM || o.cam(t); renderer.setRenderTarget(rtA); renderer.setClearColor(0, 0); renderer.clear();
   for (let k = 0; k < SUB; k++) {
     const tk = Math.min(t + (k + .5) / SUB * .5 / 30, cutEnd(t)); const c = window.CAM || o.cam(tk);
-    U.uT.value = tk; setSun(tk, k); const [p1, p2, pr] = o.press(tk); U.uP1.value.set(p1.x, 0, p1.z); U.uP2.value.set(p2.x, 0, p2.z); U.uPR.value = pr; mead.update(tk); o.update(tk, api); cu.uFog.value = o.fog ? o.fog(tk) : 1;
+    U.uT.value = tk; setSun(tk, k); const [p1, p2, pr] = o.press(tk); U.uP1.value.set(p1.x, 0, p1.z); U.uP2.value.set(p2.x, 0, p2.z); U.uPR.value = pr; mead.update(tk); o.update(tk, api); tickAll(tk); cu.uFog.value = o.fog ? o.fog(tk) : 1;
     camera.position.copy(c.pos); camera.fov = c.fov; const [jx, jy] = HAL[k % 12]; camera.setViewOffset(W, HH, jx - .5, jy - .5, W, HH); camera.updateProjectionMatrix(); camera.lookAt(c.tgt); if (c.roll) camera.rotateZ(c.roll); camera.updateMatrixWorld(true);
     cu.uK.value = k; dofU.uFoc.value = c.foc || 5; dofU.uAp.value = (c.ap ?? 8) * HH / 1080 * 1.0;
     _v.copy(U.uSun.value).multiplyScalar(1000).add(camera.position).project(camera); const vis = _v.z < 1 ? cl(1.35 - Math.max(Math.abs(_v.x), Math.abs(_v.y))) / 1.0 : 0; cu.uSunS.value.set(_v.x * .5 + .5, _v.y * .5 + .5, Math.min(1, Math.max(0, vis * 2)));

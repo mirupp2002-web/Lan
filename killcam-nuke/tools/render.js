@@ -1,15 +1,17 @@
 // Bild-für-Bild-Renderer: node tools/render.js --still "t:x,y,z>x,y,z@fov;..." out.png  |  node tools/render.js out.mp4 [fps]
-const { chromium } = require('playwright'); const srv = require('./serve'); const fs = require('fs'); const { spawn } = require('child_process');
+let chromium; try { ({ chromium } = require('playwright')) } catch { ({ chromium } = require('playwright-core')) } const srv = require('./serve'); const fs = require('fs'); const { spawn } = require('child_process');
 const args = process.argv.slice(2);
 (async () => {
   const { server, port } = await srv.start();
-  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+  // KC_GPU=1: echte Grafikkarte über installiertes Edge (Windows), sonst Software-Rendering wie in der Cloud
+  const b = await chromium.launch(process.env.KC_GPU ? { channel: 'msedge', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-webgl', '--force_high_performance_gpu'] } : { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
   const get = n => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : null };
   const w = +get('--w') || 1920, h = +get('--h') || 1080, msaa = get('--msaa') ?? 4;
   const p = await b.newPage({ viewport: { width: w, height: h } });
   p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver/.test(t)) console.log('[page]', t) }); p.on('pageerror', e => console.log('ERR', e.message));
   await p.goto(`http://127.0.0.1:${port}/${get('--page') || 'index.html'}?w=${w}&h=${h}&msaa=${msaa}${get('--dof') === '0' ? '&dof=0' : ''}${get('--q') ? '&' + get('--q') : ''}`);
   await p.waitForFunction('window.KCR_READY', null, { timeout: 180000 });
+  console.log('Renderer:', await p.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), x = g && g.getExtension('WEBGL_debug_renderer_info'); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'unbekannt' }));
   if (args.includes('--still')) {
     const spec = get('--still'), out = args[args.indexOf('--still') + 2]; let n = 0;
     for (const s of spec.split(';')) { // t|px,py,pz>tx,ty,tz@fov  (Kamera nur ohne Szenenanimation)

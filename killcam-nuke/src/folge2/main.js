@@ -4,7 +4,7 @@ import { V3, cl, lerp, sm, eio, eOut } from '../util.js';
 import { loadAssets, makeChar } from '../chars.js';
 import { applyPose, quatYPR, fwdOf } from '../anim.js';
 import { makeStage, caption } from '../kino/stage.js';
-import { makeCouple, dress, grip, smile, mouthOpen, mouthW } from '../kino/cast.js';
+import { makeCouple, dress, grip, hold, holdAt, place, smile, mouthOpen, mouthW } from '../kino/cast.js';
 import { gait, deskPose } from '../kino/moves.js';
 import { std, add, box } from '../kino/sets.js';
 import { buildHof, TH } from './hof.js';
@@ -32,16 +32,16 @@ function person(o, t) {
   const lift = sm((t - TL.lift - (s > 0 ? .12 : 0)) / 1.1), tw = t * 7.5 + s, tip = V3(s * lerp(.050, .105, lift), TH + lerp(.052, .150, lift), .035), wob = (1 - lift) * .006; tip.x += Math.cos(tw) * wob; tip.z += Math.sin(tw) * wob;
   const fd = V3(s * .62, .66, .34).normalize(), hd = V3(-s * .80, -.30, -.42).normalize();
   const base = lean => ({ hip, q: quatYPR(yaw, lean * .50, 0), spine: [.04 + lean * .62 + br, 0, 0], neck: [-lean * .30, 0, 0], head: [-lean * .25, 0, 0], footL: at(.30, .1, s * .11), footR: at(.24, .1, -s * .11), toeL: fwdOf(yaw).add(V3(0, -.3, 0)), toeR: fwdOf(yaw).add(V3(0, -.3, 0)), kneeL: at(.6, .9, s * .14), kneeR: at(.6, .9, -s * .14), curlL: .4, curlR: .4 });
-  const build = lean => { const P = base(lean); P['hand' + far] = V3(s * lerp(.30, .055, sm((t - TL.faces) / 2)), TH + .045, -.17); P['elbow' + far] = V3(s * .6, .62, -.5); P['hand' + near] = pic ? tip.clone().addScaledVector(fd, .150).addScaledVector(hd, -.090).add(V3(0, .022, 0)) : t > TL.close && t < TL.wide ? V3(s * .52, .64, .22) : V3(s * .30, TH + .045, .20); P['elbow' + near] = V3(s * .75, .70, .62);
+  const build = lean => { const P = base(lean); P['hand' + far] = pic ? V3(s * .30, TH + .045, -.17) : holdAt(V3(0, TH + .052, -.15), s, -1); P['elbow' + far] = pic ? V3(s * .6, .62, -.5) : V3(s * .70, TH + .04, -.50); P['hand' + near] = pic ? tip.clone().addScaledVector(fd, .150).addScaledVector(hd, -.090).add(V3(0, .022, 0)) : t > TL.close && t < TL.wide ? V3(s * .52, .64, .22) : V3(s * .30, TH + .045, .20); P['elbow' + near] = V3(s * .75, .70, .62);
     P.lookAt = pic ? V3(0, lerp(TH + .05, 1.12, sm((t - 1.2) / .8) * (1 - sm((t - 2.7) / .5))), 0) : V3(-s * 50, .2, 0); P.lookMax = 1.3; return P };
   let P, a = 0, b = 1.6; const put = l => { P = build(l); applyPose(o.ch, P); const hb = o.ch.b.Head; if (roll) { hb.rotateZ(roll); hb.updateMatrixWorld(true) } return mouthW(o.ch) };
-  if (pic) put(.22 + .05 * Math.sin(t * .9 + s)); else for (let i = 0; i < 13; i++) { const m = (a + b) / 2, x = put(m).x * s; if (x > g) a = m; else b = m }
+  if (pic) { const ln = .22 + .05 * Math.sin(t * .9 + s); P = build(ln); place(o.ch, N[near], P, tip.clone().addScaledVector(fd, .150), () => { applyPose(o.ch, P); grip(o.ch, N[near], hd, V3(-s * .30, -.60, -.70), [.75, .95, .55], .85, -.02) }) } else for (let i = 0; i < 13; i++) { const m = (a + b) / 2, x = put(m).x * s; if (x > g) a = m; else b = m }
   // Lippen genau auf Kusshöhe: kleine Höhenkorrektur über die Hüfte
   if (!pic) { const m = mouthW(o.ch), dy = YM - m.y, dz = -m.z; o.ch.root.position.y += dy * .999; o.ch.root.position.z += dz; o.ch.root.updateMatrixWorld(true) }
   smile(o.ch, lerp(.45, .75, sm((t - TL.wide) / .4)) * (1 - kiss) * (t > TL.faces && t < TL.wide ? .4 : 1)); mouthOpen(o.ch, t > TL.faces && t < TL.kiss - .4 ? .10 + .06 * Math.max(0, Math.sin(t * 9)) : 0);
-  if (pic) { grip(o.ch, N[near], hd, V3(-s * .25, -.95, 0), .95, .75); o.fork.visible = true; o.fork.position.copy(tip); o.fork.quaternion.setFromUnitVectors(Y, fd).multiply(new THREE.Quaternion().setFromAxisAngle(Y, tw)) }
+  if (pic) { o.fork.visible = true; o.fork.position.copy(tip); o.fork.quaternion.setFromUnitVectors(Y, fd).multiply(new THREE.Quaternion().setFromAxisAngle(Y, tw)) }
   else { grip(o.ch, N[near], V3(-s * .9, -.12, .1), V3(0, -1, 0), .30, .25); o.fork.position.set(s * .30, TH + .008, .275); o.fork.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2, 0, s * 1.35, 'YXZ')) }
-  grip(o.ch, N[far], V3(-s * .95, -.10, 0), V3(0, -1, 0), .32, .3); o.tip = tip;
+  if (pic) grip(o.ch, N[far], V3(-s * .95, -.10, 0), V3(0, -1, 0), .28, .3); else hold(o.ch, N[far], s, -1); o.ch.lid = .97 * kiss; o.tip = tip;
 }
 function strandAt(t) {
   let a, b, L; if (t < TL.lift) { strand.visible = false; return } if (t < TL.faces) { a = S[0].tip.clone().add(V3(0, .004, 0)); b = S[1].tip.clone().add(V3(0, .004, 0)); L = a.distanceTo(b) + lerp(.10, .012, sm((t - TL.lift) / 1.2)) } else { a = mouthW(cast.michi); b = mouthW(cast.thor); a.x += -.012; b.x += .012; L = len(t) + .024 }
@@ -58,7 +58,7 @@ function buildBand(scene) {
   return t => {
     const beat = Math.sin(t * Math.PI * 1.5), sw = Math.sin(t * Math.PI * .75) * .05, by = .62; let P = gait({ pos: V3(-2.15, 0, -1.55), yaw: .80, dist: 0, amp: 0, t }); P.q = quatYPR(.80, .02, sw); P.spine = [.02, 0, -sw * 1.5]; P.head = [.02 + beat * .05, .1, sw * 2]; const wd2 = .26 + .10 * Math.sin(t * Math.PI * .75), c = P.at(0, .26, .27), q = quatYPR(.80, -.12, sw);
     P.handL = P.at(wd2 / 2 + .05, .20, .30); P.handR = P.at(-wd2 / 2 - .05, .22, .34); P.elbowL = P.at(.7, .05, -.1); P.elbowR = P.at(-.7, .05, -.1); applyPose(lo, P); grip(lo, 'Left', P.f.clone().multiplyScalar(.8).add(V3(0, .4, 0)), P.r.clone(), .5, .3); grip(lo, 'Right', P.f.clone().multiplyScalar(.6).add(V3(0, -.5, 0)), P.r.clone().multiplyScalar(-1), .5 + beat * .1, .3); ac.position.copy(c); ac.quaternion.copy(q); l.position.x = wd2 / 2; r.position.x = -wd2 / 2; l.rotation.z = -.10; r.rotation.z = .10; folds.forEach((f, i) => { const u = (i + .5) / 12 - .5; f.position.set(u * (wd2 - .07), Math.abs(u) * -.02 + .01, 0); f.rotation.z = -u * .22; f.scale.x = wd2 / .26 * 1.5 });
-    P = gait({ pos: V3(2.25, 0, -1.6), yaw: -.85, dist: 0, amp: 0, t: t + 2 }); P.q = quatYPR(-.85, .02, -sw * .8); P.head = [.02, 0, -sw * 2]; const joy = sm((t - TL.kiss - .2) / .5); P.handL = P.at(.10, .20, .24).lerp(P.at(.50, .62 + beat * .04, .22), joy); P.handR = P.at(-.30, .34 + beat * .05, .32).lerp(P.at(-.50, .68 - beat * .04, .22), joy); P.elbowL = P.at(.65, -.1, 0).lerp(P.at(1, 0, 0), joy); P.elbowR = P.at(-.65, -.1, 0).lerp(P.at(-1, 0, 0), joy); applyPose(ru, P); grip(ru, 'Right', V3(0, .5, 0).add(P.f), P.r.clone().multiplyScalar(.6).add(V3(0, .1, 0)).multiplyScalar(-1), 1.3, .9); const hp = ru.fingers.RightMiddle[0].getWorldPosition(V3()); spoon.position.copy(hp).add(V3(0, .10, 0)).addScaledVector(P.f, .03); spoon.quaternion.setFromUnitVectors(Y, V3(0, 1, 0).addScaledVector(P.f, .25).normalize());
+    P = gait({ pos: V3(2.25, 0, -1.6), yaw: -.85, dist: 0, amp: 0, t: t + 2 }); P.q = quatYPR(-.85, .02, -sw * .8); P.head = [.02, 0, -sw * 2]; const joy = sm((t - TL.kiss - .2) / .5); P.handL = P.at(.10, .20, .24).lerp(P.at(.44, .50 + beat * .04, .26), joy); P.handR = P.at(-.30, .34 + beat * .05, .32).lerp(P.at(-.44, .54 - beat * .04, .26), joy); P.elbowL = P.at(.65, -.1, 0).lerp(P.at(.8, -.25, 0), joy); P.elbowR = P.at(-.65, -.1, 0).lerp(P.at(-.8, -.25, 0), joy); applyPose(ru, P); grip(ru, 'Right', V3(0, .5, 0).add(P.f), P.r.clone().multiplyScalar(.6).add(V3(0, .1, 0)).multiplyScalar(-1), 1.3, .9); const hp = ru.fingers.RightMiddle[0].getWorldPosition(V3()); spoon.position.copy(hp).add(V3(0, .10, 0)).addScaledVector(P.f, .022).addScaledVector(P.r, -.022); spoon.quaternion.setFromUnitVectors(Y, V3(0, 1, 0).addScaledVector(P.f, .25).normalize());
   };
 }
 const stage = makeStage({ dur: TL.dur, cuts: CUTS, cam, sunDir: SUN, sunCol: [5.2, 2.5, 1.0], sunR: 6.5, center: V3(0, 1.4, -.8), phase: .34, hi: 7, fogAmb: [.020, .014, .015], bloom: .20, bloomT: 1.6,
