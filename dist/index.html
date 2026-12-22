@@ -898,6 +898,7 @@ html[data-look=arena]{background:var(--bg)}
 :root[data-look=classic] .ph p{color:var(--mut);font-size:14px;margin:8px 0 0}
 :root[data-look=classic] .ph{margin-bottom:8px}
 /* ---------- Beamer-Ansicht + QR-Druckseite ---------- */
+#hh{position:fixed;inset:0;z-index:35;background:#83c9ed}#hh iframe{display:block;width:100%;height:100%;border:0}#hh #hhBack{position:absolute;left:16px;top:16px}
 body.bmode header.top,body.bmode .demo{display:none!important}
 body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 .bm{--u:clamp(12px,1.05vw,26px);font-size:var(--u);height:100vh;height:100dvh;box-sizing:border-box;padding:1.6em 2em 1.2em;display:grid;gap:1.2em 1.6em;grid-template-columns:minmax(0,1fr) 25em;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top top" "main side" "foot foot";overflow:hidden}
@@ -1008,7 +1009,7 @@ body.bmode main{margin:0!important;max-width:none!important;padding:0!important}
 <div id="demo" class="demo" hidden>Vorschau: Daten bleiben nur auf diesem Gerät. Auf der echten Seite sehen alle dieselben Daten.</div>
 <header class="top"><div class="in">
   <div class="bar"><a class="logo" href="#start"><svg class="lg-c" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#fff"/><path d="M14 18h20a7 7 0 0 1 6.8 8.6l-1.6 6.6a4 4 0 0 1-7 1.5L29 31H19l-3.2 3.7a4 4 0 0 1-7-1.5l-1.6-6.6A7 7 0 0 1 14 18z" style="fill:var(--logo)"/><path d="M15 22v6M12 25h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="31" cy="23.5" r="2" fill="#ff5a1f"/><circle cx="35" cy="27" r="2" fill="#ffb703"/></svg><svg class="lg-a" viewBox="0 0 48 48" aria-hidden="true"><path d="M12 2h24l10 10v24L36 46H12L2 36V12z" style="fill:var(--a)"/><path d="M12 2h24l10 10v24L36 46H12L2 36V12z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/><path d="M14 13h7.5v15.5H33V35H14z" style="fill:var(--on-a)"/><path d="M27 13h8l-4 9h-8z" style="fill:var(--on-a)"/></svg><span><b id="evName">LAN-Turniere</b><small id="evDate"></small></span></a><button id="meBtn" class="mebtn" type="button">Anmelden</button></div>
-  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg><span>Turniere</span></a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#cases" data-v="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5 9l2-4h10l2 4M3 13h18"/><rect x="10" y="11" width="4" height="4" rx="1"/></svg><span>Cases</span></a><a href="#downloads" data-v="downloads" class="pconly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Downloads</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Admin</span></a></nav>
+  <nav id="nav"><a href="#start" data-v="start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h6v5H4zM4 14h6v5H4zM10 7.5h4v9h-4M14 12h6"/></svg><span>Turniere</span></a><a href="#gesamt" data-v="gesamt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="lg">Gesamtwertung</span><span class="sm">Gesamt</span></a><a href="#watten" data-v="watten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="10" height="14" rx="2" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="2" transform="rotate(8 16 11)"/></svg><span class="lg">Blindwatten</span><span class="sm">Watten</span></a><a href="#spiele" data-v="spiele"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V5M12 13l6.9 4M12 13l-6.9 4M10 2h4l-2 3z"/></svg><span class="lg">Was spielen wir?</span><span class="sm">Spiele</span></a><a href="#cases" data-v="cases"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 9h18v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M5 9l2-4h10l2 4M3 13h18"/><rect x="10" y="11" width="4" height="4" rx="1"/></svg><span>Cases</span></a><a href="#downloads" data-v="downloads" class="pconly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Downloads</span></a><a href="#heroinhero" data-v="heroinhero" class="pconly"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 5 5v2a4 4 0 0 1-7 2.6H9A4 4 0 0 1 2 14v-2a5 5 0 0 1 5-5zM7 10v4M5 12h4M15.5 12h.01M18 10.5h.01"/></svg><span>Heroin Hero</span></a><a href="#admin" data-v="admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><span>Admin</span></a></nav>
 </div></header>
 <main id="main"><p class="empty">Lade Daten …</p></main>
 <dialog id="dlg"><div id="dlgIn"></div></dialog>
@@ -2486,10 +2487,10 @@ function fmtLabel(t) {
 let view = 'start', param = null, formOpen = false;
 function route() {
   const h = location.hash.slice(1) || 'start';
-  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten', 'spiele', 'cases', 'downloads', 'beamer', 'qr'].includes(h) ? h : 'start'; param = null }
+  if (h.startsWith('t-')) { view = 't'; param = h.slice(2) } else if (h.startsWith('w-')) { view = 'w'; param = h.slice(2) } else { view = ['start', 'gesamt', 'admin', 'watten', 'spiele', 'cases', 'downloads', 'heroinhero', 'beamer', 'qr'].includes(h) ? h : 'start'; param = null }
   if (view === 'admin') ADM.wl = undefined;
   bmSet(view === 'beamer'); document.body.classList.toggle('bmode', bmView());
-  wEnter();
+  wEnter(); hhClose();
   formOpen = false; render(true);
 }
 function render(force) {
@@ -2500,7 +2501,7 @@ function render(force) {
   { let sk = skinId(), lk = (SKINS.find(k => k.id === sk) || {}).look || 'classic'; if (bmView() && lk !== 'arena') { sk = 'neon'; lk = 'arena' } document.documentElement.dataset.skin = sk; if (document.documentElement.dataset.look !== lk) { document.documentElement.dataset.look = lk; ls.set('lan-look', lk) } }
   $('#evName').textContent = ev().name; $('#evDate').textContent = evDates();
   if ((formOpen || W.spinning) && !force) return;
-  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele, cases: vCases, downloads: vDownloads, beamer: vBeamer, qr: vQr }[view];
+  const fn = { start: vStart, t: vTour, gesamt: vGesamt, admin: vAdmin, watten: vWatten, w: vTable, spiele: vSpiele, cases: vCases, downloads: vDownloads, heroinhero: vHeroinHero, beamer: vBeamer, qr: vQr }[view];
   const y = scrollY, ae = document.activeElement, keep = ae && ae.id && ae.tagName === 'INPUT' && $('#main').contains(ae) ? [ae.id, ae.value] : null;
   $('#main').innerHTML = fn();
   if (keep) { const i = document.getElementById(keep[0]); if (i) { i.value = keep[1]; i.focus() } }
@@ -2791,6 +2792,8 @@ function vQr() {
   <div class="qrp-sheet"><div class="kick">${esc(evDates())}</div><h1>${esc(ev().name)}</h1><p class="qrp-sub">Turnierplan · Ergebnisse · Glücksrad</p>${qrSvg(siteUrl(), 'qrp-code')}<p class="qrp-cta">Mit der Handy-Kamera scannen</p><p class="qrp-pc">oder am PC im Browser öffnen:</p><code>${esc(shortUrl())}</code></div></div>`;
 }
 document.addEventListener('click', e => {
+  if (e.target.closest('#hhPlay')) { hhOpen(); return }
+  if (e.target.closest('#hhBack')) { hhClose(); return }
   if (e.target.closest('#dlCod')) { location.href = '/downloads/CoD4_LAN_OpenWarfare.zip'; return }
   const g = e.target.closest('[data-go]'); if (g) { location.hash = g.dataset.go; return }
   if (e.target.closest('#qrPrint')) { print(); return }
@@ -3723,6 +3726,26 @@ function popCheck() {
 }
 dlg.addEventListener('close', () => setTimeout(popCheck, 400));
 
+function vHeroinHero() {
+  return `<div class="ph"><div class="kick">Minispiel</div><h1>Heroin Hero</h1></div><div style="height:20px"></div>
+<div class="card"><h3>Chase the dragon!</h3>
+    <p class="hint" style="margin-top:0">Lauf dem Drachen hinterher.</p>
+    <ul style="margin:8px 0 12px;padding-left:20px;line-height:1.6">
+      <li><b>Lenken:</b> Maus, A/D oder Pfeiltasten</li>
+      <li><b>Schneller / langsamer:</b> W/S oder Pfeil hoch/runter</li>
+      <li><b>Spritze:</b> Leertaste</li>
+      <li><b>Pause:</b> Esc</li>
+    </ul>
+    <div class="row"><button type="button" class="pri" id="hhPlay">Spielen</button></div>
+  </div>`;
+}
+// Das Spiel liegt außerhalb von #main, damit render() es beim Aktualisieren nicht neu lädt
+function hhOpen() {
+  if ($('#hh')) return;
+  document.body.insertAdjacentHTML('beforeend', '<div id="hh"><iframe src="/heroin-hero.html" title="Heroin Hero"></iframe><button type="button" class="pri" id="hhBack">← Zurück</button></div>');
+  const f = $('#hh iframe'); f.onload = () => f.contentWindow.focus();
+}
+function hhClose() { const o = $('#hh'); if (o) o.remove() }
 function vDownloads() {
   return `<div class="ph"><div class="kick">Für die LAN</div><h1>Downloads</h1></div><div style="height:20px"></div>
 <div class="card"><h3>CoD 4 Mod: OpenWarfare (Capture the Flag)</h3>
