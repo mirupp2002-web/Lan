@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export const U = { // von allen Materialien geteilte Uniforms
   uT: { value: 0 }, uSun: { value: new THREE.Vector3(0, .1, 1).normalize() }, uSunCol: { value: new THREE.Color(1, .50, .20).multiplyScalar(5.2) },
   uShMap: { value: null }, uShMat: { value: new THREE.Matrix4() }, uShJit: { value: new THREE.Vector2() },
-  uP1: { value: new THREE.Vector3(0, 0, -99) }, uP2: { value: new THREE.Vector3(0, 0, -99) }, uPR: { value: .3 },
+  uP1: { value: new THREE.Vector3(0, 0, -99) }, uP2: { value: new THREE.Vector3(0, 0, -99) }, uPR: { value: .3 }, uTint: { value: new THREE.Color(1, 1, 1) },
 };
 export const NOISE = `
 float h11(float p){ p=fract(p*.1031); p*=p+33.33; p*=p+p; return fract(p); }

@@ -1,0 +1,33 @@
+// Bausteine für die Schauplätze der Serie: Bretter, Himmel, Staub im Licht, kleine Helfer
+import * as THREE from 'three';
+import { rng } from '../util.js';
+import { fbm, heightToNormal, toCanvas, tex } from '../tex.js';
+import { NOISE, SKY, shared } from '../sonne/glsl.js';
+
+export const std = o => new THREE.MeshStandardMaterial(o);
+export const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m };
+export const box = (p, w, h, d, mat, x, y, z) => add(p, new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+export const canvasTex = (W, H, draw) => { const c = document.createElement('canvas'); c.width = W; c.height = H; draw(c.getContext('2d'), W, H); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
+// Bretter: n Bretter je Kachel, Maserung längs (x)
+export function planks({ n = 5, seed = 1, base = [.36, .22, .12], rough = [.5, .8], W = 1024 } = {}) {
+  const R = rng(seed + 3), g1 = fbm(W, W, { oct: 5, base: 3, seed, aniso: [1, 9] }), g2 = fbm(W, W, { oct: 3, base: 6, seed: seed + 1, aniso: [1, 28] }), col = new Uint8ClampedArray(W * W * 4), h = new Float32Array(W * W), rg = new Uint8ClampedArray(W * W * 4), bs = [...Array(n)].map(() => [.75 + R() * .5, R() * W | 0, R()]), bh = W / n;
+  for (let y = 0; y < W; y++) { const b = Math.min(n - 1, y / bh | 0), [v0, ox, jt] = bs[b], ey = Math.min(y - b * bh, (b + 1) * bh - y), gap = Math.min(1, ey / 5);
+    for (let x = 0; x < W; x++) { const xx = (x + ox) % W, k = y * W + xx, a = g1[k], c = g2[k], ex = Math.abs(x - jt * W), jg = Math.min(1, ex / 4), g = Math.min(gap, jg), v = v0 * (.62 + a * .55 + c * .30) * (.25 + .75 * g), i = (y * W + x) * 4; for (let q = 0; q < 3; q++) col[i + q] = Math.pow(Math.min(1, base[q] * v * (q === 0 ? 1.04 : 1)), 1 / 2.2) * 255; col[i + 3] = 255; h[y * W + x] = g * .9 + c * .16 + a * .1; rg[i] = 255; rg[i + 1] = (rough[0] + (rough[1] - rough[0]) * c) * 255; rg[i + 2] = 0; rg[i + 3] = 255 } }
+  return { map: toCanvas(W, W, col), normal: toCanvas(W, W, heightToNormal(h, W, W, 2.4)), rough: toCanvas(W, W, rg) };
+}
+export const woodMat = (P, rep, rot = 0, extra = {}) => { const s = (c, srgb) => { const t = tex(c, { rep: [rep, rep], srgb }); t.rotation = rot; return t }; return std({ map: s(P.map, true), normalMap: s(P.normal, false), roughnessMap: s(P.rough, false), roughness: 1, ...extra }) };
+
+// Abendhimmel mit Hügelkette, wahlweise mit Burg in Richtung castle (Winkel ab -Z)
+export function skyDome(castle = null) {
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 40, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { ...shared('uT', 'uSun', 'uSunCol'), uCas: { value: castle === null ? 0 : 1 }, uCasA: { value: castle || 0 } }, vertexShader: 'varying vec3 vD; void main(){ vD=position; gl_Position=projectionMatrix*viewMatrix*vec4(position+cameraPosition,1.); }', fragmentShader: `varying vec3 vD; uniform float uCas, uCasA; ${NOISE}${SKY} void main(){ vec3 d=normalize(vD); float a=atan(d.x,-d.z), r=.075+.07*fbm3(vec2(a*3.,2.))+.02*fbm3(vec2(a*24.,5.)); vec3 c=min(sky(d,1.),vec3(6.))*1.0; float r2=.03+.05*fbm3(vec2(a*5.+4.,7.))+.018*vn(vec2(a*90.,1.)); c=mix(vec3(.75,.40,.24),c,smoothstep(0.,.006,d.y-r)); c=mix(vec3(.30,.20,.10),c,smoothstep(0.,.004,d.y-r2)); if(uCas>.5){ float b=a-uCasA, h=0.; h=max(h,step(abs(b),.050)*.020); h=max(h,step(abs(b+.030),.008)*.046); h=max(h,step(abs(b-.012),.010)*.036); h=max(h,step(abs(b-.040),.006)*.052); h=max(h,(.066-abs(b-.040)*1.9)*step(abs(b-.040),.008)); h=max(h,(.058-abs(b+.030)*1.5)*step(abs(b+.030),.010)); float hill=.075+.05*exp(-b*b*60.); c=mix(vec3(.42,.22,.15),c,smoothstep(0.,.003,d.y-hill-h*step(.001,h))); } gl_FragColor=vec4(c,1.); }` })); sky.renderOrder = -5; sky.frustumCulled = false; return sky;
+}
+// Schwebender Staub, leuchtet nur im Sonnenlicht
+export function makeDust(R, o = {}) {
+  const N = o.n || 700, dg = new THREE.InstancedBufferGeometry(), qd = new THREE.PlaneGeometry(1, 1); dg.index = qd.index; dg.setAttribute('position', qd.attributes.position); dg.setAttribute('aP', new THREE.InstancedBufferAttribute(new Float32Array([...Array(N)].flatMap(() => [(R() - .5) * (o.w || 9), R() * (o.h || 3.4), R() * (o.d || 7) + (o.z ?? -4.5)])), 3)); dg.setAttribute('aR', new THREE.InstancedBufferAttribute(new Float32Array([...Array(N * 3)].map(() => R())), 3)); dg.instanceCount = N;
+  const dust = new THREE.Mesh(dg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: shared('uT', 'uSunCol', 'uShMap', 'uShMat'), vertexShader: `attribute vec3 aP, aR; uniform float uT; uniform sampler2D uShMap; uniform mat4 uShMat; varying vec2 vU; varying float vA; void main(){ vec3 p=aP+vec3(.35*sin(uT*.21+aR.x*30.),.16*sin(uT*.33+aR.y*30.),.3*sin(uT*.17+aR.z*30.)); vec4 q=uShMat*vec4(p,1.); vec3 c=q.xyz*.5+.5; vA=(texture2D(uShMap,c.xy).r<c.z-.001?0.:1.)*(.35+.65*aR.y); vec4 v=viewMatrix*vec4(p,1.); v.xy+=position.xy*(.004+.007*aR.x); vU=position.xy; gl_Position=projectionMatrix*v; }`, fragmentShader: 'uniform vec3 uSunCol; varying vec2 vU; varying float vA; void main(){ gl_FragColor=vec4(uSunCol*.55*vA*smoothstep(.5,.1,length(vU)),1.); }' })); dust.frustumCulled = false; dust.renderOrder = 9; return dust;
+}
+
+// Blüten und Blätter: viele kleine Instanzen, items = [[Vector3, Größe, Farbe [h, s, l]], ...]
+export function petals5(r = 1, cup = .35) { const P = [], I = []; for (let i = 0; i < 5; i++) { const a = i * 1.2566, k = P.length / 3, pt = (rr, da, y) => P.push(Math.cos(a + da) * rr * r, y * r, Math.sin(a + da) * rr * r); pt(.06, 0, 0); pt(.55, -.52, cup * .35); pt(.98, -.24, cup); pt(.98, .24, cup); pt(.55, .52, cup * .35); I.push(k, k + 1, k + 2, k, k + 2, k + 3, k, k + 3, k + 4) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g }
+export function scatter(scene, geo, items, R, o = {}) { const m = new THREE.InstancedMesh(geo, std({ side: THREE.DoubleSide, roughness: .65, ...o.mat }), items.length), O = new THREE.Object3D(), C = new THREE.Color(); items.forEach(([p, s, c, q], i) => { O.position.copy(p); if (q) O.quaternion.copy(q); else O.rotation.set(R() * 6.3, R() * 6.3, R() * 6.3); O.scale.setScalar(s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); m.setColorAt(i, C.setHSL(...c)) }); m.castShadow = o.cast !== false; m.receiveShadow = true; m.frustumCulled = false; scene.add(m); return m }
+export const leafGeo = () => { const g = new THREE.CircleGeometry(.5, 7); g.scale(.62, 1.1, 1); return g };

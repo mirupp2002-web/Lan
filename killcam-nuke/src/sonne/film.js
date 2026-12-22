@@ -1,46 +1,16 @@
 // Choreografie: Hand in Hand gehen, hinsetzen, Sonnenuntergang ansehen
 import * as THREE from 'three';
 import { V3, cl, lerp, sm, eio, sstep } from '../util.js';
-import { makeChar, setWorldQuat } from '../chars.js';
+import { makeCouple, grip } from '../kino/cast.js';
 import { applyPose, quatYPR } from '../anim.js';
 import { blendP, loc } from '../motion.js';
 import { TL, SPEED, ZEND, walkZ } from './time.js';
-import { NOISE } from './glsl.js';
 import { H } from './land.js';
 
 const A = .1, HX = .315, SX = .265;       // Knöchelhöhe, Seitenabstand beim Gehen und Sitzen
 const f0 = V3(0, 0, 1), CYC = 1.22;       // Doppelschritt in m
-// Kleidung: feine Webstruktur, Falten, warmer Lichtsaum
-export function dress(ch) {
-  ch.root.traverse(m => { if (!m.isMesh) return; const mt = m.material; if (mt.userData.sonne) return; mt.userData.sonne = 1; const old = mt.onBeforeCompile, key = mt.customProgramCacheKey ? mt.customProgramCacheKey() : ''; const body = m === ch.body;
-    mt.onBeforeCompile = (sh, r) => { old && old.call(mt, sh, r);
-      if (body) sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + NOISE + `
-        float fold(vec3 p){ float a=vn3(p*vec3(9.,5.,9.)+2.7), b=vn3(p*vec3(17.,8.,17.)+vec3(a*2.)); return (1.-abs(a*2.-1.))*.7+(1.-abs(b*2.-1.))*.3; }`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if(cloth>.5){ float e=.006; float f=fold(vOP); vec3 g=vec3(fold(vOP+vec3(e,0,0))-f,fold(vOP+vec3(0,e,0))-f,fold(vOP+vec3(0,0,e))-f)/e; vec3 gv=normalize((viewMatrix*vec4(g,0.)).xyz+1e-5)*min(length(g),18.); normal=normalize(normal-(gv-normal*dot(gv,normal))*.045); }`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 vv=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,vv),0.,1.),2.6); vec3 L=normalize((viewMatrix*vec4(SUNDIR,0.)).xyz); float bk=pow(clamp(dot(-vv,L)*.5+.5,0.,1.),3.); outgoingLight+=diffuseColor.rgb*vec3(5.,2.4,.9)*fr*bk*.85+vec3(1.,.5,.2)*fr*bk*.10; }\n#include <opaque_fragment>`).replace('#include <common>', '#include <common>\n#define SUNDIR vec3(0.,.12,.993)');
-    }; mt.customProgramCacheKey = () => 'sonne' + key + (body ? 'b' : ''); mt.needsUpdate = true });
-}
-// Hand ausrichten: Fingerrichtung, Handfläche; Finger um die Handachse beugen
-function grip(ch, sd, dir, palm, curl, thumb) {
-  const h = ch.b[sd + 'Hand'], W = b => b.getWorldPosition(V3()); h.updateWorldMatrix(true, true);
-  const F = n => ch.fingers[sd + n], p0 = W(h), fd = W(F('Middle')[0]).sub(p0).normalize(), lat = W(F('Index')[0]).sub(W(F('Pinky')[0])).normalize();
-  const nrm = V3().crossVectors(fd, lat).multiplyScalar(sd === 'Left' ? -1 : 1).normalize(); // Handfläche
-  const Bm = (f, n) => { f = f.clone().normalize(); const y = n.clone().addScaledVector(f, -n.dot(f)).normalize(); return new THREE.Matrix4().makeBasis(f, y, V3().crossVectors(f, y)) };
-  const R = Bm(dir, palm).multiply(Bm(fd, nrm).transpose()), rq = new THREE.Quaternion().setFromRotationMatrix(R); setWorldQuat(h, rq.multiply(h.getWorldQuaternion(new THREE.Quaternion())));
-  h.updateWorldMatrix(true, true); const l2 = W(F('Index')[0]).sub(W(F('Pinky')[0])).normalize(), f2 = W(F('Middle')[0]).sub(W(h)).normalize(), n2 = V3().crossVectors(f2, l2).multiplyScalar(sd === 'Left' ? -1 : 1).normalize(), ax = V3().crossVectors(f2, n2).normalize();
-  for (const n of ['Index', 'Middle', 'Ring', 'Pinky']) F(n).forEach((b, i) => { const q = new THREE.Quaternion().setFromAxisAngle(ax, curl * [.85, 1.25, .8][i]); setWorldQuat(b, q.multiply(b.getWorldQuaternion(new THREE.Quaternion()))) });
-  F('Thumb').forEach((b, i) => { const q = new THREE.Quaternion().setFromAxisAngle(ax, thumb * [.3, .5, .5][i]); setWorldQuat(b, q.multiply(b.getWorldQuaternion(new THREE.Quaternion()))) });
-}
 export function buildFilm(scene) {
-  // Trikotaufdruck: links Vorderseite, rechts Rückseite
-  const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1280; const x = cv.getContext('2d'); x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = '#4a0a10'; x.beginPath(); x.arc(715, 330, 82, 0, 7); x.fill(); x.fillStyle = '#e8e6df'; x.beginPath(); x.arc(715, 330, 70, 0, 7); x.fill(); x.fillStyle = '#4a0a10'; x.beginPath(); x.arc(715, 330, 62, 0, 7); x.fill(); x.fillStyle = '#e8e6df'; x.font = 'bold 52px Inter, Arial'; x.fillText('FC', 715, 306); x.fillText('D', 715, 356); x.fillStyle = '#3a080d'; x.font = '900 54px Inter, Arial'; x.fillText('JAKO', 325, 330);
-  x.fillStyle = '#3a080d'; x.font = '800 128px Inter, Arial'; x.fillText('REICHART', 1536, 330, 760); x.font = '800 660px Inter, Arial'; x.fillText('10', 1536, 800);
-  const decal = new THREE.CanvasTexture(cv); decal.colorSpace = THREE.SRGBColorSpace; decal.anisotropy = 8; const none = new THREE.DataTexture(new Uint8Array(4), 1, 1); none.needsUpdate = true;
-  const michi = makeChar('michi', { outfit: 'natur', long: true, decal: none, shoe: 0xcfc8ba, top: 0x3d7390, pants: 0x4a4438, trim: 0x346680, hair: { len: .017, rep: 16, thin: 1.0, color: [112, 84, 56] }, body: { bulk: .97 } });
-  const thor = makeChar('thorsten', { outfit: 'natur', decal, shoe: 0x141416, top: 0xc9c6bd, pants: 0xc9c6bd, sock: 0x5a0f14, trim: 0x4a0a10, body: { belly: .7, bulk: 1.03 } });
-  for (const c of [michi, thor]) { c.root.traverse(m => { if (m.morphTargetDictionary && 'mouthSmile' in m.morphTargetDictionary) m.morphTargetInfluences[m.morphTargetDictionary.mouthSmile] = c === thor ? .45 : .55 }); dress(c); scene.add(c.root) }
+  const { michi, thor } = makeCouple(scene);
   const S = [{ ch: michi, s: -1, ph: .06 }, { ch: thor, s: 1, ph: .56 }]; // s = Seite (+x ist links in Laufrichtung)
   const bump = (t, a, b, r = .45) => sm((t - a) / r) * (1 - sm((t - b) / r));
 
