@@ -176,7 +176,7 @@ function shellSet(id, headMesh, kind, st) {
     }
   }
   const group = new THREE.Group(); group.name = kind + 'Shells';
-  const baseCol = col3(kind === 'hair' ? (st.color || F.info.hair) : (F.info.beard || F.info.hair));
+  const baseCol = col3(kind === 'hair' ? (st.color || F.info.hair) : (st.color || F.info.beard || F.info.hair));
   for (let L = 0; L < N; L++) {
     const k = (L + 1) / N, P = new Float32Array(pos.count * 3), C = new Float32Array(pos.count * 4);
     const ind = []; const useV = new Uint8Array(pos.count);
@@ -255,7 +255,7 @@ export function makeChar(id, o = {}) {
   const natur = kind === 'natur'; bcol.decal = o.decal; const bg = buildBody(BASE.rest, head.skeleton, { ...(o.body || {}), natur, long: o.long });
   const bodyMesh = new THREE.SkinnedMesh(bg, bodyMaterial(bcol, natur ? (o.long ? 3 : 2) : kind === 'cs' ? 0 : 1)); bodyMesh.bind(head.skeleton, head.bindMatrix); bodyMesh.castShadow = bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false; head.parent.add(bodyMesh); ch.body = bodyMesh;
   // Haare, Bart
-  if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id]) ch.beard = shellSet(id, head, 'beard', BEARDSTYLE[id]) }
+  if (FACES[id]) { ch.hair = shellSet(id, head, 'hair', { ...(HAIRSTYLE[id] || {}), ...(o.hair || {}) }); if (BEARDSTYLE[id]) ch.beard = shellSet(id, head, 'beard', { ...BEARDSTYLE[id], ...(o.beard || {}) }) }
   else if (o.hairColor) { FACES.ref = FACES.ref || { ...FACES.lugga, info: { ...FACES.lugga.info, hair: o.hairColor } }; ch.hair = shellSet('ref', head, 'hair', HAIRSTYLE.ref) }
   // Zubehör
   const hb = ch.b.Head, sp = ch.b.Spine2;

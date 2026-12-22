@@ -3,4 +3,5 @@ assets
 faces
 out
 dist
+*-render.html
 __pycache__
